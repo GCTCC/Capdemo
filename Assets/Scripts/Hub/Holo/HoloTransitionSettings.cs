@@ -23,6 +23,8 @@ public class HoloTransitionSettings : ScriptableObject
     [Header("로고 문구")]
     public string logoTitle = "RE:WRITE";
     public string logoSub = "TUNING SIGNAL  ·  FM 77.7";
+    [Tooltip("로고 그림 (배경 투명 PNG). 넣어 두면 Logo Title 글자 대신 이 그림을 띄운다. 예: Assets/Art/UI/Logo/OTONE_Wordmark.png")]
+    public Sprite logoImage;
 
     [Header("꺼질 때 (초) - 파밧! 하고 빠르게")]
     [Min(0f)] public float offGlitchTime = 0.17f;   // 지직거리며 흔들리는 시간

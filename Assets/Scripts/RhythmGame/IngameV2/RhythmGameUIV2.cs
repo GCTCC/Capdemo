@@ -29,7 +29,7 @@ public class RhythmGameUIV2 : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float coverBackgroundBrightness = 0.45f;
 
     [Header("곡 정보 아래 작은 글씨")]
-    [SerializeField] private string venueText = "RE:WRITE · LIVE AT RUST HALL";
+    [SerializeField] private string venueText = "OTONE · LIVE AT RUST HALL";
     [Tooltip("스토리 모드일 때 대신 보일 공연 장소 (비우면 위 글씨)")]
     [SerializeField] private string storyVenueText = "";
 

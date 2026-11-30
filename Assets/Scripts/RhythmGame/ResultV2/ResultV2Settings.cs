@@ -35,6 +35,9 @@ public class ResultV2Settings : ScriptableObject
     [Tooltip("비워 두면 폴라로이드가 안 나온다. 사진이 빈 묶음은 건너뛴다")]
     public List<PolaroidSet> polaroids = new List<PolaroidSet>();
 
+    [Tooltip("폴라로이드 크기. 오른쪽 아래 모서리를 기준으로 커지고 작아진다. 1에 가까울수록 위쪽 랭크 판(큰 글자)을 가린다 (0.82면 안 가림)")]
+    [Range(0.6f, 1.1f)] public float polaroidScale = 0.82f;
+
     [Header("랜덤")]
     [Tooltip("켜면 바로 전에 나온 배경·폴라로이드는 다음 번에 다시 안 나온다 (2개 이상일 때)")]
     public bool avoidRepeat = true;

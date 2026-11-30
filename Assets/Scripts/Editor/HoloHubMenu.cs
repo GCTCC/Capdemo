@@ -36,7 +36,8 @@ public static class HoloHubMenu
     private const string OnSfxPath = "";
     private const string SongSelectScene = "SongSelectScene_v2";
     private const string StoryScene = "TutoScene"; // 지금은 스토리 모드 = 튜토리얼 챕터(0장)
-    private const string GameTitle = "RE:WRITE";
+    private const string GameTitle = "OTONE"; // 2026-11-30 재이: RE:WRITE → OTONE
+    private const float LogoTitleSize = 42f;  // OTONE이 짧아서 RE:WRITE(37)보다 조금 크게
 
     private const float K = 0.96f;            // 목업 픽셀 → 캔버스 픽셀
     private const float MockW = 2000f, MockH = 1125f;
@@ -191,9 +192,11 @@ public static class HoloHubMenu
         go.transform.position = new Vector3(0, 0, -10);
     }
 
-    // 이미 만든 HoloHubScene에: 메뉴 글자를 영어(크게·위) + 한글(작게·아래)로 바꾸고,
-    // 오른쪽 위 스토리 진행도를 '스토리 모드 버튼이 선택됐을 때만 펼쳐지는' 패널로 옮긴다 (씬을 새로 만들지 않음)
-    [MenuItem("Tools/CapDemo/허브/메뉴 영어 위로 · 스토리 진행도 펼치기 (지금 씬에 적용)")]
+    // 이미 만든 HoloHubScene에 (씬을 새로 만들지 않음):
+    //  - 메뉴 글자를 한글(크게·위) + 영어(작게·아래)로 맞춘다 (2026-11-30 재이: 영어 위 배치를 원래대로)
+    //  - 왼쪽 위 로고 글자를 OTONE으로 바꾸고, 글자 길이에 맞춰 구분선·장소 글씨를 당긴다
+    //  - 오른쪽 위 스토리 진행도를 '스토리 모드 버튼이 선택됐을 때만 펼쳐지는' 패널로 옮긴다 (이미 옮겼으면 그대로)
+    [MenuItem("Tools/CapDemo/허브/메뉴 한글 위로 · OTONE 로고 · 스토리 진행도 펼치기 (지금 씬에 적용)")]
     public static void ApplyMenuLabelsAndStoryReveal()
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)
@@ -203,7 +206,7 @@ public static class HoloHubMenu
         }
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var tFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleFontPath);
-        var bFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
+        var mFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(MonoFontPath);
 
         HoloMenu menu = null;
         foreach (var root in scene.GetRootGameObjects())
@@ -216,7 +219,7 @@ public static class HoloHubMenu
         var canvasRoot = menu.transform.root;
         Undo.RegisterFullObjectHierarchyUndo(canvasRoot.gameObject, "메뉴 글자·스토리 진행도");
 
-        // 1) 메뉴 글자: 영어가 위·크게, 한글이 아래·작게
+        // 1) 메뉴 글자: 한글이 위·크게, 영어가 아래·작게
         HoloMenuItem story = null;
         int changed = 0;
         foreach (var item in menu.GetComponentsInChildren<HoloMenuItem>(true))
@@ -228,17 +231,17 @@ public static class HoloHubMenu
             var sub = subT ? subT.GetComponent<TextMeshProUGUI>() : null;
             if (!title || !sub) continue;
             string korean = title.text, english = sub.text;
-            if (IsLatin(korean) && !IsLatin(english)) { var tmp = korean; korean = english; english = tmp; } // 이미 바꾼 경우
+            if (IsLatin(korean) && !IsLatin(english)) { var tmp = korean; korean = english; english = tmp; } // 영어가 위에 있던 경우
             var content = new Box { rt = (RectTransform)title.transform.parent, w = 524, h = 96 };
 
-            title.text = english;
+            title.text = korean;
             if (tFont) title.font = tFont;
             title.fontSize = MenuTitleSize * K;
             title.characterSpacing = MenuTitleSpacing;
             PlaceRect(title.rectTransform, content, MenuTitleX, MenuTitleY, MenuTitleW, MenuTitleH, TL, TL);
 
-            sub.text = korean;
-            if (bFont) sub.font = bFont;
+            sub.text = english;
+            if (mFont) sub.font = mFont;
             sub.fontSize = MenuSubSize * K;
             sub.characterSpacing = MenuSubSpacing;
             PlaceRect(sub.rectTransform, content, MenuSubX, MenuSubY, MenuSubW, MenuSubH, TL, TL);
@@ -247,7 +250,21 @@ public static class HoloHubMenu
             changed++;
         }
 
-        // 2) 스토리 진행도: 오른쪽 위 → 스토리 버튼 옆에서 펼쳐지는 패널
+        // 2) 로고: OTONE
+        bool logoDone = false;
+        foreach (var t in canvasRoot.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (t.name != "Logo" || !t.Find("Title") || !t.Find("Sep") || !t.Find("Place")) continue;
+            var logoTitle = t.Find("Title").GetComponent<TextMeshProUGUI>();
+            if (!logoTitle) continue;
+            logoTitle.text = GameTitle;
+            logoTitle.fontSize = LogoTitleSize * K;
+            LayoutLogo(new Box { rt = t, w = 640, h = 45 }, logoTitle, (RectTransform)t.Find("Sep"), (RectTransform)t.Find("Place"));
+            EditorUtility.SetDirty(logoTitle);
+            logoDone = true;
+        }
+
+        // 3) 스토리 진행도: 오른쪽 위 → 스토리 버튼 옆에서 펼쳐지는 패널
         string storyNote;
         Transform card = null, topLeft = null;
         foreach (var t in canvasRoot.GetComponentsInChildren<RectTransform>(true))
@@ -276,8 +293,154 @@ public static class HoloHubMenu
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("[HoloHub] 메뉴 글자 " + changed + "개를 영어(위)·한글(아래)로 바꿨어요. " + storyNote);
+        Debug.Log("[HoloHub] 메뉴 글자 " + changed + "개를 한글(위)·영어(아래)로 맞췄어요. "
+            + (logoDone ? "로고를 " + GameTitle + "로 바꿨어요. " : "로고(Logo)를 찾지 못했어요. ") + storyNote);
     }
+
+    // ── OTONE 로고 그림 (2026-11-30 재이 로고) ──────────────────────
+    private const string LogoWordmarkPath = "Assets/Art/UI/Logo/OTONE_Wordmark.png";
+    private const string LogoFolder = "Assets/Art/UI/Logo/";
+    private const float LogoImageHeight = 30f; // 허브 왼쪽 위 로고 그림 높이 (캔버스 픽셀)
+
+    // 이미 만든 HoloHubScene에 (씬을 새로 만들지 않음, 다른 손질은 그대로):
+    //  - 왼쪽 위 OTONE 글씨를 로고 그림(OTONE_Wordmark.png)으로 바꾼다 (글씨는 꺼 두기만 해서 그림을 지우면 다시 켜면 된다)
+    //  - 그림 폭에 맞춰 구분선·장소 글씨를 옮긴다
+    //  - 지직 전환 설정(Resources/HoloTransitionSettings)에도 같은 그림을 넣는다
+    [MenuItem("Tools/CapDemo/허브/OTONE 로고 그림 넣기 (지금 씬에 적용)")]
+    public static void ApplyLogoImage()
+    {
+        // 로고 폴더 그림들을 Sprite로
+        foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { LogoFolder.TrimEnd('/') }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+            // 이 프로젝트는 그림을 Sprite Mode "Multiple"(여러 조각)로 불러와서 첫 조각(O)만 쓰이는 일이 있다 → 반드시 Single로
+            if (!imp || (imp.textureType == TextureImporterType.Sprite && imp.spriteImportMode == SpriteImportMode.Single && !imp.mipmapEnabled)) continue;
+            imp.textureType = TextureImporterType.Sprite;
+            imp.spriteImportMode = SpriteImportMode.Single;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.maxTextureSize = 2048;
+            imp.SaveAndReimport();
+        }
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(LogoWordmarkPath);
+        if (!sprite)
+        {
+            EditorUtility.DisplayDialog("OTONE 로고", LogoWordmarkPath + " 그림을 찾지 못했어요.", "확인");
+            return;
+        }
+
+        // 지직 전환 로고
+        var settings = AssetDatabase.LoadAssetAtPath<HoloTransitionSettings>(SettingsPath);
+        if (settings)
+        {
+            settings.logoImage = sprite;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+        }
+
+        // 허브 왼쪽 위 로고
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        bool done = false;
+        foreach (var root in scene.GetRootGameObjects())
+        foreach (var t in root.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (t.name != "Logo" || !t.Find("Title") || !t.Find("Sep") || !t.Find("Place")) continue;
+            PutLogoImage((RectTransform)t.Find("Title"), (RectTransform)t.Find("Sep"), (RectTransform)t.Find("Place"), sprite);
+            done = true;
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+
+        // 곡 선택 화면 왼쪽 위 로고 (GameTitle | MUSIC ARCHIVE)
+        bool songDone = false;
+        if (System.IO.File.Exists(SongSelectScenePath))
+        {
+            var song = EditorSceneManager.OpenScene(SongSelectScenePath, OpenSceneMode.Single);
+            RectTransform gTitle = null, gSep = null, gSub = null;
+            foreach (var root in song.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (t.name == "GameTitle" && !gTitle) gTitle = t;
+                else if (t.name == "TitleSeparator" && !gSep) gSep = t;
+                else if (t.name == "Subtitle" && !gSub) gSub = t;
+            }
+            if (gTitle && gSep && gSub)
+            {
+                PutLogoImage(gTitle, gSep, gSub, sprite);
+                EditorSceneManager.MarkSceneDirty(song);
+                EditorSceneManager.SaveScene(song);
+                songDone = true;
+            }
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+
+        EditorUtility.DisplayDialog("OTONE 로고",
+            (done ? "허브 왼쪽 위 OTONE 글씨를 로고 그림으로 바꿨어요.\n" : "허브에서 Logo(Title·Sep·Place)를 찾지 못해 허브는 그대로예요.\n")
+            + (songDone ? "곡 선택 화면 왼쪽 위도 로고 그림으로 바꿨어요.\n" : "곡 선택 화면에서는 로고 글씨를 찾지 못했어요.\n")
+            + (settings ? "지직 전환 로고도 그림으로 바꿨어요." : "Resources/HoloTransitionSettings가 없어 전환 로고는 그대로예요."),
+            "확인");
+    }
+
+    private const string SongSelectScenePath = "Assets/Scenes/RhythmIngame_v2/SongSelectScene_v2.unity";
+
+    // 글씨(title) 자리에 로고 그림을 놓고 글씨는 끈다. 구분선(sep)·옆 글씨(after)는 그림 바로 뒤로 당긴다.
+    // 여러 번 눌러도 같은 자리에 놓인다 (기준은 꺼 둔 글씨 자리).
+    private static void PutLogoImage(RectTransform title, RectTransform sep, RectTransform after, Sprite sprite)
+    {
+        var parent = (RectTransform)title.parent;
+        Undo.RegisterFullObjectHierarchyUndo(parent.gameObject, "OTONE 로고 그림");
+
+        // 위치는 anchoredPosition으로만 다룬다 (에디터에서 localPosition을 바꾸면 저장이 안 되는 경우가 있었다)
+        float left = title.anchoredPosition.x - title.pivot.x * title.sizeDelta.x;
+        float centerY = title.anchoredPosition.y + (0.5f - title.pivot.y) * title.sizeDelta.y;
+        var imgT = parent.Find(title.name + "Image") as RectTransform;
+        if (!imgT)
+        {
+            var go = new GameObject(title.name + "Image", typeof(RectTransform), typeof(Image));
+            Undo.RegisterCreatedObjectUndo(go, "OTONE 로고 그림");
+            go.transform.SetParent(parent, false);
+            go.transform.SetSiblingIndex(title.GetSiblingIndex() + 1);
+            imgT = (RectTransform)go.transform;
+        }
+        var img = imgT.GetComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Simple;
+        img.color = Color.white;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        float w = LogoImageHeight * sprite.rect.width / sprite.rect.height;
+        imgT.anchorMin = title.anchorMin;
+        imgT.anchorMax = title.anchorMax;
+        imgT.pivot = new Vector2(0f, 0.5f);
+        imgT.sizeDelta = new Vector2(w, LogoImageHeight);
+        imgT.anchoredPosition = new Vector2(left, centerY);
+        var tmp = title.GetComponent<TextMeshProUGUI>();
+        if (tmp) tmp.enabled = false;
+
+        // 구분선·옆 글씨를 그림 바로 뒤로 (둘 사이 간격은 그대로).
+        // 왼쪽 끝 위치는 부모 기준 좌표로 재고(읽기만), 옮기는 건 anchoredPosition에 차이만큼 더한다.
+        // (로고·구분선·옆 글씨는 모두 같은 점(왼쪽 위)에 붙어 있어서 anchoredPosition끼리 바로 비교할 수 있다)
+        float sepLeft = LeftEdge(sep);
+        float afterLeft = LeftEdge(after);
+        float newSepLeft = left + w + 14f;
+        float sepDelta = newSepLeft - sepLeft;
+        float afterDelta = newSepLeft + (afterLeft - sepLeft) - afterLeft;
+        sep.anchoredPosition += new Vector2(sepDelta, 0f);
+        after.anchoredPosition += new Vector2(afterDelta, 0f);
+        EditorUtility.SetDirty(imgT);
+        EditorUtility.SetDirty(sep);
+        EditorUtility.SetDirty(after);
+        EditorUtility.SetDirty(parent.gameObject);
+    }
+
+    // 점 앵커(anchorMin == anchorMax)인 RectTransform의 왼쪽 끝 (anchoredPosition 기준)
+    private static float LeftEdge(RectTransform rt) => rt.anchoredPosition.x - rt.pivot.x * rt.sizeDelta.x;
 
     private static bool IsLatin(string s)
     {
@@ -502,9 +665,10 @@ public static class HoloHubMenu
         Set(eq, "height", new Vector2(6 * K, 30 * K));
         Set(eq, "speed", 2.2f);
 
-        Txt(logo, "Title", GameTitle, 46, 0, 200, 45, titleFont, 37, HoloPalette.Ink, spacing: 4);
-        Img(logo, "Sep", 227, 10, 1.5f, 26, null, HoloPalette.Dim);
-        Txt(logo, "Place", "7구역 공업단지  //  지하 라이브하우스 「RUST」", 244, 0, 480, 45, monoFont, 15, HoloPalette.Mute, spacing: 6);
+        var logoTitle = Txt(logo, "Title", GameTitle, 46, 0, 200, 45, titleFont, LogoTitleSize, HoloPalette.Ink, spacing: 4);
+        var logoSep = Img(logo, "Sep", 227, 10, 1.5f, 26, null, HoloPalette.Dim);
+        var logoPlace = Txt(logo, "Place", "7구역 공업단지  //  지하 라이브하우스 「RUST」", 244, 0, 480, 45, monoFont, 15, HoloPalette.Mute, spacing: 6);
+        LayoutLogo(logo, logoTitle, logoSep.rectTransform, logoPlace.rectTransform);
 
         // 윗줄: 화면 가로로 늘어나고, 빛 조각이 가끔 달려간다
         var lineGo = new GameObject("TopLine", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(HoloEntrance));
@@ -525,6 +689,16 @@ public static class HoloHubMenu
         var sweep = runner.gameObject.AddComponent<HoloSweep>();
         Set(sweep, "travelTime", 2.4f);
         Set(sweep, "pause", new Vector2(2f, 5f));
+    }
+
+    // 로고 글자 길이에 맞춰 구분선·장소 글씨 자리를 잡는다 (목업 픽셀)
+    private static void LayoutLogo(Box logo, TextMeshProUGUI title, RectTransform sep, RectTransform place)
+    {
+        float titleW = title.GetPreferredValues(title.text, 9999f, 9999f).x / K;
+        PlaceRect(title.rectTransform, logo, 46, 0, titleW + 8, 45, TL, TL);
+        float sepX = 46 + titleW + 14;
+        PlaceRect(sep, logo, sepX, 10, 1.5f, 26, TL, TL);
+        PlaceRect(place, logo, sepX + 17, 0, 480, 45, TL, TL);
     }
 
     private static void BuildPlayerCard(Box g)
@@ -621,8 +795,9 @@ public static class HoloHubMenu
     }
 
     // 메뉴 버튼 글자 배치 (목업 픽셀)
-    private const float MenuTitleX = 130, MenuTitleY = 14, MenuTitleW = 340, MenuTitleH = 42, MenuTitleSize = 31, MenuTitleSpacing = 4;
-    private const float MenuSubX = 132, MenuSubY = 56, MenuSubW = 300, MenuSubH = 22, MenuSubSize = 15, MenuSubSpacing = 2;
+    // 한글(위, 크게) / 영어(아래, 작게). 2026-11-30 재이: 영어를 위로 올렸던 것을 원래대로
+    private const float MenuTitleX = 130, MenuTitleY = 12, MenuTitleW = 330, MenuTitleH = 46, MenuTitleSize = 34, MenuTitleSpacing = 0;
+    private const float MenuSubX = 131, MenuSubY = 56, MenuSubW = 300, MenuSubH = 20, MenuSubSize = 13, MenuSubSpacing = 18;
 
     private static HoloMenuItem storyMenuItem; // BuildStory가 '이 버튼이 선택되면 펼침'에 쓴다
 
@@ -642,9 +817,9 @@ public static class HoloHubMenu
         var content = Stretch(item, "Content", typeof(CanvasGroup));
         var noText = Txt(content, "No", no, 20, 0, 40, 96, monoFont, 15, HoloPalette.Mute);
         var iconImg = Img(content, "Icon", 76, 30, 36, 36, icon, HoloPalette.Teal);
-        // 영어(크게, 위) + 한글(작게, 아래). 2026-11-25 재이 요청으로 위아래를 바꿨다
-        var titleText = Txt(content, "Title", sub, MenuTitleX, MenuTitleY, MenuTitleW, MenuTitleH, titleFont, MenuTitleSize, HoloPalette.Ink, spacing: MenuTitleSpacing);
-        var subText = Txt(content, "Sub", title, MenuSubX, MenuSubY, MenuSubW, MenuSubH, bodyFont, MenuSubSize, HoloPalette.Dim, spacing: MenuSubSpacing);
+        // 한글(크게, 위) + 영어(작게, 아래)
+        var titleText = Txt(content, "Title", title, MenuTitleX, MenuTitleY, MenuTitleW, MenuTitleH, titleFont, MenuTitleSize, HoloPalette.Ink, spacing: MenuTitleSpacing);
+        var subText = Txt(content, "Sub", sub, MenuSubX, MenuSubY, MenuSubW, MenuSubH, monoFont, MenuSubSize, HoloPalette.Dim, spacing: MenuSubSpacing);
         var arrow = Img(content, "Arrow", 476, 37, 22, 22, "icon_chevron", HoloPalette.Dim);
 
         var shows = new List<Object> { sheenMask.rt.GetComponent<CanvasGroup>() };

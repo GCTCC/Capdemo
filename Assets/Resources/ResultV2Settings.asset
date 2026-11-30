@@ -15,9 +15,40 @@ MonoBehaviour:
   backgrounds:
   - {fileID: 21300000, guid: 1ef270244763fc94e981536360b2782e, type: 3}
   polaroids:
-  - photo: {fileID: 21300000, guid: 75b2633c8a786d14fa13e4a800e310cf, type: 3}
-    caption: "음, 나쁘지 않네.\n한 번 더 가 볼까?"
-    focusX: 0.72
+  - photo: {fileID: -8916629020756605710, guid: 4dfb390d50c396147be87d4c27bc5a32, type: 3}
+    caption: "\uC74C, \uB098\uC058\uC9C0 \uC54A\uB124.\n\uD55C \uBC88 \uB354 \uAC00
+      \uBCFC\uAE4C?"
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: -2866350070183762760, guid: 082238e056d2f4c41a8182dc58eb4e8a, type: 3}
+    caption: "\uD3FC \uC88B\uC740\uB370?\n\uBC14\uB85C \uD55C\uBC88 \uB354 \uAC00\uC790!"
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: -8612324983613712809, guid: f17b8b571c2a4dc45985ae3ed9f71492, type: 3}
+    caption: "\uB9C8\uBB34\uB9AC\uAC00 \uC880 \uC544\uC26C\uC6E0\uB124..\n\uB179\uC74C\uD574\uB450\uACE0
+      \uB2E4\uC2DC \uB9DE\uCDB0\uBCF4\uC790."
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: 3098442055240236781, guid: 24b815fb32c96514c9ee823a78f0cee4, type: 3}
+    caption: "\uC88B\uC544!\n\uAE30\uC138\uB97C \uBAB0\uC544\uC11C \uD55C\uBC88 \uB354!! "
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: -5406701526766031069, guid: ce431449caec55b4098767fed32eb3a6, type: 3}
+    caption: "\uC774\uC815\uB3C4\uBA74 \uBB50.. \n\uBD10\uC904\uB9CC \uD558\uB124!"
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: -8261271438717336169, guid: 2541e4c7ef16d1747a263ff7f0baee89, type: 3}
+    caption: "\uD760.. \uC0B4\uC9DD \uC544\uC26C\uC6B4\uB370?\n\uC870\uAE08 \uB354
+      \uC5F0\uC2B5\uD574\uC11C \uB2E4\uC2DC\uD574\uBCF4\uC790."
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: 5457845545869829272, guid: e07554545b495074ea4f6e9c851f55a9, type: 3}
+    caption: "\uADF8\uB7ED\uC800\uB7ED \uAD1C\uCC2E\uC558\uC5B4!"
+    focusX: 0.5
+    focusY: 1
+  - photo: {fileID: 8837056542833328864, guid: 2e47604bbdc73a448a07516afa3f7472, type: 3}
+    caption: "\uD3C9\uC18C\uC5D0 \uC5F0\uC2B5\uD574\uB454 \uBCF4\uB78C\uC774 \uC788\uB124!"
+    focusX: 0.5
     focusY: 1
   avoidRepeat: 1
   displayFont: {fileID: 12800000, guid: ebdcee78f41b4fc8890fafdd25c50960, type: 3}

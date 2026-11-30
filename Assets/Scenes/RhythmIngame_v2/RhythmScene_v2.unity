@@ -319,6 +319,7 @@ MonoBehaviour:
   maxSpawnInterval: 0.78
   doubleNoteChance: 0.32
   songSelectSceneName: SongSelectScene_v2
+  mainSceneName: HoloHubScene
   resultSceneName: RhythmResultScene_v2
   inputActions: {fileID: -944628639613478452, guid: 3748192f16664aec9c003692b2c15841, type: 3}
   autoPlay: 1
@@ -335,6 +336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuV2
   countdownSeconds: 3
+  pauseOnFocusLoss: 1
 --- !u!114 &855492062
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -356,7 +358,7 @@ MonoBehaviour:
   noCover: {fileID: 2800000, guid: 9c1aa9c5087782740b118f11b6c68386, type: 3}
   coverAsBackground: 1
   coverBackgroundBrightness: 0.45
-  venueText: "RE:WRITE \xB7 LIVE AT RUST HALL"
+  venueText: "OTONE \xB7 LIVE AT RUST HALL"
   storyVenueText: 
   perfectWeight: 1
   greatWeight: 0.7

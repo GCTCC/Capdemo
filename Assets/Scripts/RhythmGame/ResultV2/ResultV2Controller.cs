@@ -128,6 +128,8 @@ public class ResultV2Controller : MonoBehaviour
     private float bpm, length;
     private int track;
     private string songName;      // 곡 목록 이름 (다시하기용)
+    private ChartAutoLoader.SongEntry songEntry; // 다시하기 때 전환 연출 A에 넘길 곡
+    private const string GameTitle = "OTONE"; // 게임 이름 (2026-11-30 재이: RE:WRITE → OTONE)
     private bool canRetry;
     private string diffName = "NORMAL";
     private int diffLevel;
@@ -309,6 +311,7 @@ public class ResultV2Controller : MonoBehaviour
             if (index < 0) return;
 
             var song = songs[index];
+            songEntry = song;
             cover = song.albumCover;
             length = song.audioClip != null ? song.audioClip.length : 0f;
             track = index + 1;
@@ -494,7 +497,7 @@ public class ResultV2Controller : MonoBehaviour
 
         // 흐르는 글씨 2: 테두리만 있는 큰 글씨 (왼쪽으로)
         string mode = story ? "STORY MODE" : "SINGLE PLAY";
-        AddMarquee("Strip 2", -420, 780, 56, mode + " · SESSION REPORT · RE:WRITE · ", fNem, 46, Color.white, 4f, 60f, -1, 0.28f,
+        AddMarquee("Strip 2", -420, 780, 56, mode + " · SESSION REPORT · " + GameTitle + " · ", fNem, 46, Color.white, 4f, 60f, -1, 0.28f,
             ResultV2Fx.OutlineMaterial(fNem, ResultV2Fx.A(mint, 0.2f), 0.2f));
 
         // 고정 글씨 3
@@ -593,9 +596,11 @@ public class ResultV2Controller : MonoBehaviour
         int[] heights = { 10, 20, 14, 24, 8 };
         for (int i = 0; i < heights.Length; i++)
             ResultV2Fx.Img("Logo Bar " + i, top, null, Color.white, 90 + i * 6, 76 - heights[i] * 0.5f, 3, heights[i]);
-        ResultV2Fx.Text("Logo", top, fNem, "RE:WRITE", 26, Color.white, TextAlignmentOptions.MidlineLeft, 124, 56, 200, 40);
-        ResultV2Fx.Img("Separator", top, null, ResultV2Fx.Line, 331, 63, 1, 26);
-        ResultV2Fx.Text("Session", top, fOx, "SESSION REPORT", 14, ResultV2Fx.MintHi, TextAlignmentOptions.MidlineLeft, 350, 56, 300, 40, 14f);
+        // 게임 이름 OTONE (2026-11-30). 글자 길이에 맞춰 구분선·SESSION REPORT를 당긴다
+        var logo = ResultV2Fx.Text("Logo", top, fNem, GameTitle, 28, Color.white, TextAlignmentOptions.MidlineLeft, 124, 56, 200, 40);
+        float sepX = 124 + ResultV2Fx.Width(logo) + 16;
+        ResultV2Fx.Img("Separator", top, null, ResultV2Fx.Line, sepX, 63, 1, 26);
+        ResultV2Fx.Text("Session", top, fOx, "SESSION REPORT", 14, ResultV2Fx.MintHi, TextAlignmentOptions.MidlineLeft, sepX + 19, 56, 300, 40, 14f);
 
         // 오른쪽 칩: 배속, 싱크
         float right = 1510f;
@@ -896,7 +901,12 @@ public class ResultV2Controller : MonoBehaviour
         float ch = 14f + ph + 10f + capH + 2f + 12f;
 
         polRoot = IngameV2Art.NewRect("Polaroid", fgStage);
-        IngameV2Art.PlaceCenter(polRoot, 1150 + cw * 0.5f, 250 + ch * 0.5f, cw, ch);
+        // 크기 배율(설정 polaroidScale): 원래 자리의 오른쪽 아래 모서리를 고정하고 그쪽으로 줄인다.
+        // 1이면 시안 그대로(왼쪽 위 1150, 250)이고, 0.82면 위쪽이 랭크 판(아래 끝 y 340) 밑으로 내려와 판을 가리지 않는다.
+        float s = Mathf.Clamp(settings.polaroidScale, 0.3f, 1.5f);
+        float right = 1150 + cw, bottom = 250 + ch;
+        IngameV2Art.PlaceCenter(polRoot, right - cw * s * 0.5f, bottom - ch * s * 0.5f, cw, ch);
+        polRoot.localScale = new Vector3(s, s, 1f); // 사진·문구·테이프·그림자가 같이 줄어든다
         polBaseY = polRoot.anchoredPosition.y;
         polGroup = polRoot.gameObject.AddComponent<CanvasGroup>();
         polGroup.alpha = 0f;
@@ -1474,7 +1484,7 @@ public class ResultV2Controller : MonoBehaviour
     }
 
     // ───────────────────────── 버튼 동작 ─────────────────────────
-    // 원래 결과 화면(RhythmResultSceneController.Leave)과 같은 순서: 검게 페이드 → 요청 → 씬 이동
+    // 곡 선택·스토리 계속: 요청을 남긴 뒤 지직 전환(HoloTransition)으로 이동한다 (전환이 바쁘면 예전처럼 검은 페이드)
     private void Primary()
     {
         if (story)
@@ -1492,12 +1502,35 @@ public class ResultV2Controller : MonoBehaviour
     private void Retry()
     {
         if (story || !canRetry) return;
+        if (leaving) return;
         string back = string.IsNullOrWhiteSpace(RhythmResultContext.ReturnSceneName) ? hubSceneName : RhythmResultContext.ReturnSceneName;
-        // 곡 선택 v2와 같은 방법으로 같은 곡을 요청한다 (난이도 정보 RhythmLaunchExtrasV2는 그대로 남아 있다)
-        StartCoroutine(Leave(GameplayScene, () => RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back)));
+
+        // 곡 선택 v2가 PLAY 때 하는 것과 똑같이: 요청을 남기고 전환 연출 A(재킷 → 레코드 → 판정선)를 시작한다.
+        // 레코드는 결과창 왼쪽 재킷 자리에서 출발한다. 난이도 정보(RhythmLaunchExtrasV2)는 그대로 남아 있다.
+        if (songEntry != null)
+        {
+            RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back);
+            var start = new SongTransitionOverlay.StartInfo
+            {
+                song = songEntry,
+                sceneName = GameplayScene,
+                difficulty = diffName,
+                level = diffLevel,
+                discRect = jacketRoot,
+            };
+            if (SongTransitionOverlay.TryStart(start))
+            {
+                leaving = true;
+                return;
+            }
+        }
+
+        // 연출을 시작하지 못하면 예전처럼 페이드 후 인게임으로
+        StartCoroutine(Leave(GameplayScene, () => RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back), false));
     }
 
-    private IEnumerator Leave(string scene, Action prepare)
+    // holo = true: 로비 → 곡 선택 때와 같은 지직 전환(HoloTransition)으로 넘어간다. 시작하지 못하면 검은 페이드
+    private IEnumerator Leave(string scene, Action prepare, bool holo = true)
     {
         if (leaving) yield break;
         if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
@@ -1506,6 +1539,12 @@ public class ResultV2Controller : MonoBehaviour
             yield break;
         }
         leaving = true;
+        if (holo)
+        {
+            if (prepare != null) prepare();
+            if (HoloTransition.LoadScene(scene)) yield break;
+            prepare = null; // 이미 요청을 남겼다
+        }
         if (transition != null)
         {
             while (transition.IsBusy) yield return null;

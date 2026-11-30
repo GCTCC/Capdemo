@@ -58,6 +58,12 @@ public static class SongSelectV2Menu
 
     private const float K = 0.96f; // 시안 좌표 → 캔버스 좌표
 
+    // 게임 이름 (2026-11-30 재이: RE:WRITE → OTONE). 짧아진 만큼 글자를 조금 키운다
+    private const string GameTitle = "OTONE";
+    private const float GameTitleSize = 34f;
+    private const string IngameScenePath = "Assets/Scenes/RhythmIngame_v2/RhythmScene_v2.unity";
+    private const string IngameVenueText = "OTONE · LIVE AT RUST HALL";
+
     // 색
     private static readonly Color Mint = new Color(0.64f, 0.92f, 0.84f, 1f);          // #A3EBD6
     private static readonly Color MintLine = new Color(0.45f, 0.80f, 0.74f, 0.55f);
@@ -68,6 +74,80 @@ public static class SongSelectV2Menu
     private static readonly Color TextDim = new Color(0.66f, 0.76f, 0.74f, 1f);
     private static readonly Color Ink = new Color(0.03f, 0.09f, 0.08f, 1f);
     private static readonly Color PanelDark = new Color(0.04f, 0.10f, 0.10f, 0.72f);
+
+    // 게임 이름 글자 길이에 맞춰 구분선·부제 자리를 잡는다 (시안 좌표)
+    private static void LayoutGameTitle(TextMeshProUGUI title, RectTransform sep, RectTransform sub)
+    {
+        float w = title.GetPreferredValues(title.text, 9999f, 9999f).x / K;
+        M(title.rectTransform, 125, 38, w + 8, 46);
+        float sepX = 125 + w + 14;
+        M(sep, sepX, 47, 2, 26);
+        M(sub, sepX + 19, 44, 320, 30);
+    }
+
+    // 이미 만든 곡 선택 v2 / 인게임 v2 씬에 게임 이름(OTONE)만 바꿔 적용한다 (씬을 새로 만들지 않음)
+    //  - SongSelectScene_v2: 왼쪽 위 로고 글자 + 구분선·부제 자리
+    //  - RhythmScene_v2: 곡 정보 아래 작은 글씨 (RhythmGameUIV2의 Venue Text)
+    [MenuItem("Tools/CapDemo/리듬게임/OTONE 이름 적용 (곡 선택 · 인게임 v2 씬)", priority = 82)]
+    private static void ApplyGameTitle()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        string before = SceneManager.GetActiveScene().path;
+        var log = new System.Text.StringBuilder();
+
+        // 1) 곡 선택
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        TextMeshProUGUI title = null;
+        RectTransform sep = null, sub = null;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (t.name == "GameTitle" && !title) title = t.GetComponent<TextMeshProUGUI>();
+                else if (t.name == "TitleSeparator" && !sep) sep = t;
+                else if (t.name == "Subtitle" && !sub) sub = t;
+            }
+        if (title && sep && sub)
+        {
+            Undo.RecordObjects(new Object[] { title, title.rectTransform, sep, sub }, "OTONE 이름");
+            title.text = GameTitle;
+            title.fontSize = GameTitleSize * K;
+            LayoutGameTitle(title, sep, sub);
+            EditorUtility.SetDirty(title);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.Append("곡 선택 로고를 " + GameTitle + "로 바꿨어요. ");
+        }
+        else log.Append("곡 선택 씬에서 GameTitle/TitleSeparator/Subtitle을 찾지 못했어요. ");
+
+        // 2) 인게임 v2
+        if (File.Exists(IngameScenePath))
+        {
+            var ingame = EditorSceneManager.OpenScene(IngameScenePath, OpenSceneMode.Single);
+            int count = 0;
+            foreach (var root in ingame.GetRootGameObjects())
+                foreach (var ui in root.GetComponentsInChildren<RhythmGameUIV2>(true))
+                {
+                    var so = new SerializedObject(ui);
+                    var prop = so.FindProperty("venueText");
+                    if (prop == null) continue;
+                    prop.stringValue = IngameVenueText;
+                    so.ApplyModifiedProperties();
+                    count++;
+                }
+            if (count > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(ingame);
+                EditorSceneManager.SaveScene(ingame);
+                log.Append("인게임 곡 정보 글씨를 '" + IngameVenueText + "'로 바꿨어요.");
+            }
+            else log.Append("인게임 씬에서 RhythmGameUIV2를 찾지 못했어요.");
+        }
+
+        // 원래 열려 있던 씬으로 돌아간다
+        if (!string.IsNullOrEmpty(before) && before != SceneManager.GetActiveScene().path && File.Exists(before))
+            EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
+        Debug.Log("[OTONE] " + log);
+    }
 
     [MenuItem("Tools/CapDemo/리듬게임/새 곡 선택 화면 만들기 (v2)", priority = 80)]
     private static void Create()
@@ -196,11 +276,11 @@ public static class SongSelectV2Menu
         var header = NewRect("Header", c);
         Stretch(header);
         M(NewImage("LogoIcon", header, art.wave, Mint).rectTransform, 78, 44, 34, 36);
-        M(NewText("GameTitle", header, art.titleFont, "RE:WRITE", 30, TextMain, TextAlignmentOptions.Left).rectTransform, 125, 38, 170, 46);
-        M(NewImage("TitleSeparator", header, null, MintLine).rectTransform, 284, 47, 2, 26);
+        var gameTitle = NewText("GameTitle", header, art.titleFont, GameTitle, GameTitleSize, TextMain, TextAlignmentOptions.Left);
+        var titleSep = NewImage("TitleSeparator", header, null, MintLine);
         var sub = NewText("Subtitle", header, art.monoFont, "MUSIC ARCHIVE", 16, TextDim, TextAlignmentOptions.Left);
         sub.characterSpacing = 10f;
-        M(sub.rectTransform, 303, 44, 320, 30);
+        LayoutGameTitle(gameTitle, titleSep.rectTransform, sub.rectTransform);
 
         var speed = OptionChip(header, art, "SpeedButton", art.gauge, "배속", "8.5", "F1", 1355, 178, out var speedLabel);
         var sync = OptionChip(header, art, "SyncButton", art.pulse, "싱크", "+12ms", "F2", 1547, 206, out var syncLabel);

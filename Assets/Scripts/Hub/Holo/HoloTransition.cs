@@ -181,20 +181,60 @@ public class HoloTransition : MonoBehaviour
         logoSub.characterSpacing = 18f;
         logoSub.text = settings.logoSub;
 
+        titleRt = logoTitle.rectTransform;
+        redRt = logoTitleRed.rectTransform;
+        cyanRt = logoTitleCyan.rectTransform;
+        float titleW;
+        if (settings.logoImage)
+        {
+            // 로고 그림이 있으면 글자 대신 그림 (빨강·하늘 그림자도 같은 그림으로)
+            titleW = UseLogoImage(settings.logoImage);
+        }
+        else
+        {
+            logoTitle.ForceMeshUpdate();
+            titleW = logoTitle.preferredWidth;
+        }
+
         // 제목 길이에 맞춰 [파형 막대 + 간격 + 제목] 묶음이 화면 가운데 오도록 자리를 잡는다
-        logoTitle.ForceMeshUpdate();
-        float titleW = logoTitle.preferredWidth;
         const float barStep = 13f, barsW = 13f * 8 + 7f, gap = 30f;
         float left = -(barsW + gap + titleW) * 0.5f;
         for (int i = 0; i < logoBars.Length; i++)
             logoBars[i].anchoredPosition = new Vector2(left + 3.5f + i * barStep, 34);
         titleX = left + barsW + gap + titleW * 0.5f;
-        logoTitle.rectTransform.anchoredPosition = new Vector2(titleX, 34);
-        logoTitleRed.rectTransform.anchoredPosition = new Vector2(titleX, 34);
-        logoTitleCyan.rectTransform.anchoredPosition = new Vector2(titleX, 34);
+        titleRt.anchoredPosition = new Vector2(titleX, 34);
+        redRt.anchoredPosition = new Vector2(titleX, 34);
+        cyanRt.anchoredPosition = new Vector2(titleX, 34);
     }
 
     private float titleX = 60f;
+    private RectTransform titleRt, redRt, cyanRt;
+
+    // 글자 대신 로고 그림 3장(빨강 그림자, 하늘 그림자, 본 그림)을 만들고 글자는 끈다. 그림 폭을 돌려준다.
+    private float UseLogoImage(Sprite sprite)
+    {
+        const float height = 92f;
+        float width = sprite.rect.height > 0f ? height * sprite.rect.width / sprite.rect.height : height * 6f;
+        redRt = MakeLogoImage("TitleImageRed", sprite, new Color(1f, 0.27f, 0.43f, 0.55f), width, height);
+        cyanRt = MakeLogoImage("TitleImageCyan", sprite, HoloPalette.Holo.WithAlpha(0.55f), width, height);
+        titleRt = MakeLogoImage("TitleImage", sprite, Color.white, width, height);
+        logoTitle.enabled = logoTitleRed.enabled = logoTitleCyan.enabled = false;
+        return width;
+    }
+
+    private RectTransform MakeLogoImage(string name, Sprite sprite, Color color, float w, float h)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(logo, false);
+        var rt = (RectTransform)go.transform;
+        rt.sizeDelta = new Vector2(w, h);
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.color = color;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        return rt;
+    }
 
     private TMP_Text MakeLogoText(string name, TMP_FontAsset font, float size, Color color, Vector2 pos)
     {
@@ -616,8 +656,8 @@ public class HoloTransition : MonoBehaviour
         bool jump = Random.value < logoGlitch * 0.5f;
         logo.anchoredPosition = jump ? new Vector2(Random.Range(-14f, 14f) * logoGlitch, 0f) : Vector2.zero;
         float split = 2.5f + logoGlitch * 12f * (Random.value < 0.5f ? 1f : 0.3f);
-        logoTitleRed.rectTransform.anchoredPosition = new Vector2(titleX - split, 34);
-        logoTitleCyan.rectTransform.anchoredPosition = new Vector2(titleX + split, 34);
+        redRt.anchoredPosition = new Vector2(titleX - split, 34);
+        cyanRt.anchoredPosition = new Vector2(titleX + split, 34);
 
         // 아래 글자: 점이 하나씩 늘어난다
         int dots = (int)(time * 3f) % 4;

@@ -35,6 +35,7 @@ public class PauseMenuV2 : MonoBehaviour
     private GameObject countdown;
     private TextMeshProUGUI countdownNumber, countdownRed, countdownCyan;
     private TextMeshProUGUI exitLabel;
+    private RhythmSettingsPopup rhythmSettingsPopup;
     private PausePanel confirmPanel; // "곡 선택으로 돌아가시겠습니까?" 확인 창 (처음 쓸 때 만든다)
 
     public bool IsPaused { get { return state != PauseState.Playing; } }
@@ -91,7 +92,7 @@ public class PauseMenuV2 : MonoBehaviour
 
     public void BeginResumeCountdown()
     {
-        if (state != PauseState.Paused) return;
+        if (state != PauseState.Paused || (rhythmSettingsPopup != null && rhythmSettingsPopup.IsOpen)) return;
         countdownRemaining = Mathf.Max(0.1f, countdownSeconds);
         state = PauseState.Countdown;
         ShowView();
@@ -168,6 +169,15 @@ public class PauseMenuV2 : MonoBehaviour
         else controller.ReturnToLobby();
     }
 
+    private void OpenRhythmSettings()
+    {
+        if (state != PauseState.Paused) return;
+        var ui = GetComponent<RhythmGameUIV2>();
+        if (rhythmSettingsPopup == null)
+            rhythmSettingsPopup = RhythmSettingsPopup.Create(transform, ui != null ? ui.FontKorean : null);
+        rhythmSettingsPopup.Open();
+    }
+
     private void ShowView()
     {
         if (state != PauseState.Playing && canvasObject == null) Build();
@@ -210,7 +220,7 @@ public class PauseMenuV2 : MonoBehaviour
         IngameV2Art.Stretch(scan.rectTransform);
 
         // 일시정지 패널
-        int pw = Mathf.RoundToInt(440 * k), ph = Mathf.RoundToInt(292 * k);
+        int pw = Mathf.RoundToInt(440 * k), ph = Mathf.RoundToInt(310 * k);
         var panelImg = IngameV2Art.Img("Panel", root, IngameV2Art.GlassPanel(pw, ph, 18), Color.white);
         IngameV2Art.PlaceCenter(panelImg.rectTransform, 960, 540, pw, ph);
         panel = panelImg.gameObject;

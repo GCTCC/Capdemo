@@ -450,8 +450,13 @@ public class RhythmGameUIV2 : MonoBehaviour
     }
 
     // ── 매 곡 시작 ──
+    // 글씨 캐시: 표시 값이 바뀔 때만 글씨를 새로 만든다
+    private int shownNowSec = -1, shownTotalSec = -1, shownBpm = int.MinValue;
+
     private void ResetForSong()
     {
+        shownNowSec = shownTotalSec = -1;
+        shownBpm = int.MinValue;
         shownScore = scoreFrom = scoreTo = 0f;
         scoreT = 1f;
         lastCombo = 0;
@@ -714,8 +719,10 @@ public class RhythmGameUIV2 : MonoBehaviour
             duration = Controller.CurrentSong.audioClip.length;
         float now = Mathf.Max(0f, (float)clock.SongTime);
         float t = duration > 0f ? Mathf.Clamp01(now / duration) : 0f;
-        timeNow.text = FormatTime(now);
-        timeTotal.text = FormatTime(duration);
+        // 시간 글씨는 초가 바뀔 때만 새로 만든다 (매 프레임 문자열을 만들지 않게)
+        int nowSec = Mathf.Max(0, Mathf.FloorToInt(now)), totalSec = Mathf.Max(0, Mathf.FloorToInt(duration));
+        if (nowSec != shownNowSec) { shownNowSec = nowSec; timeNow.text = FormatTime(now); }
+        if (totalSec != shownTotalSec) { shownTotalSec = totalSec; timeTotal.text = FormatTime(duration); }
         SetFill(barFill, t);
         barMarker.anchoredPosition = new Vector2(t * barArea.rect.width, 0f);
         LayoutSections(duration);
@@ -753,9 +760,13 @@ public class RhythmGameUIV2 : MonoBehaviour
             gateRight.anchoredPosition = local + new Vector2(6f, -4f);
         }
         int bpm = Mathf.RoundToInt(clock.IsPlaying || Controller.PendingBpm <= 0f ? clock.CurrentBpm : Controller.PendingBpm);
-        string bpmString = bpm + " BPM";
-        if (gateBpm.text != bpmString) gateBpm.text = bpmString;
-        bpmText.text = "BPM " + bpm;
+        // BPM 글씨는 숫자가 바뀔 때만 새로 만든다
+        if (bpm != shownBpm)
+        {
+            shownBpm = bpm;
+            gateBpm.text = bpm + " BPM";
+            bpmText.text = "BPM " + bpm;
+        }
         // 막대 4칸을 글자 오른쪽에 붙인다
         float x = gateBpm.preferredWidth + 6f;
         for (int i = 0; i < 4; i++)

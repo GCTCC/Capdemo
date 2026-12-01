@@ -86,10 +86,18 @@ public class BandSyncPanel : MonoBehaviour
         }
     }
 
+    private int shownAcc = int.MinValue;
+
     private void Update()
     {
         if (ui == null || meters == null) return;
-        percent.text = ui.HasAccuracy ? Mathf.RoundToInt(ui.Accuracy * 100f) + "%" : "--%";
+        // % 글씨는 숫자가 바뀔 때만 새로 만든다 (-1 = 아직 판정 없음 "--%")
+        int acc = ui.HasAccuracy ? Mathf.RoundToInt(ui.Accuracy * 100f) : -1;
+        if (acc != shownAcc)
+        {
+            shownAcc = acc;
+            percent.text = acc >= 0 ? acc + "%" : "--%";
+        }
 
         for (int m = 0; m < meters.Length; m++)
         {

@@ -100,6 +100,8 @@ public class LifeGaugeV2 : MonoBehaviour
         }
     }
 
+    private int shownPercent = int.MinValue;
+
     private void Update()
     {
         if (cells == null) return;
@@ -119,7 +121,13 @@ public class LifeGaugeV2 : MonoBehaviour
             cells[i].color = c;
             cellGlows[i].color = IngameV2Art.WithAlpha(i < filled ? on : IngameV2Art.Red, glow);
         }
-        percent.text = Mathf.RoundToInt(life) + "%";
+        // % 글씨는 숫자가 바뀔 때만 새로 만든다
+        int shownNow = Mathf.RoundToInt(life);
+        if (shownNow != shownPercent)
+        {
+            shownPercent = shownNow;
+            percent.text = shownNow + "%";
+        }
         percent.color = danger ? IngameV2Art.WithAlpha(IngameV2Art.Red, blink) : IngameV2Art.MintLight;
     }
 

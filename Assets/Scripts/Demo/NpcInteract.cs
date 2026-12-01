@@ -68,6 +68,9 @@ public class NpcInteract : MonoBehaviour
 
     [Tooltip("끄면 말을 걸 수 없는 NPC가 된다(F 표시가 안 뜬다).")]
     [SerializeField] private bool canTalk = true;
+    [Tooltip("머리 위 표시([F 대화]·노란 !·빨간 •••)를 띄울지. 끄면 표시가 없고 말 걸기 안내도 이 NPC로는 뜨지 않는다.\n" +
+             "대화·첫 만남 스토리는 그대로 동작한다 (트리거 역할만 하는 더미 NPC 등)")]
+    [SerializeField] private bool showMarks = true;
 
     public string NpcId => npcId;
 
@@ -88,7 +91,7 @@ public class NpcInteract : MonoBehaviour
     {
         get
         {
-            if (!canTalk) return Mark.None;
+            if (!canTalk || !showMarks) return Mark.None;
             if (talking) return Mark.None;
             if (playerInRange && Talkable) return Mark.Talk;
             if (Progress.IsQuestTalkTarget(npcId) || FirstMeetPending || FirstStoryPending) return Mark.NewQuest;
@@ -162,7 +165,7 @@ public class NpcInteract : MonoBehaviour
             SaveData.MarkNpcMet(npcId);
             RefreshPrompt();
             Progress.NotifyDialogueFinished(story);
-            if (Talkable) Progress.NotifyNpcInRangeWhenFree(npcId);
+            if (Talkable && showMarks) Progress.NotifyNpcInRangeWhenFree(npcId);
         });
     }
 
@@ -174,7 +177,7 @@ public class NpcInteract : MonoBehaviour
         player.SetNearbyNpc(this);
         RefreshPrompt();
         // 첫 안내(말 걸기 안내 등) 검사. 첫 만남 대화·스토리가 남아 있으면 그게 끝난 뒤에 검사한다
-        if (!talking && !FirstMeetPending && !FirstStoryPending) Progress.NotifyNpcInRange(npcId);
+        if (showMarks && !talking && !FirstMeetPending && !FirstStoryPending) Progress.NotifyNpcInRange(npcId);
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -215,7 +218,7 @@ public class NpcInteract : MonoBehaviour
             RefreshPrompt();
             Progress.NotifyDialogueFinished(finished);
             // 첫 만남이 끝났으면 말 걸기 안내 검사 (대화창이 완전히 닫힌 뒤)
-            if (wasFirstMeet && Talkable) Progress.NotifyNpcInRangeWhenFree(npcId);
+            if (wasFirstMeet && Talkable && showMarks) Progress.NotifyNpcInRangeWhenFree(npcId);
             return;
         }
         RefreshPrompt();
@@ -223,8 +226,9 @@ public class NpcInteract : MonoBehaviour
 
     private void RefreshPrompt()
     {
-        // 첫 만남이 끝나고 평소 대사가 비어 있으면 F 표시를 띄우지 않는다
-        if (prompt) prompt.SetActive(playerInRange && !talking && Talkable);
+        // 첫 만남이 끝나고 평소 대사가 비어 있으면 F 표시를 띄우지 않는다.
+        // 튜토리얼 UI가 머리 위 표시([F 대화])를 그리면 예전 Prompt는 끈다
+        if (prompt) prompt.SetActive(playerInRange && !talking && Talkable && showMarks && !TutorialHud.DrawsNpcMarks);
     }
 
     private static PlayerController2D FindPlayer(Collider2D other) =>

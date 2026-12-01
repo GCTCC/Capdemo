@@ -52,6 +52,9 @@ public class MapPortal : MonoBehaviour
     public Vector3 MarkerPosition => transform.position + Vector3.up * markerHeight;
     private string SceneName => !string.IsNullOrEmpty(targetScene) ? targetScene : destination ? destination.SceneName : "";
 
+    // 지금 씬에 켜져 있는 문 전부 (튜토리얼 UI가 이름표를 붙인다)
+    public static IReadOnlyList<MapPortal> All => all;
+
     // 이 씬에서 그 구역으로 가는 문 (열린 문 우선)
     public static MapPortal FindToward(AreaData area)
     {

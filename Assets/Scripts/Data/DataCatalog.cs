@@ -14,6 +14,7 @@ public class DataCatalog : ScriptableObject
     [SerializeField] private List<ControlsGuide> controlsGuides = new List<ControlsGuide>();
     [SerializeField] private KeyIconTable keyIcons;
     [SerializeField] private DistanceSettings distance;
+    [SerializeField] private TutorialUiStyle uiStyle;
 
     public IReadOnlyList<AreaData> Areas => areas;
     public IReadOnlyList<QuestData> Quests => quests;
@@ -21,6 +22,7 @@ public class DataCatalog : ScriptableObject
     public IReadOnlyList<ControlsGuide> ControlsGuides => controlsGuides;
     public KeyIconTable KeyIcons => keyIcons;
     public DistanceSettings Distance => distance;
+    public TutorialUiStyle UiStyle => uiStyle;
 
     public AreaData FindAreaByScene(string sceneName)
     {
@@ -39,7 +41,7 @@ public class DataCatalog : ScriptableObject
 
 #if UNITY_EDITOR
     public void EditorFill(List<AreaData> a, List<QuestData> q, List<GuideData> g, List<ControlsGuide> c,
-                           KeyIconTable k, DistanceSettings d)
+                           KeyIconTable k, DistanceSettings d, TutorialUiStyle style)
     {
         areas = a;
         quests = q;
@@ -47,6 +49,7 @@ public class DataCatalog : ScriptableObject
         controlsGuides = c;
         keyIcons = k;
         distance = d;
+        uiStyle = style;
     }
 #endif
 }

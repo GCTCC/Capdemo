@@ -196,7 +196,7 @@ public static class HoloHubMenu
     //  - 메뉴 글자를 한글(크게·위) + 영어(작게·아래)로 맞춘다 (2026-11-30 재이: 영어 위 배치를 원래대로)
     //  - 왼쪽 위 로고 글자를 OTONE으로 바꾸고, 글자 길이에 맞춰 구분선·장소 글씨를 당긴다
     //  - 오른쪽 위 스토리 진행도를 '스토리 모드 버튼이 선택됐을 때만 펼쳐지는' 패널로 옮긴다 (이미 옮겼으면 그대로)
-    [MenuItem("Tools/CapDemo/허브/메뉴 한글 위로 · OTONE 로고 · 스토리 진행도 펼치기 (지금 씬에 적용)")]
+    [MenuItem("Tools/CapDemo/옛 도구/허브/메뉴 한글 위로 · OTONE 로고 · 스토리 진행도 펼치기 (지금 씬에 적용)")]
     public static void ApplyMenuLabelsAndStoryReveal()
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)
@@ -306,7 +306,7 @@ public static class HoloHubMenu
     //  - 왼쪽 위 OTONE 글씨를 로고 그림(OTONE_Wordmark.png)으로 바꾼다 (글씨는 꺼 두기만 해서 그림을 지우면 다시 켜면 된다)
     //  - 그림 폭에 맞춰 구분선·장소 글씨를 옮긴다
     //  - 지직 전환 설정(Resources/HoloTransitionSettings)에도 같은 그림을 넣는다
-    [MenuItem("Tools/CapDemo/허브/OTONE 로고 그림 넣기 (지금 씬에 적용)")]
+    [MenuItem("Tools/CapDemo/옛 도구/허브/OTONE 로고 그림 넣기 (지금 씬에 적용)")]
     public static void ApplyLogoImage()
     {
         // 로고 폴더 그림들을 Sprite로
@@ -449,7 +449,7 @@ public static class HoloHubMenu
     }
 
     // 이미 만든 HoloHubScene에 라디오 뉴스 폭·버전 표시 위치만 바꿔 적용한다 (씬을 새로 만들지 않음, 다른 손질은 그대로)
-    [MenuItem("Tools/CapDemo/허브/라디오 뉴스 넓히기 · 버전 표시 구석으로 (지금 씬에 적용)")]
+    [MenuItem("Tools/CapDemo/옛 도구/허브/라디오 뉴스 넓히기 · 버전 표시 구석으로 (지금 씬에 적용)")]
     public static void ApplyRadioAndVersionLayout()
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)

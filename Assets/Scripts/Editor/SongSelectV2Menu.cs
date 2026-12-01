@@ -88,7 +88,7 @@ public static class SongSelectV2Menu
     // 이미 만든 곡 선택 v2 / 인게임 v2 씬에 게임 이름(OTONE)만 바꿔 적용한다 (씬을 새로 만들지 않음)
     //  - SongSelectScene_v2: 왼쪽 위 로고 글자 + 구분선·부제 자리
     //  - RhythmScene_v2: 곡 정보 아래 작은 글씨 (RhythmGameUIV2의 Venue Text)
-    [MenuItem("Tools/CapDemo/리듬게임/OTONE 이름 적용 (곡 선택 · 인게임 v2 씬)", priority = 82)]
+    [MenuItem("Tools/CapDemo/옛 도구/리듬게임/OTONE 이름 적용 (곡 선택 · 인게임 v2 씬)", priority = 82)]
     private static void ApplyGameTitle()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

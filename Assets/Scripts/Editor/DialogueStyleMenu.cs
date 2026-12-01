@@ -25,7 +25,7 @@ public static class DialogueStyleMenu
     // 패널 9-slice: 왼쪽, 아래, 오른쪽, 위 (이미지 픽셀). 모서리 장식(리벳·꺾인 모서리)이 늘어나지 않는 두께
     private static readonly Vector4 PanelBorder = new Vector4(90f, 60f, 90f, 90f);
 
-    [MenuItem("Tools/CapDemo/맵/대화창 새 스타일 적용", priority = 30)]
+    [MenuItem("Tools/CapDemo/옛 도구/맵/대화창 새 스타일 적용", priority = 30)]
     private static void ApplyMapStyleMenu()
     {
         if (ApplyMapStyle(true))
@@ -302,7 +302,7 @@ public static class DialogueStyleMenu
     // 챕터(스토리) 대화창을 맵과 같은 하단(그라데이션 + 가는 선 + 선 가운데 화자 이름 / 내레이션 파형 + 가운데 대사)으로 바꾼다.
     // 대상: 지금 열려 있는 씬의 대화창(프리팹 인스턴스는 빼고) + Assets/Prefabs/MapStoryCanvas.prefab이 있으면 그 안의 대화창.
     // 왼쪽 위 금테 이름표와 스탠딩 일러스트는 꺼 둔다(지우지는 않는다). 여러 번 눌러도 된다.
-    [MenuItem("Tools/CapDemo/스토리/챕터 대화창 새 스타일 적용", priority = 40)]
+    [MenuItem("Tools/CapDemo/옛 도구/스토리/챕터 대화창 새 스타일 적용", priority = 40)]
     private static void ApplyChapterStyle()
     {
         int count = 0;

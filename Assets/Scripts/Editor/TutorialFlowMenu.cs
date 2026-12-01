@@ -17,7 +17,7 @@ public static class TutorialFlowMenu
     private const string MapStoryPrefabPath = "Assets/Prefabs/MapStoryCanvas.prefab";
     private const string RhythmV2Path = "Assets/Scenes/RhythmIngame_v2/RhythmScene_v2.unity";
 
-    [MenuItem("Tools/CapDemo/튜토리얼 흐름/프롤로그를 Area3 맵 위에서 재생하기")]
+    [MenuItem("Tools/CapDemo/옛 도구/튜토리얼 흐름/프롤로그를 Area3 맵 위에서 재생하기")]
     private static void MovePrologueToArea3()
     {
         var prologue = AssetDatabase.LoadAssetAtPath<StoryChapter>(ProloguePath);
@@ -88,7 +88,7 @@ public static class TutorialFlowMenu
     private const string LastStoryBeforeShowPath = "Assets/Story/Story1_1.asset"; // 공연 직전 마지막 스토리 (바뀌면 StoryBeat의 Must Have Seen만 바꾸면 된다)
     private const string FirstSongName = "COPYFREE";
 
-    [MenuItem("Tools/CapDemo/튜토리얼 흐름/Area2에 첫 공연·허브 해금 스위치 놓기")]
+    [MenuItem("Tools/CapDemo/옛 도구/튜토리얼 흐름/Area2에 첫 공연·허브 해금 스위치 놓기")]
     private static void PlaceArea2Beats()
     {
         var lastStory = AssetDatabase.LoadAssetAtPath<StoryChapter>(LastStoryBeforeShowPath);

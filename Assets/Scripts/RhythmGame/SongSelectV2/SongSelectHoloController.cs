@@ -284,6 +284,8 @@ public class SongSelectHoloController : MonoBehaviour
         else if (kb.f5Key.wasPressedThisFrame) RefreshSongs();
     }
 
+    private readonly Vector3[] viewportCorners = new Vector3[4]; // 연결선 계산용 (매 프레임 새로 만들지 않게)
+
     private void LateUpdate()
     {
         if (!connector) return;
@@ -297,7 +299,7 @@ public class SongSelectHoloController : MonoBehaviour
         // 선택한 줄이 스크롤로 가려지면 목록 위·아래 끝에 붙여 둔다
         if (listScroll && listScroll.viewport)
         {
-            var corners = new Vector3[4];
+            var corners = viewportCorners;
             listScroll.viewport.GetWorldCorners(corners);
             end.y = Mathf.Clamp(end.y, corners[0].y, corners[1].y);
         }
@@ -663,6 +665,15 @@ public class SongSelectHoloController : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         bool playing = previewSource && previewSource.isPlaying && previewSource.volume > 0.01f;
+        float progress = PreviewProgress;
+
+        // 홀로그램 판이 있으면 판 진행만 넘기고, 꺼 둔 옛 원형 디스크 계산(스펙트럼·진행 링·궤도·받침 빛·글리치·시간·SIG)은 건너뛴다
+        if (holoPanel)
+        {
+            holoPanel.SetPlayback(progress);
+            UpdateRowBadge(progress);
+            return;
+        }
 
         // 스펙트럼 링: 좌우 대칭이 되도록 반 바퀴마다 같은 주파수를 쓴다 (낮은음 = 12시·6시 근처)
         float sum = 0f;
@@ -697,8 +708,6 @@ public class SongSelectHoloController : MonoBehaviour
         level = Mathf.Lerp(level, playing ? Mathf.Clamp01(avg * 2.2f) : 0f, 1f - Mathf.Exp(-8f * dt));
 
         // 진행 링 + 끝 점
-        float progress = PreviewProgress;
-        if (holoPanel) holoPanel.SetPlayback(progress);
         if (progressRing) progressRing.fillAmount = progress;
         if (progressDot)
         {
@@ -748,9 +757,9 @@ public class SongSelectHoloController : MonoBehaviour
 
         // 시간 표시 (커버 오른쪽 아래 + 선택한 줄 배지)
         float elapsed = progress * windowLength;
-        string time = FormatSeconds(elapsed) + " / " + FormatSeconds(windowLength);
-        if (previewTimeText) previewTimeText.text = FormatSeconds(elapsed) + "<size=60%><color=#8FB2AB> / " + FormatSeconds(windowLength) + "</color></size>";
-        if (selectedIndex >= 0 && selectedIndex < rows.Count) rows[selectedIndex].SetPlayback(progress, time);
+        if (previewTimeText && Mathf.FloorToInt(elapsed) != lastBadgeSec)
+            previewTimeText.text = FormatSeconds(elapsed) + "<size=60%><color=#8FB2AB> / " + FormatSeconds(windowLength) + "</color></size>";
+        UpdateRowBadge(progress);
         if (dataText && playing)
         {
             int sig = Mathf.Clamp(Mathf.RoundToInt(level * 5f + 1f), 1, 5);
@@ -758,6 +767,24 @@ public class SongSelectHoloController : MonoBehaviour
             lines[0] = "SIG " + new string('■', sig) + new string('□', 5 - sig);
             dataText.text = string.Join("\n", lines);
         }
+    }
+
+    // 선택한 줄 배지: 파형 색은 매 프레임, "00:02 / 00:30" 글씨는 초가 바뀔 때만 새로 만든다
+    private int lastBadgeSec = -1;
+    private int lastBadgeRow = -1;
+
+    private void UpdateRowBadge(float progress)
+    {
+        if (selectedIndex < 0 || selectedIndex >= rows.Count) return;
+        int sec = Mathf.FloorToInt(progress * windowLength);
+        string label = null;
+        if (sec != lastBadgeSec || selectedIndex != lastBadgeRow)
+        {
+            lastBadgeSec = sec;
+            lastBadgeRow = selectedIndex;
+            label = FormatSeconds(sec) + " / " + FormatSeconds(windowLength);
+        }
+        rows[selectedIndex].SetPlayback(progress, label);
     }
 
     private static void PlaceOnOrbit(RectTransform dot, Vector2 radius, float tilt, float angleDeg)

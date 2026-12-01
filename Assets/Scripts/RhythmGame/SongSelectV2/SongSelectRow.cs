@@ -130,9 +130,10 @@ public class SongSelectRow : MonoBehaviour, IPointerClickHandler, IPointerEnterH
     }
 
     // 미리듣기 진행: 파형의 재생된 부분을 밝히고 배지 시간을 바꾼다
+    // label이 null이면 글씨는 그대로 두고 파형 색만 바꾼다 (같은 글씨를 매 프레임 만들지 않게)
     public void SetPlayback(float progress, string label)
     {
-        if (badgeText) badgeText.text = label;
+        if (badgeText && label != null) badgeText.text = label;
         if (waveImages == null) return;
         int lit = Mathf.RoundToInt(Mathf.Clamp01(progress) * waveImages.Length);
         for (int i = 0; i < waveImages.Length; i++)

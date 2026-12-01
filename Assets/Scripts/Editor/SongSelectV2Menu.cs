@@ -149,6 +149,81 @@ public static class SongSelectV2Menu
         Debug.Log("[OTONE] " + log);
     }
 
+    // ── 홀로그램 판 (시안 v9, C-2) ──
+    private const string IngameFontFolder = "Assets/Art/Fonts/IngameV2/";
+
+    // 이미 만든 곡 선택 v2 화면에 홀로그램 판만 적용한다 (씬을 새로 만들지 않음).
+    // 예전 원형 디스크·스펙트럼 링·진행 링·궤도 링과 바깥 글씨(NOW PREVIEWING, SIG, PREVIEW 시간, BPM 줄)는 지우지 않고 꺼 둔다.
+    // 되돌리려면 HoloPanel 오브젝트를 끄고, HoloStage 등을 다시 켠 뒤 Song Select Controller의 Holo Panel 칸을 비운다.
+    [MenuItem("Tools/CapDemo/리듬게임/곡 선택 홀로그램 판 적용 (시안 v9, 지금 씬에 적용)", priority = 81)]
+    private static void ApplyHoloPanel()
+    {
+        if (!File.Exists(ScenePath))
+        {
+            EditorUtility.DisplayDialog("홀로그램 판", ScenePath + " 씬이 없어요.", "확인");
+            return;
+        }
+        if (SceneManager.GetActiveScene().path != ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+        var canvas = GameObject.Find("SongSelectCanvas");
+        var root = GameObject.Find("Song Select Controller");
+        var controller = root ? root.GetComponent<SongSelectHoloController>() : null;
+        if (!canvas || !controller)
+        {
+            EditorUtility.DisplayDialog("홀로그램 판", "씬에 SongSelectCanvas 또는 Song Select Controller가 없어요. 먼저 '새 곡 선택 화면 만들기 (v2)'를 실행하세요.", "확인");
+            return;
+        }
+        AddHoloPanel(canvas.transform, controller);
+        var scene = SceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeObject = canvas.transform.Find("HoloPanel");
+        Debug.Log("[곡 선택] 홀로그램 판(시안 v9)을 적용하고 씬을 저장했어요. Play를 눌러 확인하세요.");
+    }
+
+    private static void AddHoloPanel(Transform canvas, SongSelectHoloController controller)
+    {
+        // 판 자리에 있던 예전 것들은 꺼 둔다
+        Transform stage = canvas.Find("HoloStage");
+        foreach (var name in new[] { "HoloStage", "DataText", "PreviewLabel", "PreviewTime", "SongInfo", "NowPreviewing" })
+        {
+            var t = canvas.Find(name);
+            if (!t) continue;
+            Undo.RecordObject(t.gameObject, "홀로그램 판");
+            t.gameObject.SetActive(false);
+        }
+
+        var host = canvas.Find("HoloPanel") as RectTransform;
+        if (!host)
+        {
+            host = NewRect("HoloPanel", canvas);
+            Undo.RegisterCreatedObjectUndo(host.gameObject, "홀로그램 판");
+        }
+        Stretch(host);
+        if (stage) host.SetSiblingIndex(stage.GetSiblingIndex() + 1); // 곡 목록·버튼보다 뒤
+        host.gameObject.SetActive(true);
+
+        var panel = host.GetComponent<SongSelectHoloPanel>();
+        if (!panel) panel = Undo.AddComponent<SongSelectHoloPanel>(host.gameObject);
+        var pso = new SerializedObject(panel);
+        Set(pso, "oxaniumSemiBold", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "Oxanium-SemiBold.ttf"));
+        Set(pso, "oxaniumBold", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "Oxanium-Bold.ttf"));
+        Set(pso, "numberFont", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "SairaCondensed-ExtraBold.ttf"));
+        Set(pso, "notoSansKr", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "NotoSansKR-Bold.ttf"));
+        Set(pso, "beamSprite", AssetDatabase.LoadAssetAtPath<Sprite>(BeamPath));
+        Set(pso, "padSprite", AssetDatabase.LoadAssetAtPath<Sprite>(DashRingPath));
+        Set(pso, "glowSprite", AssetDatabase.LoadAssetAtPath<Sprite>(DotPath));
+        Set(pso, "noCover", AssetDatabase.LoadAssetAtPath<Texture2D>(NoCoverPath));
+        pso.ApplyModifiedProperties();
+
+        var cso = new SerializedObject(controller);
+        Set(cso, "holoPanel", panel);
+        cso.ApplyModifiedProperties();
+    }
+
     [MenuItem("Tools/CapDemo/리듬게임/새 곡 선택 화면 만들기 (v2)", priority = 80)]
     private static void Create()
     {
@@ -223,6 +298,7 @@ public static class SongSelectV2Menu
         EnsureCamera();
         EnsureEventSystem();
         Build(controller, art);
+        AddHoloPanel(GameObject.Find("SongSelectCanvas").transform, controller); // 시안 v9 기울어진 홀로그램 판
 
         AddScenesToBuildSettings();
         var scene = SceneManager.GetActiveScene();

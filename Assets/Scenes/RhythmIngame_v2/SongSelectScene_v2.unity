@@ -208,6 +208,7 @@ MonoBehaviour:
   modeText: {fileID: 0}
   singleModeLabel: "\uC2F1\uAE00 \uD50C\uB808\uC774"
   storyModeLabel: "\uC2A4\uD1A0\uB9AC \uBAA8\uB4DC"
+  holoPanel: {fileID: 1980376214}
   coverImage: {fileID: 859353195}
   coverStage: {fileID: 1937567785}
   noCoverTexture: {fileID: 2800000, guid: 9c1aa9c5087782740b118f11b6c68386, type: 3}
@@ -2330,6 +2331,7 @@ RectTransform:
   - {fileID: 1890655668}
   - {fileID: 1641963192}
   - {fileID: 1546367735}
+  - {fileID: 1980376213}
   - {fileID: 1215233587}
   - {fileID: 892497148}
   - {fileID: 1137544250}
@@ -6267,7 +6269,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &892497148
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7189,7 +7191,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1074312336
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7991,7 +7993,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1137544250
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8477,7 +8479,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1215233587
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11888,7 +11890,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1546367735
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12639,7 +12641,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1641963192
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14451,6 +14453,62 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!1 &1980376212
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1980376213}
+  - component: {fileID: 1980376214}
+  m_Layer: 0
+  m_Name: HoloPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1980376213
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980376212}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 324527888}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1980376214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980376212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b39c2ef4d8899254388028f5c8805a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SongSelectHoloPanel
+  oxaniumSemiBold: {fileID: 12800000, guid: 13d1fc48ce720544a80e5ea8cd949f9c, type: 3}
+  oxaniumBold: {fileID: 12800000, guid: 3dc374e228f281843b271dfa6bb1dd04, type: 3}
+  numberFont: {fileID: 12800000, guid: 0a5d3d91b922b06448d86735ae771d1b, type: 3}
+  notoSansKr: {fileID: 12800000, guid: ba4bd715237358541b2d27631ae41b3e, type: 3}
+  beamSprite: {fileID: 21300000, guid: b173207795b3b3f4a9fe461603ff0cac, type: 3}
+  padSprite: {fileID: 21300000, guid: 2e8a8471f55558b489ffc62641c50f81, type: 3}
+  glowSprite: {fileID: 21300000, guid: 07276c609f1234443be7a07ad925dbb2, type: 3}
+  noCover: {fileID: 2800000, guid: 9c1aa9c5087782740b118f11b6c68386, type: 3}
 --- !u!1 &1989830926
 GameObject:
   m_ObjectHideFlags: 0

@@ -38,6 +38,9 @@ public class SongSelectHoloController : MonoBehaviour
     [SerializeField] private string singleModeLabel = "SINGLE PLAY";
     [SerializeField] private string storyModeLabel = "STORY MODE";
 
+    [Header("홀로그램 판 (시안 v9 C-2). 넣어 두면 아래 원형 커버 대신 이 판을 쓴다")]
+    [SerializeField] private SongSelectHoloPanel holoPanel;
+
     [Header("홀로그램 커버")]
     [SerializeField] private RawImage coverImage;
     [Tooltip("커버를 바꿀 때 살짝 작아졌다 커지는 묶음 (보통 커버의 부모)")]
@@ -192,6 +195,7 @@ public class SongSelectHoloController : MonoBehaviour
         }
 
         if (rowTemplate) rowTemplate.gameObject.SetActive(false);
+
         if (playButton) playButton.onClick.AddListener(PlaySelected);
         if (backButton) backButton.onClick.AddListener(ReturnToPreviousScene);
         if (refreshButton) refreshButton.onClick.AddListener(RefreshSongs);
@@ -285,6 +289,8 @@ public class SongSelectHoloController : MonoBehaviour
     private void LateUpdate()
     {
         if (!connector) return;
+        // 홀로그램 판이 있으면 연결선은 판 오른쪽 끝에서 곡 목록으로 간다
+        if (holoPanel && holoPanel.LinkPoint && connector.StartPoint != holoPanel.LinkPoint) connector.StartPoint = holoPanel.LinkPoint;
         bool show = selectedIndex >= 0 && selectedIndex < rows.Count;
         connector.enabled = show;
         if (!show) return;
@@ -380,6 +386,9 @@ public class SongSelectHoloController : MonoBehaviour
             else coverRoutine = StartCoroutine(SwapCover(CoverOf(song)));
         }
         if (infoText) infoText.text = string.Format(infoFormat, FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), NoteCount(song));
+        if (holoPanel)
+            holoPanel.Show(CoverOf(song), RhythmGameUIV2.PrettyTitle(song.DisplayName), PanelSub(index),
+                FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), song.audioClip, previewStartRatio, previewLength);
         if (dataText && song.audioClip)
             dataText.text = "SIG ■■■■□\nFREQ " + (song.audioClip.frequency / 1000f).ToString("0.#") + "k\nCH " + song.audioClip.channels +
                             (song.audioClip.channels >= 2 ? " · STEREO" : " · MONO");
@@ -404,6 +413,7 @@ public class SongSelectHoloController : MonoBehaviour
             coverImage.uvRect = new Rect(0f, 0f, 1f, 1f);
         }
         if (infoText) infoText.text = "Resources/RhythmSongs 폴더에 곡이 없어요";
+        if (holoPanel) holoPanel.Clear();
         if (previewSource) previewSource.Stop();
     }
 
@@ -466,6 +476,14 @@ public class SongSelectHoloController : MonoBehaviour
         difficulty = index;
         RefreshDifficulty();
         RefreshBest();
+        if (holoPanel && selectedIndex >= 0) holoPanel.SetSub(PanelSub(selectedIndex));
+    }
+
+    // 홀로그램 판 제목 아래 작은 글씨: "TRACK 02 · NORMAL 8"
+    private string PanelSub(int index)
+    {
+        int level = difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0;
+        return "TRACK " + (index + 1).ToString("00") + "  ·  " + CurrentDifficultyName + (level > 0 ? " " + level : "");
     }
 
     private void RefreshDifficulty()
@@ -680,6 +698,7 @@ public class SongSelectHoloController : MonoBehaviour
 
         // 진행 링 + 끝 점
         float progress = PreviewProgress;
+        if (holoPanel) holoPanel.SetPlayback(progress);
         if (progressRing) progressRing.fillAmount = progress;
         if (progressDot)
         {
@@ -835,7 +854,8 @@ public class SongSelectHoloController : MonoBehaviour
                 sceneName = gameplaySceneName,
                 difficulty = CurrentDifficultyName,
                 level = difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0,
-                discRect = coverImage ? coverImage.rectTransform : null,
+                // 홀로그램 판이 있으면 기울어진 사각 재킷 자리에서 레코드가 출발한다
+                discRect = holoPanel && holoPanel.JacketProxy ? holoPanel.JacketProxy : coverImage ? coverImage.rectTransform : null,
                 playButtonRect = playButton ? (RectTransform)playButton.transform : null,
                 preview = previewSource,
             };

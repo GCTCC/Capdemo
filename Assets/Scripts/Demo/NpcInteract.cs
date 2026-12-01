@@ -162,18 +162,19 @@ public class NpcInteract : MonoBehaviour
             SaveData.MarkNpcMet(npcId);
             RefreshPrompt();
             Progress.NotifyDialogueFinished(story);
+            if (Talkable) Progress.NotifyNpcInRangeWhenFree(npcId);
         });
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         var player = FindPlayer(other);
-        if (!player) return;
-        Progress.NotifyNpcInRange(npcId); // 첫 안내(말 걸기 안내 등) 검사
-        if (!Talkable) return;
+        if (!player || !Talkable) return;
         playerInRange = player;
         player.SetNearbyNpc(this);
         RefreshPrompt();
+        // 첫 안내(말 걸기 안내 등) 검사. 첫 만남 대화·스토리가 남아 있으면 그게 끝난 뒤에 검사한다
+        if (!talking && !FirstMeetPending && !FirstStoryPending) Progress.NotifyNpcInRange(npcId);
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -197,6 +198,7 @@ public class NpcInteract : MonoBehaviour
         else
         {
             ScriptableObject finished;
+            bool wasFirstMeet = playingFirstMeet;
             if (playingFirstMeet)
             {
                 // 첫 만남 대화를 끝까지 봤으니 기록한다. 이제부터 Lines는 평소 대사가 된다
@@ -212,6 +214,8 @@ public class NpcInteract : MonoBehaviour
             playingNew = null;
             RefreshPrompt();
             Progress.NotifyDialogueFinished(finished);
+            // 첫 만남이 끝났으면 말 걸기 안내 검사 (대화창이 완전히 닫힌 뒤)
+            if (wasFirstMeet && Talkable) Progress.NotifyNpcInRangeWhenFree(npcId);
             return;
         }
         RefreshPrompt();

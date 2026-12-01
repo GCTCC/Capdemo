@@ -64,6 +64,14 @@ public class HoloMenu : MonoBehaviour
         if (!item || HoloTransition.IsBusy || HoloPopup.AnyOpen || HoloQuitDialog.IsOpen) return;
         Select(item);
 
+        // 스토리를 더 진행해야 열리는 메뉴 (싱글 플레이·아카이브)
+        if (item.IsLocked)
+        {
+            if (item.Lock) item.Lock.Shake();
+            Deny(item, item.LockedText);
+            return;
+        }
+
         // 설정처럼 화면 위에 창을 띄우는 메뉴
         if (item.PanelPrefab)
         {
@@ -72,6 +80,24 @@ public class HoloMenu : MonoBehaviour
         }
 
         string scene = item.TargetScene;
+
+        // 스토리 모드: 튜토리얼 챕터(첫 곡까지)를 아직 안 끝냈으면 처음부터, 끝냈으면 다음 챕터 (없으면 '준비 중')
+        // 튜토리얼 챕터는 중간 저장이 없어서 이름·NPC 첫 만남까지 지우고 다시 시작한다 (체크포인트는 추후 결정)
+        bool startTutorial = false;
+        if (item.OpensStory)
+        {
+            if (SaveData.IsTutorialCleared())
+            {
+                scene = item.AfterTutorialScene;
+                if (string.IsNullOrEmpty(scene))
+                {
+                    Deny(item, item.AfterTutorialText);
+                    return;
+                }
+            }
+            else startTutorial = true;
+        }
+
         if (string.IsNullOrEmpty(scene))
         {
             Deny(item);
@@ -88,14 +114,18 @@ public class HoloMenu : MonoBehaviour
         if (item.OpensSongSelect)
             RhythmLaunchContext.RequestSingle(string.Empty, SceneManager.GetActiveScene().name);
 
-        if (item.OpensStory) HoloTransition.LoadStory(scene);
-        else HoloTransition.LoadScene(scene);
+        bool leaving = item.OpensStory ? HoloTransition.LoadStory(scene) : HoloTransition.LoadScene(scene);
+        if (leaving && startTutorial)
+        {
+            SaveData.ResetProgress();
+            TutorialRun.Step = TutorialStep.Prologue;
+        }
     }
 
-    private void Deny(HoloMenuItem item)
+    private void Deny(HoloMenuItem item, string text = null)
     {
         item.Hover.Glitch(0.35f);
-        ShowCaption(deniedText, deniedColor);
+        ShowCaption(string.IsNullOrEmpty(text) ? deniedText : text, deniedColor);
         deniedLeft = 1.4f;
         connectorFlash = 0.3f;
     }

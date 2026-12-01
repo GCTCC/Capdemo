@@ -5,7 +5,7 @@ using UnityEngine.UI;
 // LIFE 게이지 (왼쪽 아래). 원본에 체력 시스템이 없어서 새로 만들었다.
 //  - 시작 100%, 판정마다 아래 값만큼 깎이거나 회복 (최대 100%). 값은 인스펙터에서 바꾼다
 //  - 30% 이하면 게이지가 빨갛게 깜빡인다
-//  - failAtZero를 켜면 0%가 될 때 곡을 끝낸다 (기본 꺼짐: 지금은 표시만)
+//  - failAtZero를 켜면 0%가 될 때 곡을 끝낸다 (기본 꺼짐: 지금은 표시만). 스토리 모드는 항상 실패 처리 → 재도전 창
 [DisallowMultipleComponent]
 public class LifeGaugeV2 : MonoBehaviour
 {
@@ -93,7 +93,8 @@ public class LifeGaugeV2 : MonoBehaviour
         for (int i = filled; i < lastFilled && i < Cells; i++) lostTimer[i] = 0.6f; // 방금 깎인 칸은 잠깐 빨갛게
         lastFilled = filled;
 
-        if (failAtZero && !failed && life <= 0f)
+        // 스토리 모드는 옵션과 상관없이 0%면 실패 → "재도전하시겠습니까?" (RhythmGameControllerV2.FailSong)
+        if ((failAtZero || ui.Controller.IsStoryMode) && !failed && life <= 0f)
         {
             failed = true;
             ui.Controller.FailSong();

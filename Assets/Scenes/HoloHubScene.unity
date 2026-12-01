@@ -769,6 +769,14 @@ MonoBehaviour:
   opensStory: 0
   caption: "SYSTEM  \xB7  AUDIO / DISPLAY / KEY CONFIG"
   panelPrefab: {fileID: 3975280253207776723, guid: b7b832dfccd9a2a48ab1aeb525b9a2f4, type: 3}
+  requiredChapters: 0
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 0}
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &77425738
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3380,6 +3388,14 @@ MonoBehaviour:
   opensStory: 0
   caption: "NOW PLAYING  \xB7  Moonside Howl"
   panelPrefab: {fileID: 0}
+  requiredChapters: 1
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &376273956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7554,6 +7570,14 @@ MonoBehaviour:
   caption: "CH.03  \xB7  \uB179\uC2A8 \uBB34\uB300 \uC704\uC758 \uB178\uC774\uC988 
     \xB7  3/6"
   panelPrefab: {fileID: 0}
+  requiredChapters: 0
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 0}
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &791598413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9973,6 +9997,65 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1023442291}
   m_CullTransparentMesh: 1
+--- !u!1 &1030036883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1030036885}
+  - component: {fileID: 1030036884}
+  m_Layer: 0
+  m_Name: "StoryBeat_\uD574\uAE08"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1030036884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f1957287f44fa4b94d493fb441b5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryBeat
+  requiredStep: 40
+  mustHaveSeen: []
+  requireStorySongCleared: 1
+  trigger: 0
+  delay: 0
+  story: {fileID: 0}
+  nextStep: 100
+  clearChapters: 1
+  after: 0
+  rhythmSceneName: RhythmScene_v2
+  songName: 
+  songReturnScene: 
+  returnSpawn: 
+  targetScene: HoloHubScene
+  targetSpawn: 
+--- !u!4 &1030036885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036883}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1039934957
 GameObject:
   m_ObjectHideFlags: 0
@@ -17160,6 +17243,14 @@ MonoBehaviour:
   opensStory: 0
   caption: "ARCHIVE  \xB7  6 / 8 TRACKS CLEARED"
   panelPrefab: {fileID: 0}
+  requiredChapters: 1
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &1865434785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19305,3 +19396,4 @@ SceneRoots:
   - {fileID: 518884985}
   - {fileID: 1173654085}
   - {fileID: 43655597}
+  - {fileID: 1030036885}

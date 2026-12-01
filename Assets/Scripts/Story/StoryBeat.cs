@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 //   1) Story를 맵 위에 재생 (씬에 맵용 StoryCanvas가 있어야 한다. 비우면 건너뜀)
 //   2) 튜토리얼 단계를 Next Step으로 넘김
 //   3) Clear Chapters가 1 이상이면 그만큼 챕터 클리어로 저장
-//   4) 끝나면 할 일: 그대로 맵에 남기 / 스토리 모드로 곡 시작 / 다른 씬으로 이동
+//   4) 끝나면 할 일: 그대로 맵에 남기 / 스토리 모드로 곡 시작(곡 시작 전환 A) / 다른 씬으로 이동(지직 전환)
+// 맵이 아닌 씬(로비 등)에 놓아도 된다 (스토리·플레이어가 없으면 그 부분만 건너뜀).
 // 단계가 바뀌므로 같은 장면이 두 번 나오지 않는다. NPC 첫 만남(NpcInteract)과 달리 "본 적 있음"은 저장하지 않는다.
 public class StoryBeat : MonoBehaviour
 {
@@ -28,6 +29,9 @@ public class StoryBeat : MonoBehaviour
     [SerializeField] private TutorialStep requiredStep = TutorialStep.Exploring;
     [Tooltip("이 대화·스토리를 모두 끝까지 본 뒤에만 동작한다 (NPC의 First Meet Dialogue / First Meet Story 에셋을 넣는다). 비우면 조건 없음")]
     [SerializeField] private ScriptableObject[] mustHaveSeen = new ScriptableObject[0];
+    [Tooltip("켜면: 스토리 모드 곡을 끝까지 마치고(결과창 '계속하기') 이 씬에 왔을 때만 동작한다.\n" +
+             "곡 도중 일시정지 '나가기'로 왔을 때는 동작하지 않는다 (예: 로비의 해금 스위치)")]
+    [SerializeField] private bool requireStorySongCleared = false;
     [SerializeField] private Trigger trigger = Trigger.Auto;
     [Tooltip("조건이 맞고 나서 이 시간(초)만큼 기다렸다가 시작한다. 앞 대화 바로 뒤에 이어지는 다른 대사가 먼저 나올 틈을 준다")]
     [SerializeField, Min(0f)] private float delay = 0.3f;
@@ -46,6 +50,8 @@ public class StoryBeat : MonoBehaviour
     [SerializeField] private string rhythmSceneName = "RhythmScene_v2";
     [Tooltip("곡 시작: Resources/RhythmSongs 안의 곡 파일 이름 (확장자 없이). 비우면 리듬 씬이 알아서 고른다")]
     [SerializeField] private string songName = "";
+    [Tooltip("곡 시작: 곡을 끝내고 결과창 '계속하기'를 누르면 갈 씬. 비우면 이 맵으로 돌아온다 (예: HoloHubScene = 바로 로비)")]
+    [SerializeField] private string songReturnScene = "";
     [Tooltip("곡 시작: 곡이 끝나고 이 맵으로 돌아왔을 때 플레이어가 설 도착 지점 이름(MapSpawnPoint). 비우면 씬에 놓인 자리")]
     [SerializeField] private string returnSpawn = "";
     [Tooltip("다른 씬으로 이동: 씬 이름")]
@@ -81,7 +87,8 @@ public class StoryBeat : MonoBehaviour
         bool canRun = Ready()
                       && (trigger != Trigger.EnterZone || playerInZone)
                       && !(overlay && overlay.IsPlaying) // NPC 첫 만남 스토리 등이 끝나길 기다린다
-                      && !(player && player.IsTalking);  // NPC 대화가 끝나길 기다린다
+                      && !(player && player.IsTalking)   // NPC 대화가 끝나길 기다린다
+                      && !HoloTransition.IsBusy;         // 이 맵으로 들어오는 지직 전환이 끝나길 기다린다
         if (!canRun)
         {
             waited = 0f;
@@ -94,6 +101,9 @@ public class StoryBeat : MonoBehaviour
     private bool Ready()
     {
         if (TutorialRun.Step != requiredStep) return false;
+        // 스토리 곡을 끝까지 마쳤으면 리듬 씬이 결과를 Story 모드로 남겨 둔다 (도중에 나가면 남지 않는다)
+        if (requireStorySongCleared &&
+            !(RhythmResultContext.Mode == RhythmEntryMode.Story && RhythmResultContext.Result != null)) return false;
         foreach (var seen in mustHaveSeen)
             if (seen && !SaveData.HasMetNpc(seen.name)) return false;
         return true;
@@ -121,21 +131,55 @@ public class StoryBeat : MonoBehaviour
 
         if (after == AfterAction.PlaySong)
         {
-            // 곡이 끝나면 리듬 씬이 이 맵으로 돌려보낸다
-            RhythmLaunchContext.RequestStory(songName, SceneManager.GetActiveScene().name);
+            // 곡이 끝나면 리듬 씬이 이 맵으로 돌려보낸다 (결과창 '계속하기')
+            string back = string.IsNullOrEmpty(songReturnScene) ? SceneManager.GetActiveScene().name : songReturnScene;
+            RhythmLaunchContext.RequestStory(songName, back);
+            RhythmLaunchExtrasV2.Clear(); // 싱글 플레이 때 고른 난이도가 남지 않게
             MapSpawnPoint.NextSpawn = string.IsNullOrEmpty(returnSpawn) ? null : returnSpawn;
+
+            // 곡 선택과 같은 곡 시작 전환 A (재킷 → 레코드 → 판정선). 곡을 못 찾거나 시작 못 하면 그냥 넘어간다
+            var song = FindSong(songName);
+            if (song != null && SongTransitionOverlay.TryStart(new SongTransitionOverlay.StartInfo
+                {
+                    song = song,
+                    sceneName = rhythmSceneName,
+                }))
+                return;
             SceneManager.LoadScene(rhythmSceneName);
         }
         else
         {
             MapSpawnPoint.NextSpawn = string.IsNullOrEmpty(targetSpawn) ? null : targetSpawn;
-            SceneManager.LoadScene(targetScene);
+            // 로비 등으로 갈 때는 지직 전환 (못 하면 그냥 넘어간다)
+            if (!HoloTransition.LoadScene(targetScene)) SceneManager.LoadScene(targetScene);
+        }
+    }
+
+    // Resources/RhythmSongs에서 이름이 같은 곡을 찾는다 (곡 선택 화면과 같은 방법)
+    private static ChartAutoLoader.SongEntry FindSong(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return null;
+        var go = new GameObject("StoryBeat Song Finder");
+        try
+        {
+            var loader = go.AddComponent<ChartAutoLoader>();
+            foreach (var entry in loader.GetAvailableSongs())
+                if (string.Equals(entry.DisplayName, name, System.StringComparison.OrdinalIgnoreCase))
+                    return entry;
+            Debug.LogWarning($"[StoryBeat] Resources/RhythmSongs에서 '{name}' 곡을 찾지 못해 전환 연출 없이 넘어갑니다.");
+            return null;
+        }
+        finally
+        {
+            Destroy(go);
         }
     }
 
     private bool CanLeave()
     {
         string scene = after == AfterAction.PlaySong ? rhythmSceneName : targetScene;
+        if (after == AfterAction.PlaySong && !string.IsNullOrEmpty(songReturnScene) && !Application.CanStreamedLevelBeLoaded(songReturnScene))
+            Debug.LogWarning($"[StoryBeat] {name}: 곡이 끝나고 갈 '{songReturnScene}' 씬이 Build Profiles 씬 목록에 없습니다.", this);
         if (Application.CanStreamedLevelBeLoaded(scene)) return true;
         Debug.LogError($"[StoryBeat] {name}: '{scene}' 씬이 Build Profiles 씬 목록에 없어 이동하지 않습니다.", this);
         return false;

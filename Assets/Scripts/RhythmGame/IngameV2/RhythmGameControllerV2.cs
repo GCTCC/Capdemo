@@ -294,11 +294,13 @@ public class RhythmGameControllerV2 : MonoBehaviour
         }
     }
 
-    // LIFE 0% 실패 옵션이 켜져 있을 때 LifeGaugeV2가 부른다. 지금은 곡을 끝내고 결과 화면으로 간다
+    // LIFE 0%일 때 LifeGaugeV2가 부른다.
+    // 스토리 모드: 멈추고 "재도전하시겠습니까?" 창 (재도전 = 처음부터, 메인화면 = 로비). 싱글: 곡을 끝내고 검은 화면으로
     public void FailSong()
     {
         if (gameplayActive && !isEndingSong)
         {
+            if (IsStoryMode && pauseMenu != null && pauseMenu.ShowFailed()) return;
             StartCoroutine(FinishSong(true));
         }
     }

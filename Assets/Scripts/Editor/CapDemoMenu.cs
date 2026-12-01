@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 에디터 상단 메뉴 Tools > CapDemo > 플레이 데이터 / 튜토리얼 테스트
 // 저장된 진행 상황(클리어한 챕터 수)을 지우거나 바꾸거나 확인하고,
@@ -85,5 +86,64 @@ public static class CapDemoMenu
     {
         Menu.SetChecked(path, TestStep == step);
         return true;
+    }
+
+    // ── TutoScene 건너뛰기 (테스트용, 에디터에서만) ──
+    // 켜 두면 Play 중 TutoScene이 열리는 순간 프롤로그가 끝난 것처럼 TutoStoryEnd를 불러 첫 맵으로 넘어간다
+    private const string SkipTutoPrefKey = "CapDemo.SkipTutoScene";
+    private const string SkipTutoMenu = TestMenu + "TutoScene 건너뛰기";
+    private const string TutoSceneName = "TutoScene";
+
+    private static bool SkipTuto
+    {
+        get => EditorPrefs.GetBool(SkipTutoPrefKey, false);
+        set => EditorPrefs.SetBool(SkipTutoPrefKey, value);
+    }
+
+    [InitializeOnLoadMethod]
+    private static void HookSkipTuto()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoadedSkipTuto;
+        SceneManager.sceneLoaded += OnSceneLoadedSkipTuto;
+    }
+
+    [MenuItem(SkipTutoMenu, false, 40)]
+    private static void ToggleSkipTuto()
+    {
+        SkipTuto = !SkipTuto;
+        Debug.Log(SkipTuto
+            ? "[CapDemo] TutoScene 건너뛰기 켬: Play 중 TutoScene이 열리면 바로 첫 맵으로 넘어갑니다."
+            : "[CapDemo] TutoScene 건너뛰기 끔.");
+        // 이미 TutoScene에 있으면 바로 넘긴다
+        if (SkipTuto && Application.isPlaying && SceneManager.GetActiveScene().name == TutoSceneName) SkipNow();
+    }
+
+    [MenuItem(SkipTutoMenu, true)]
+    private static bool CheckSkipTuto()
+    {
+        Menu.SetChecked(SkipTutoMenu, SkipTuto);
+        return true;
+    }
+
+    private static void OnSceneLoadedSkipTuto(Scene scene, LoadSceneMode mode)
+    {
+        if (!Application.isPlaying || !SkipTuto || scene.name != TutoSceneName) return;
+        SkipNow();
+    }
+
+    private static void SkipNow()
+    {
+        var end = Object.FindAnyObjectByType<TutoStoryEnd>();
+        if (!end)
+        {
+            Debug.LogWarning("[CapDemo] TutoScene 건너뛰기: 씬에 TutoStoryEnd가 없어 넘어가지 못했습니다.");
+            return;
+        }
+        if (string.IsNullOrEmpty(SaveData.GetPlayerName())) SaveData.SetPlayerName("테스트"); // 이름 입력도 건너뛰므로
+        Debug.Log("[CapDemo] TutoScene 건너뛰기: 프롤로그를 끝낸 것으로 하고 첫 맵으로 넘어갑니다.");
+        EditorApplication.delayCall += () =>
+        {
+            if (Application.isPlaying && end) end.OnStoryFinished();
+        };
     }
 }

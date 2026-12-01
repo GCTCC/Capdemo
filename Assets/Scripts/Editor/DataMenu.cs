@@ -76,7 +76,8 @@ public static class DataMenu
             so.FindProperty("code").stringValue = "OPERATION · B-03";
             so.FindProperty("title").stringValue = "조작 안내";
             so.FindProperty("footer").stringValue = "아무 키나 눌러 시작";
-            so.FindProperty("showInScene").stringValue = "TutoScene";
+            so.FindProperty("showInScene").stringValue = "Area3_HomeStreet";
+            so.FindProperty("delaySeconds").floatValue = 3f;
             string[,] rows =
             {
                 { "{A} {D} / {Left} {Right}", "걷기", "MOVE" },
@@ -104,63 +105,61 @@ public static class DataMenu
         Connect("Area1_", "Area2_LiveHouse");
         Connect("Area3_HomeStreet", "Area2_LiveHouse");
 
-        // 첫 말 걸기 안내 (바운서를 처음 만난 뒤, 다시 가까이 갔을 때 한 번)
+        // 첫 말 걸기 안내 (대화 가능한 NPC 아무나와 처음 가까워졌을 때 한 번, 챕터 1 클리어 전까지)
         made += Make<GuideData>(DataFolder + "/Guides/안내_말걸기.asset", "guide.talk_first", so =>
         {
-            so.FindProperty("memo").stringValue = "예시. 바운서 NPC의 NPC ID를 npc.bouncer로 적어야 동작한다";
+            so.FindProperty("memo").stringValue = "Trigger Id를 비워 두면 아무 대화 가능 NPC. 첫 만남 대화가 있으면 끝난 뒤에 뜬다";
             so.FindProperty("code").stringValue = "GUIDE · 01";
             so.FindProperty("body").stringValue = "가까이에서 {F}를 누르면\n말을 걸 수 있어요";
             so.FindProperty("trigger").enumValueIndex = (int)GuideData.Trigger.NpcRange;
-            so.FindProperty("triggerId").stringValue = "npc.bouncer";
-            so.FindProperty("pointAtNpcId").stringValue = "npc.bouncer";
-            var show = so.FindProperty("showWhen");
-            show.arraySize = 1;
-            var c = show.GetArrayElementAtIndex(0);
-            c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.NpcMet;
-            c.FindPropertyRelative("npcId").stringValue = "npc.bouncer";
-        });
-
-        // 0장 퀘스트 예시
-        made += Make<QuestData>(DataFolder + "/Quests/퀘스트_ch0_입장.asset", "quest.ch0.enter_livehouse", so =>
-        {
-            so.FindProperty("memo").stringValue = "예시. 문구·조건을 바꿔 쓰기. 2단계 완료 조건은 아직 비어 있음";
-            so.FindProperty("panelTitle").stringValue = "현재 목표";
-            var start = so.FindProperty("startWhen");
-            start.arraySize = 1;
-            var sc = start.GetArrayElementAtIndex(0);
-            sc.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.TutorialStep;
-            sc.FindPropertyRelative("step").intValue = (int)TutorialStep.Exploring;
-            sc.FindPropertyRelative("compare").enumValueIndex = (int)Condition.Compare.AtLeast;
-
-            var steps = so.FindProperty("steps");
-            steps.arraySize = 2;
-            var s1 = steps.GetArrayElementAtIndex(0);
-            s1.FindPropertyRelative("text").stringValue = "바운서 입장 검사";
-            s1.FindPropertyRelative("talkNpcId").stringValue = "npc.bouncer";
-            var done1 = s1.FindPropertyRelative("completeWhen");
-            done1.arraySize = 1;
-            var d1 = done1.GetArrayElementAtIndex(0);
-            d1.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.NpcMet;
-            d1.FindPropertyRelative("npcId").stringValue = "npc.bouncer";
-
-            var s2 = steps.GetArrayElementAtIndex(1);
-            s2.FindPropertyRelative("text").stringValue = "바에서 거래 상대 기다리기";
-            s2.FindPropertyRelative("targetId").stringValue = "target.livehouse.bar";
-            s2.FindPropertyRelative("completeWhen").arraySize = 0;
-            s2.FindPropertyRelative("talkNpcId").stringValue = "";
-        });
-        var livehouse = AssetDatabase.LoadAssetAtPath<AreaData>(AreaPath("Area2_LiveHouse"));
-        var quest = AssetDatabase.LoadAssetAtPath<QuestData>(DataFolder + "/Quests/퀘스트_ch0_입장.asset");
-        if (quest && livehouse)
-        {
-            var so = new SerializedObject(quest);
-            var target = so.FindProperty("steps").GetArrayElementAtIndex(1).FindPropertyRelative("targetArea");
-            if (!target.objectReferenceValue)
+            so.FindProperty("triggerId").stringValue = "";
+            SetConditions(so.FindProperty("showWhen"), c =>
             {
-                target.objectReferenceValue = livehouse;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-        }
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                c.FindPropertyRelative("chapters").intValue = 1;
+                c.FindPropertyRelative("not").boolValue = true;
+            });
+        });
+
+        // 챕터 1 퀘스트: 이동 안내를 닫으면 시작 → 라이브하우스 → Story1_1 → 첫 곡
+        var livehouse = AssetDatabase.LoadAssetAtPath<AreaData>(AreaPath("Area2_LiveHouse"));
+        var controls = AssetDatabase.LoadAssetAtPath<ControlsGuide>(DataFolder + "/UI/조작안내.asset");
+        var story = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Story/Story1_1.asset");
+        made += Make<QuestData>(DataFolder + "/Quests/퀘스트_ch1_첫공연.asset", "quest.ch1.first_live", so =>
+        {
+            so.FindProperty("memo").stringValue = "예시 문구. 이동 안내를 닫으면 시작, 챕터 1 클리어(첫 곡)로 끝";
+            so.FindProperty("chapter").intValue = 1;
+            so.FindProperty("panelTitle").stringValue = "현재 목표";
+            SetConditions(so.FindProperty("startWhen"),
+                c =>
+                {
+                    c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.GuideSeen;
+                    c.FindPropertyRelative("guide").objectReferenceValue = controls;
+                },
+                c =>
+                {
+                    c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                    c.FindPropertyRelative("chapters").intValue = 1;
+                    c.FindPropertyRelative("not").boolValue = true;
+                });
+            var steps = so.FindProperty("steps");
+            steps.arraySize = 3;
+            FillStep(steps.GetArrayElementAtIndex(0), "라이브하우스로 가기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.AreaVisited;
+                c.FindPropertyRelative("area").objectReferenceValue = livehouse;
+            });
+            FillStep(steps.GetArrayElementAtIndex(1), "바에서 거래 상대 기다리기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.DialogueSeen;
+                c.FindPropertyRelative("dialogue").objectReferenceValue = story;
+            });
+            FillStep(steps.GetArrayElementAtIndex(2), "테이프 앞부분 연주하기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                c.FindPropertyRelative("chapters").intValue = 1;
+            });
+        });
 
         AssetDatabase.SaveAssets();
         RebuildCatalog();
@@ -194,10 +193,28 @@ public static class DataMenu
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 없을 때만 만든다. 만들었으면 1
+    // 조건 목록을 주어진 줄들로 채운다
+    private static void SetConditions(SerializedProperty list, params System.Action<SerializedProperty>[] rows)
+    {
+        list.arraySize = rows.Length;
+        for (int i = 0; i < rows.Length; i++) rows[i](list.GetArrayElementAtIndex(i));
+    }
+
+    // 퀘스트 단계 하나: 문구, 목표 구역, 완료 조건 한 줄
+    private static void FillStep(SerializedProperty step, string text, AreaData targetArea, System.Action<SerializedProperty> complete)
+    {
+        step.FindPropertyRelative("text").stringValue = text;
+        step.FindPropertyRelative("targetId").stringValue = "";
+        step.FindPropertyRelative("talkNpcId").stringValue = "";
+        step.FindPropertyRelative("targetArea").objectReferenceValue = targetArea;
+        SetConditions(step.FindPropertyRelative("completeWhen"), complete);
+    }
+
+    // 없을 때만 만든다 (같은 경로나 같은 ID의 에셋이 있으면 그대로 둔다). 만들었으면 1
     private static int Make<T>(string path, string id, System.Action<SerializedObject> fill) where T : ScriptableObject
     {
         if (AssetDatabase.LoadAssetAtPath<T>(path)) return 0;
+        if (!string.IsNullOrEmpty(id) && FindAll<T>().OfType<ContentAsset>().Any(a => a.Id == id)) return 0;
         var asset = ScriptableObject.CreateInstance<T>();
         if (asset is ContentAsset content && id != null) content.EditorSetId(id);
         AssetDatabase.CreateAsset(asset, path);

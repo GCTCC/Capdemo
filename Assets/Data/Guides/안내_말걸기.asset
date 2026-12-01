@@ -13,28 +13,27 @@ MonoBehaviour:
   m_Name: "\uC548\uB0B4_\uB9D0\uAC78\uAE30"
   m_EditorClassIdentifier: Assembly-CSharp::GuideData
   id: guide.talk_first
-  memo: "\uC608\uC2DC. \uBC14\uC6B4\uC11C NPC\uC758 NPC ID\uB97C npc.bouncer\uB85C
-    \uC801\uC5B4\uC57C \uB3D9\uC791\uD55C\uB2E4"
+  memo: "\uC544\uBB34 \uB300\uD654 \uAC00\uB2A5 NPC\uC640 \uCC98\uC74C \uAC00\uAE4C\uC6CC\uC9C8 \uB54C \uD55C \uBC88 (\uCCAB \uB9CC\uB0A8 \uB300\uD654\uAC00 \uC788\uC73C\uBA74 \uB05D\uB09C \uB4A4)"
   code: "GUIDE \xB7 01"
   body: "\uAC00\uAE4C\uC774\uC5D0\uC11C {F}\uB97C \uB204\uB974\uBA74\n\uB9D0\uC744
     \uAC78 \uC218 \uC788\uC5B4\uC694"
   trigger: 1
-  triggerId: npc.bouncer
+  triggerId: 
   triggerDialogue: {fileID: 0}
   showWhen:
-  - kind: 2
-    not: 0
+  - kind: 6
+    not: 1
     step: 0
     compare: 0
     quest: {fileID: 0}
     questState: 0
     questStep: 0
-    npcId: npc.bouncer
+    npcId: 
     dialogue: {fileID: 0}
     guide: {fileID: 0}
     area: {fileID: 0}
-    chapters: 0
+    chapters: 1
   hideWhen: []
   once: 1
-  pointAtNpcId: npc.bouncer
+  pointAtNpcId: 
   autoCloseSeconds: 0

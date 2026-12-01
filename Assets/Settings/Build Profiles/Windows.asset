@@ -55,6 +55,9 @@ MonoBehaviour:
   - m_enabled: 1
     m_path: Assets/Scenes/HoloHubScene.unity
     m_guid: 5999eff2693cef84c9d6f2dbb3a5bf61
+  - m_enabled: 1
+    m_path: Assets/Scenes/Map/Area3_HomeStreet.unity
+    m_guid: 882b916fa16c6c54c8d32f832e12ae53
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:

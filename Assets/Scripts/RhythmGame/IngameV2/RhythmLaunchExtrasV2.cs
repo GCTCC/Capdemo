@@ -6,6 +6,20 @@ public static class RhythmLaunchExtrasV2
     public static string Difficulty { get; private set; }
     public static int Level { get; private set; }
     public static bool HasValue { get; private set; }
+    public static string SongId { get; private set; }
+    public static string RequestedDifficulty { get; private set; } = "NORMAL";
+    public static string ChartId { get; private set; }
+
+    public static void SetSelection(ChartAutoLoader.SongEntry song)
+    {
+        if (song == null) { Clear(); return; }
+        Difficulty = song.ActualDifficulty;
+        RequestedDifficulty = song.RequestedDifficultyName;
+        Level = song.Level;
+        SongId = song.SongId;
+        ChartId = song.ChartId;
+        HasValue = true;
+    }
 
     // 도메인 리로드가 꺼져 있어서 지난 Play 값이 남지 않게 비운다
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -18,12 +32,16 @@ public static class RhythmLaunchExtrasV2
     {
         Difficulty = string.IsNullOrWhiteSpace(difficulty) ? "NORMAL" : difficulty.ToUpperInvariant();
         Level = level;
+        RequestedDifficulty = Difficulty;
+        SongId = null; ChartId = null;
         HasValue = true;
     }
 
     public static void Clear()
     {
         Difficulty = "NORMAL";
+        RequestedDifficulty = "NORMAL";
+        SongId = null; ChartId = null;
         Level = 0;
         HasValue = false;
     }

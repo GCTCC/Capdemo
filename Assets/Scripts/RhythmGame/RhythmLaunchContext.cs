@@ -12,6 +12,8 @@ public sealed class RhythmLaunchRequest
     public string songName;
     public string returnSceneName;
     public bool forceRandomMode;
+    public string difficulty;
+    public string chartId;
 }
 
 // 씬이 바뀌어도 다음 RhythmScene이 한 번 소비할 요청을 보관한다.
@@ -50,13 +52,17 @@ public static class RhythmLaunchContext
         RhythmEntryMode mode,
         string songName,
         string returnSceneName,
-        bool forceRandomMode = false)
+        bool forceRandomMode = false,
+        string difficulty = "NORMAL",
+        string chartId = null)
     {
         pendingRequest = new RhythmLaunchRequest();
         pendingRequest.mode = mode;
         pendingRequest.songName = songName ?? string.Empty;
         pendingRequest.returnSceneName = returnSceneName ?? string.Empty;
         pendingRequest.forceRandomMode = forceRandomMode;
+        pendingRequest.difficulty = difficulty;
+        pendingRequest.chartId = chartId;
     }
 
     public static bool TryConsume(out RhythmLaunchRequest request)

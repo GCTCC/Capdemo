@@ -1,60 +1,68 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
-// Unity의 Asset Pipeline에 원래 확장자를 등록하는 자동 어댑터.
-// 선택/해석/ChartData 변환 규칙은 ChartAutoLoader 안에 둔다.
-// OSZ에서 .osu 텍스트만 등록하므로 압축 안의 음악은 Resources에 중복 포함되지 않는다.
-[ScriptedImporter(1, new[] { "osu", "osz" })]
+// 버전 증가로 기존 OSZ도 다시 임포트한다. 모든 6K 난이도를 개별 TextAsset으로 보존한다.
+[ScriptedImporter(2, new[] { "osu", "osz" })]
 public class OsuManiaChartImporter : ScriptedImporter
 {
-    [SerializeField, Tooltip("OSZ 내부 .osu 엔트리 전체 이름. 비워두면 이름순 첫 6K 난이도. 변경 후 Apply.")]
+    [SerializeField, Tooltip("기존 main TextAsset에 표시할 엔트리. 모든 난이도 하위 에셋은 항상 등록됩니다.")]
     private string beatmapEntryName = "";
 
     public override void OnImportAsset(AssetImportContext ctx)
     {
-        ChartData validationChart = null;
+        var charts = new List<ChartAutoLoader.OsuChartText>();
         try
         {
-            string text;
+            string extension = Path.GetExtension(ctx.assetPath).ToLowerInvariant();
+            string sourceName = Path.GetFileNameWithoutExtension(ctx.assetPath);
             string error;
-            bool zip = Path.GetExtension(ctx.assetPath).Equals(".osz", StringComparison.OrdinalIgnoreCase);
-            string selected = null;
-            if (zip)
+            if (extension == ".osz")
             {
-                if (!ChartAutoLoader.TryReadOszChartText(File.ReadAllBytes(ctx.assetPath), out text,
-                    out selected, out error, beatmapEntryName))
+                if (!ChartAutoLoader.TryReadOszCharts(File.ReadAllBytes(ctx.assetPath), out charts, out error))
                 { ctx.LogImportError(error); return; }
             }
             else
             {
                 if (new FileInfo(ctx.assetPath).Length > 16 * 1024 * 1024)
                 { ctx.LogImportError("osu 파일이 16MiB를 넘습니다."); return; }
-                text = File.ReadAllText(ctx.assetPath, Encoding.UTF8);
+                charts.Add(new ChartAutoLoader.OsuChartText { entryName = "", text = File.ReadAllText(ctx.assetPath, Encoding.UTF8) });
             }
-            validationChart = ScriptableObject.CreateInstance<ChartData>();
-            if (!ChartAutoLoader.TryApplyOsu(text, validationChart, out error))
-            { ctx.LogImportError(error); return; }
+            var valid = new List<ChartAutoLoader.OsuChartText>();
+            foreach (var chart in charts)
+            {
+                var target = ScriptableObject.CreateInstance<ChartData>();
+                try
+                {
+                    if (ChartAutoLoader.TryApplyOsu(chart.text, target, out error)) valid.Add(chart);
+                    else ctx.LogImportWarning(chart.entryName + ": " + error);
+                }
+                finally { UnityEngine.Object.DestroyImmediate(target); }
+            }
+            if (valid.Count == 0) { ctx.LogImportError("사용 가능한 6K 채보가 없습니다."); return; }
+            var preferred = valid.Find(c => c.entryName == beatmapEntryName) ?? valid[0];
+            // 기존 main asset의 식별자 "chart"는 유지한다.
+            var main = MakeAsset(preferred, sourceName, extension, sourceName);
+            ctx.AddObjectToAsset("chart", main);
+            ctx.SetMainObject(main);
+            if (extension == ".osz")
+            {
+                foreach (var chart in valid)
+                {
+                    var sub = MakeAsset(chart, sourceName, extension, Path.GetFileNameWithoutExtension(chart.entryName));
+                    ctx.AddObjectToAsset("osu:" + chart.entryName, sub);
+                }
+            }
+            Debug.Log("[osu 자동 등록] " + ctx.assetPath + " / " + valid.Count + "개 채보. 난이도별 선택 가능");
+        }
+        catch (Exception ex) { ctx.LogImportError("osu!mania 채보 등록 실패: " + ex.Message); }
+    }
 
-            // main asset의 이름 재설정에 의존하지 않고 원본 이름/형식을 함께 보존한다.
-            string sourceName = Path.GetFileNameWithoutExtension(ctx.assetPath);
-            var asset = new TextAsset(ChartAutoLoader.CreateOsuSourceAssetText(
-                text, sourceName, Path.GetExtension(ctx.assetPath))) { name = sourceName };
-            ctx.AddObjectToAsset("chart", asset);
-            ctx.SetMainObject(asset);
-            Debug.Log("[osu 자동 등록] " + ctx.assetPath
-                + (selected == null ? "" : " → " + selected)
-                + " / " + validationChart.notes.Count + " notes. 동명 외부 음악과 연결됩니다.");
-        }
-        catch (Exception ex)
-        {
-            ctx.LogImportError("osu!mania 채보 등록 실패: " + ex.Message);
-        }
-        finally
-        {
-            if (validationChart != null) UnityEngine.Object.DestroyImmediate(validationChart);
-        }
+    private static TextAsset MakeAsset(ChartAutoLoader.OsuChartText chart, string sourceName, string extension, string name)
+    {
+        return new TextAsset(ChartAutoLoader.CreateOsuSourceAssetText(chart.text, sourceName, extension, chart.entryName)) { name = name };
     }
 }

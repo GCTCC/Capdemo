@@ -15,7 +15,7 @@ using UnityEngine.UI;
 // 화면은 메뉴 Tools > CapDemo > 리듬게임 > 새 곡 선택 화면 만들기 (v2) 로 만든다.
 //
 // 조작: 곡 줄 클릭 = 선택(바로 미리듣기), 선택된 줄 한 번 더 클릭 = 플레이
-//       ↑↓(W/S) = 곡 이동, ←→ = 난이도(지금은 목업), TAB = 정렬(기본→레벨순→BPM순)
+//       ↑↓(W/S) = 곡 이동, ←→ = 난이도 선택, TAB = 정렬(기본→레벨순→BPM순)
 //       Enter/Space = 플레이, Esc = 팝업 닫기 / 이전 화면, F1 배속 · F2 싱크 팝업, F5 = 목록 새로고침
 [RequireComponent(typeof(ChartAutoLoader))]
 [RequireComponent(typeof(RhythmSceneTransition))]
@@ -81,7 +81,7 @@ public class SongSelectHoloController : MonoBehaviour
     [SerializeField] private TMP_Text dataText;
     [SerializeField] private TMP_Text previewTimeText;
 
-    [Header("난이도 탭 (지금은 화면만 바뀌는 목업)")]
+    [Header("난이도별 채보 (없으면 최고 난이도/공통 채보)")]
     [SerializeField] private Image[] diffTabs = new Image[0];
     [SerializeField] private TMP_Text[] diffNames = new TMP_Text[0];
     [SerializeField] private TMP_Text[] diffLevels = new TMP_Text[0];
@@ -90,9 +90,9 @@ public class SongSelectHoloController : MonoBehaviour
     {
         new Color(0.50f, 0.88f, 0.66f), new Color(0.50f, 0.83f, 1f), new Color(1f, 0.30f, 0.37f), new Color(0.77f, 0.55f, 1f)
     };
-    [Tooltip("목업 레벨 숫자")]
+    [Tooltip("기존 씬 호환용 숫자. 실제 표시는 채보 등록 레벨을 사용")]
     [SerializeField] private int[] diffLevelValues = { 4, 8, 12, 14 };
-    [Tooltip("처음 선택된 난이도 (0 EASY ~ 3 EXPERT). 지금 기록은 NORMAL로만 저장된다")]
+    [Tooltip("처음 선택된 난이도 (0 EASY ~ 3 EXPERT). 기록은 실제 실행한 채보의 난이도로 저장된다")]
     [SerializeField] private int startDifficulty = 1;
 
     [Header("최고 기록")]
@@ -318,14 +318,14 @@ public class SongSelectHoloController : MonoBehaviour
         for (int i = 0; i < songs.Count; i++)
         {
             if (!rowTemplate || !listContent) break;
-            var song = songs[i];
+            var song = songs[i].Resolve(CurrentDifficultyName);
             var row = Instantiate(rowTemplate, listContent);
             row.name = "Row " + (i + 1).ToString("00") + " " + song.DisplayName;
             row.gameObject.SetActive(true);
-            var record = RhythmBestRecords.Get(song.DisplayName, RhythmBestRecords.DefaultDifficulty);
+            var record = RhythmBestRecords.Get(song.SongId, song.ActualDifficulty);
             var lamp = record.fullCombo ? SongSelectRow.Lamp.FullCombo : record.HasRecord ? SongSelectRow.Lamp.Clear : SongSelectRow.Lamp.None;
             row.Setup(i, song.DisplayName, CoverOf(song), "BPM " + FormatBpm(ReadBpm(song.chartFile)), record.rank, lamp,
-                RhythmBestRecords.IsNew(song.DisplayName), OnRowClicked);
+                RhythmBestRecords.IsNew(song.SongId), OnRowClicked);
             rows.Add(row);
         }
 
@@ -358,16 +358,16 @@ public class SongSelectHoloController : MonoBehaviour
         selectedIndex = index;
 
         for (int i = 0; i < rows.Count; i++) rows[i].SetSelected(i == index);
-        var song = songs[index];
+        var song = songs[index].Resolve(CurrentDifficultyName);
 
         // 1초 이상 머물면 이 곡의 오디오·채보를 미리 읽어 둔다 (전환 연출 로딩 줄이기)
         if (warmRoutine != null) StopCoroutine(warmRoutine);
         warmRoutine = StartCoroutine(WarmAfterDelay(song, index));
 
         // 처음 골라 본 곡이면 NEW 해제
-        if (RhythmBestRecords.IsNew(song.DisplayName))
+        if (RhythmBestRecords.IsNew(song.SongId))
         {
-            RhythmBestRecords.MarkSeen(song.DisplayName);
+            RhythmBestRecords.MarkSeen(song.SongId);
             rows[index].SetInfo("BPM " + FormatBpm(ReadBpm(song.chartFile)), false);
         }
 
@@ -384,6 +384,8 @@ public class SongSelectHoloController : MonoBehaviour
         if (connector) connector.Replay();
 
         rows[index].SetWaveform(Waveform(song.audioClip));
+        RefreshDifficulty();
+        RefreshResolvedMetadata();
         RefreshBest();
 
         if (playPreview)
@@ -442,8 +444,13 @@ public class SongSelectHoloController : MonoBehaviour
 
     private void SortSongs()
     {
-        if (sortMode == 2) songs.Sort((a, b) => ReadBpm(a.chartFile).CompareTo(ReadBpm(b.chartFile)));
-        else if (sortMode == 1) songs.Sort((a, b) => NoteCount(a).CompareTo(NoteCount(b))); // 레벨이 목업이라 노트 수로 대신
+        if (sortMode == 2) songs.Sort((a, b) => ReadBpm(a.Resolve(CurrentDifficultyName).chartFile).CompareTo(ReadBpm(b.Resolve(CurrentDifficultyName).chartFile)));
+        else if (sortMode == 1) songs.Sort((a, b) => {
+            var left = a.Resolve(CurrentDifficultyName);
+            var right = b.Resolve(CurrentDifficultyName);
+            int order = (left.Level > 0 ? left.Level : int.MaxValue).CompareTo(right.Level > 0 ? right.Level : int.MaxValue);
+            return order != 0 ? order : string.Compare(left.DisplayName, right.DisplayName, System.StringComparison.OrdinalIgnoreCase);
+        });
         else songs.Sort((a, b) => chartAutoLoader.CompareSongOrder(a.DisplayName, b.DisplayName)); // SongOrder.txt 순서
     }
 
@@ -452,7 +459,7 @@ public class SongSelectHoloController : MonoBehaviour
         if (sortLabel) sortLabel.text = "정렬 · " + SortNames[sortMode];
     }
 
-    // ── 난이도 (목업) ──
+    // ── 난이도별 실제 채보 선택 ──
 
     private string CurrentDifficultyName => difficulty >= 0 && difficulty < diffLabels.Length ? diffLabels[difficulty] : "NORMAL";
 
@@ -463,7 +470,22 @@ public class SongSelectHoloController : MonoBehaviour
         if (index == difficulty) return;
         difficulty = index;
         RefreshDifficulty();
+        RefreshResolvedMetadata();
         RefreshBest();
+        if (selectedIndex >= 0 && selectedIndex < songs.Count)
+        {
+            if (warmRoutine != null) StopCoroutine(warmRoutine);
+            warmRoutine = StartCoroutine(WarmAfterDelay(songs[selectedIndex].Resolve(CurrentDifficultyName), selectedIndex));
+        }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var actual = songs[i].Resolve(CurrentDifficultyName);
+            var record = RhythmBestRecords.Get(actual.SongId, actual.ActualDifficulty);
+            rows[i].Setup(i, actual.DisplayName, CoverOf(actual), "BPM " + FormatBpm(ReadBpm(actual.chartFile)),
+                record.rank, record.fullCombo ? SongSelectRow.Lamp.FullCombo : record.HasRecord ? SongSelectRow.Lamp.Clear : SongSelectRow.Lamp.None,
+                RhythmBestRecords.IsNew(actual.SongId), OnRowClicked);
+            rows[i].SetSelected(i == selectedIndex);
+        }
     }
 
     private void RefreshDifficulty()
@@ -476,19 +498,37 @@ public class SongSelectHoloController : MonoBehaviour
             if (i < diffNames.Length && diffNames[i]) diffNames[i].color = on ? new Color(0.03f, 0.08f, 0.08f, 1f) : new Color(c.r, c.g, c.b, 0.9f);
             if (i < diffLevels.Length && diffLevels[i])
             {
-                diffLevels[i].text = i < diffLevelValues.Length ? diffLevelValues[i].ToString() : "--";
+                var actual = selectedIndex >= 0 && selectedIndex < songs.Count && i < diffLabels.Length
+                    ? songs[selectedIndex].Resolve(diffLabels[i]) : null;
+                diffLevels[i].text = actual == null || !actual.HasChart ? "--"
+                    : actual.Level > 0 ? actual.Level + (actual.UsedFallback ? "*" : "")
+                    : actual.UsedFallback ? "--*" : "--";
                 diffLevels[i].color = on ? new Color(0.03f, 0.08f, 0.08f, 1f) : Color.white;
             }
             if (diffTabs[i]) diffTabs[i].rectTransform.localScale = on ? new Vector3(1.04f, 1.04f, 1f) : Vector3.one;
         }
     }
 
+    private void RefreshResolvedMetadata()
+    {
+        if (selectedIndex < 0 || selectedIndex >= songs.Count) return;
+        var actual = songs[selectedIndex].Resolve(CurrentDifficultyName);
+        if (infoText)
+        {
+            infoText.text = string.Format(infoFormat, FormatBpm(ReadBpm(actual.chartFile)), FormatTime(actual.audioClip), NoteCount(actual));
+            if (actual.UsedFallback) infoText.text += "\n" + CurrentDifficultyName + " 없음 → " + actual.ActualDifficulty
+                + (actual.Level > 0 ? " Lv." + actual.Level : "") + " 채보 사용";
+        }
+        if (selectedIndex < rows.Count) rows[selectedIndex].SetInfo("BPM " + FormatBpm(ReadBpm(actual.chartFile)), RhythmBestRecords.IsNew(actual.SongId));
+    }
+
     private void RefreshBest()
     {
-        string diff = CurrentDifficultyName;
+        var actual = selectedIndex >= 0 && selectedIndex < songs.Count ? songs[selectedIndex].Resolve(CurrentDifficultyName) : null;
+        string diff = actual != null ? actual.ActualDifficulty : CurrentDifficultyName;
         if (bestLabel) bestLabel.text = "BEST SCORE  ·  " + diff;
         if (selectedIndex < 0 || selectedIndex >= songs.Count) return;
-        var record = RhythmBestRecords.Get(songs[selectedIndex].DisplayName, diff);
+        var record = RhythmBestRecords.Get(actual.SongId, diff);
         if (bestScore) bestScore.text = record.HasRecord ? record.score.ToString("N0") : "--";
         if (bestRank) bestRank.text = record.HasRecord ? record.rank : "-";
         if (fullComboTag) fullComboTag.SetActive(record.fullCombo);
@@ -822,21 +862,22 @@ public class SongSelectHoloController : MonoBehaviour
     {
         // 실행 씬 목록이 잘못되었으면 미리듣기/화면을 바꾸기 전에 중단한다.
         if (!CanLoad(gameplaySceneName)) yield break;
+        var selected = songs[selectedIndex].Resolve(CurrentDifficultyName);
+        songName = selected.SongId;
+        RhythmLaunchExtrasV2.SetSelection(selected);
         isLoading = true;
 
         // 인게임 v2로 갈 때는 전환 연출 A(레코드 회전)가 로딩과 씬 이동을 맡는다
         if (gameplaySceneName == "RhythmScene_v2")
         {
-            RhythmLaunchContext.Request(entryMode, songName, returnSceneName);
-            RhythmLaunchExtrasV2.Set(CurrentDifficultyName,
-                difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0);
+            RhythmLaunchContext.Request(entryMode, songName, returnSceneName, false, selected.RequestedDifficultyName, selected.ChartId);
             if (previewRoutine != null) StopCoroutine(previewRoutine); // 미리듣기는 오버레이가 0.4초에 걸쳐 끈다
             var start = new SongTransitionOverlay.StartInfo
             {
-                song = songs[selectedIndex],
+                song = selected,
                 sceneName = gameplaySceneName,
-                difficulty = CurrentDifficultyName,
-                level = difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0,
+                difficulty = selected.ActualDifficulty,
+                level = selected.Level,
                 discRect = coverImage ? coverImage.rectTransform : null,
                 playButtonRect = playButton ? (RectTransform)playButton.transform : null,
                 preview = previewSource,
@@ -846,10 +887,8 @@ public class SongSelectHoloController : MonoBehaviour
 
         StopPreviewNow();
         yield return sceneTransition.FadeToBlack();
-        RhythmLaunchContext.Request(entryMode, songName, returnSceneName);
+        RhythmLaunchContext.Request(entryMode, songName, returnSceneName, false, selected.RequestedDifficultyName, selected.ChartId);
         // 인게임 v2 곡 정보 패널에 보일 난이도 (HARD 12 등)
-        RhythmLaunchExtrasV2.Set(CurrentDifficultyName,
-            difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0);
         SceneManager.LoadScene(gameplaySceneName);
     }
 
@@ -888,7 +927,8 @@ public class SongSelectHoloController : MonoBehaviour
             transitionPrewarmed = true;
             yield return StartCoroutine(SongTransitionOverlay.Prewarm());
         }
-        if (index == selectedIndex && !isLoading) SongPreloader.Warm(song);
+        if (index == selectedIndex && !isLoading && selectedIndex < songs.Count
+            && song.ChartKey == songs[selectedIndex].Resolve(CurrentDifficultyName).ChartKey) SongPreloader.Warm(song);
     }
 
     private void StopPreviewNow()
@@ -946,12 +986,12 @@ public class SongSelectHoloController : MonoBehaviour
     private int NoteCount(ChartAutoLoader.SongEntry song)
     {
         if (song == null || !song.chartFile) return 0;
-        if (noteCountCache.TryGetValue(song.DisplayName, out int cached)) return cached;
+        if (noteCountCache.TryGetValue(song.CacheKey, out int cached)) return cached;
         float osuBpm;
         int osuNoteCount;
         if (ChartAutoLoader.TryGetOsuSummary(song.chartFile, out osuBpm, out osuNoteCount))
         {
-            noteCountCache[song.DisplayName] = osuNoteCount;
+            noteCountCache[song.CacheKey] = osuNoteCount;
             return osuNoteCount;
         }
         int count = 0;
@@ -962,7 +1002,7 @@ public class SongSelectHoloController : MonoBehaviour
                 foreach (var n in probe.notes) count += 1 + (n.notes != null ? n.notes.Length : 0);
         }
         catch { count = 0; }
-        noteCountCache[song.DisplayName] = count;
+        noteCountCache[song.CacheKey] = count;
         return count;
     }
 

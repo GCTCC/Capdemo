@@ -15,7 +15,7 @@ public static class RhythmBestRecords
         public bool HasRecord => !string.IsNullOrEmpty(rank);
     }
 
-    // 지금은 곡당 채보가 하나라 결과는 NORMAL로 저장한다 (난이도 탭은 아직 목업)
+    // 기존 API의 기본값. v2 결과는 실제 채보 난이도(COMMON 포함)로 저장한다.
     public const string DefaultDifficulty = "NORMAL";
 
     private static string lastSavedResult;
@@ -33,15 +33,15 @@ public static class RhythmBestRecords
         // 결과 씬(이름에 Result가 들어간 씬)이 열리면 방금 결과를 저장한다
         if (!scene.name.Contains("Result")) return;
         var result = RhythmResultContext.Result;
-        string song = RhythmResultContext.SongTitle;
+        string song = RhythmResultContext.SongId ?? RhythmResultContext.SongTitle;
         if (result == null || string.IsNullOrEmpty(song)) return;
 
         // 같은 결과를 두 번 저장하지 않게
-        string stamp = song + "|" + result.score + "|" + result.maxCombo + "|" + result.missCount;
+        string stamp = RhythmResultContext.PlayId + "|" + RhythmResultContext.ChartKey + "|" + song + "|" + result.score + "|" + result.maxCombo + "|" + result.missCount;
         if (stamp == lastSavedResult) return;
         lastSavedResult = stamp;
 
-        Submit(song, DefaultDifficulty, result);
+        Submit(song, RhythmResultContext.Difficulty, result);
     }
 
     public static void Submit(string song, string difficulty, PlayResult result)

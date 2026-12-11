@@ -177,9 +177,12 @@ public class RhythmGameControllerV2 : MonoBehaviour
                 ChartAutoLoader.SongEntry requestedSong = FindSongByName(launchRequest.songName);
                 if (requestedSong != null)
                 {
+                    requestedSong = requestedSong.Resolve(launchRequest.difficulty, launchRequest.chartId);
+                    RhythmLaunchExtrasV2.SetSelection(requestedSong);
                     // 곡 선택의 전환 연출(A)이 이어지고 있으면: 미리 읽은 채보로 준비만 하고 첫 박 신호를 기다린다
                     var overlay = SongTransitionOverlay.Active;
-                    if (overlay != null && overlay.SongName == requestedSong.DisplayName)
+                    if (overlay != null && overlay.Preloader != null && overlay.Preloader.Song != null
+                        && overlay.Preloader.Song.ChartKey == requestedSong.ChartKey)
                     {
                         fromTransition = true;
                         StartCoroutine(BeginFromTransition(requestedSong, overlay));
@@ -196,7 +199,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
         // 이 씬을 바로 Play한 경우(곡 선택을 거치지 않음): 첫 곡을 바로 시작해 화면을 확인할 수 있게 한다
         if (availableSongs.Count > 0)
         {
-            StartCoroutine(BeginSelectedSong(availableSongs[0]));
+            StartCoroutine(BeginSelectedSong(availableSongs[0].Resolve("NORMAL")));
             return;
         }
 
@@ -262,8 +265,9 @@ public class RhythmGameControllerV2 : MonoBehaviour
         gameplayActive = false;
         yield return sceneTransition.FadeToBlack();
         StopCurrentGameplay();
-        string songName = currentSong != null ? currentSong.DisplayName : string.Empty;
-        RhythmLaunchContext.Request(entryMode, songName, returnSceneName, currentSong == null);
+        string songName = currentSong != null ? currentSong.SongId : string.Empty;
+        RhythmLaunchContext.Request(entryMode, songName, returnSceneName, currentSong == null,
+            currentSong != null ? currentSong.RequestedDifficultyName : "NORMAL", currentSong != null ? currentSong.ChartId : null);
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -305,6 +309,8 @@ public class RhythmGameControllerV2 : MonoBehaviour
 
     private IEnumerator BeginSelectedSong(ChartAutoLoader.SongEntry song)
     {
+        if (!song.IsResolved) song = song.Resolve("NORMAL");
+        RhythmLaunchExtrasV2.SetSelection(song);
         ChartData selectedChart;
         if (!chartAutoLoader.TryLoadSong(song, out selectedChart))
         {
@@ -353,6 +359,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
 
     private IEnumerator BeginRandomMode()
     {
+        RhythmLaunchExtrasV2.Clear();
         gameplayActive = false;
         currentSong = null;
         currentSongTitle = "RANDOM PROTOCOL";
@@ -414,7 +421,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
         if (!failed && Application.CanStreamedLevelBeLoaded(resultSceneName))
         {
             PlayResult playResult = CreatePlayResult();
-            RhythmResultContext.Set(currentSongTitle, playResult, entryMode, returnSceneName);
+            RhythmResultContext.Set(currentSongTitle, playResult, entryMode, returnSceneName, currentSong);
             var startInfo = new ResultTransitionOverlay.StartInfo
             {
                 song = currentSong,
@@ -435,7 +442,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
         yield return sceneTransition.FadeToBlack();
         if (Application.CanStreamedLevelBeLoaded(resultSceneName))
         {
-            RhythmResultContext.Set(currentSongTitle, CreatePlayResult(), entryMode, returnSceneName);
+            RhythmResultContext.Set(currentSongTitle, CreatePlayResult(), entryMode, returnSceneName, currentSong);
             StopCurrentGameplay();
             SceneManager.LoadScene(resultSceneName);
             yield break;
@@ -496,7 +503,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
     {
         for (int i = 0; i < availableSongs.Count; i++)
         {
-            if (string.Equals(availableSongs[i].DisplayName, songName, StringComparison.OrdinalIgnoreCase))
+            if (availableSongs[i].Matches(songName))
             {
                 return availableSongs[i];
             }

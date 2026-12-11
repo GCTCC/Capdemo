@@ -50,7 +50,7 @@ public class SongPreloader : MonoBehaviour
 
     public void Begin(ChartAutoLoader.SongEntry newSong, string sceneName, float extraDelay)
     {
-        song = newSong;
+        song = newSong != null && !newSong.IsResolved ? newSong.Resolve("NORMAL") : newSong;
         StartCoroutine(Run(sceneName, Mathf.Max(0f, extraDelay)));
     }
 
@@ -157,7 +157,7 @@ public class SongPreloader : MonoBehaviour
     private static readonly Dictionary<string, ChartData> cache = new Dictionary<string, ChartData>();
     private static readonly List<string> cacheOrder = new List<string>();
     private static ChartAutoLoader helper;
-    private const int CacheSize = 3;
+    private const int CacheSize = 8;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnPlay()
@@ -170,6 +170,7 @@ public class SongPreloader : MonoBehaviour
     public static void Warm(ChartAutoLoader.SongEntry entry)
     {
         if (entry == null) return;
+        if (!entry.IsResolved) entry = entry.Resolve("NORMAL");
         if (entry.audioClip != null && entry.audioClip.loadState == AudioDataLoadState.Unloaded) entry.audioClip.LoadAudioData();
         GetOrParse(entry);
     }
@@ -177,7 +178,8 @@ public class SongPreloader : MonoBehaviour
     private static ChartData GetOrParse(ChartAutoLoader.SongEntry entry)
     {
         if (entry == null) return null;
-        string key = entry.DisplayName;
+        if (!entry.IsResolved) entry = entry.Resolve("NORMAL");
+        string key = entry.CacheKey;
         ChartData found;
         if (cache.TryGetValue(key, out found) && found != null) return found;
 

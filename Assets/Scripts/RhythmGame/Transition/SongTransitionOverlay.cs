@@ -188,6 +188,10 @@ public class SongTransitionOverlay : MonoBehaviour
     {
         Active = this;
         info = startInfo;
+        info.song = info.song.IsResolved ? info.song : info.song.Resolve(info.difficulty);
+        info.difficulty = info.song.ActualDifficulty;
+        info.level = info.song.Level;
+        RhythmLaunchExtrasV2.SetSelection(info.song);
         settings = SongTransitionSettings.Load();
         if (settings.countInterval > 0.05f) CountInterval = settings.countInterval;
 
@@ -492,7 +496,7 @@ public class SongTransitionOverlay : MonoBehaviour
         bestGroup = NewRect("Best", infoGroup);
         Place(bestGroup, 0, 252, 620, 60);
         bestAlpha = bestGroup.gameObject.AddComponent<CanvasGroup>();
-        var rec = RhythmBestRecords.Get(info.song.DisplayName, info.difficulty);
+        var rec = RhythmBestRecords.Get(info.song.SongId, info.song.ActualDifficulty);
         bestLabel = Text("Best Label", bestGroup, fLabel, "BEST · " + info.difficulty, 11, mute, TextAlignmentOptions.TopLeft, 30f);
         Place(bestLabel.rectTransform, 0, 0, 220, 16);
         bestValue = Text("Best Value", bestGroup, fNumber, rec.HasRecord ? rec.score.ToString("N0") : "—", 34, Color.white, TextAlignmentOptions.TopLeft, 0f, true);

@@ -230,7 +230,71 @@ public class ResultV2Controller : MonoBehaviour
         // 착지 방식이면 검은 화면은 오버레이가 걷는다 (옛 페이드는 쓰지 않음)
         if (transition != null && !landingMode) StartCoroutine(transition.RevealScene());
         Render(0f);
+        if (settings.playHighlight && songEntry != null && songEntry.audioClip != null)
+            StartCoroutine(PlayHighlight(songEntry.audioClip));
     }
+
+    // ───────────────────────── 하이라이트 음악 ─────────────────────────
+    // 플레이한 곡의 하이라이트를 틀고 반복한다. 어디로든 나가기 시작하면(leaving) 서서히 줄인다.
+    private AudioSource music;
+
+    private IEnumerator PlayHighlight(AudioClip clip)
+    {
+        float start = HighlightStart(clip);
+        float len = Mathf.Max(1f, Mathf.Min(settings.highlightLength, clip.length - start));
+        // 결과 씬에는 카메라·AudioListener가 없어서 소리가 아예 안 들렸다 (효과음 포함). 없으면 하나 붙인다
+        if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
+        music = gameObject.AddComponent<AudioSource>();
+        music.playOnAwake = false;
+        music.loop = false;
+        music.clip = clip;
+        music.volume = 0f;
+
+        for (float t = 0f; t < settings.highlightDelay; t += Time.unscaledDeltaTime)
+        {
+            if (leaving) yield break;
+            yield return null;
+        }
+        if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        while (clip.loadState == AudioDataLoadState.Loading) { if (leaving) yield break; yield return null; }
+
+        float fadeIn = settings.highlightFadeIn;
+        while (true)
+        {
+            music.time = start;
+            music.Play();
+            float t = 0f;
+            while (t < len)
+            {
+                if (leaving) { yield return FadeMusic(); yield break; }
+                float target = settings.highlightVolume * GameSettings.BgmVolume;
+                float k = fadeIn > 0f ? Mathf.Clamp01(t / fadeIn) : 1f;
+                float outK = Mathf.Clamp01((len - t) / settings.highlightFadeOut);
+                music.volume = target * Mathf.Min(k, outK);
+                yield return null;
+                t += Time.unscaledDeltaTime;
+                if (!music.isPlaying) break;
+            }
+            music.Stop();
+            fadeIn = settings.highlightFadeOut; // 반복할 때는 짧게 커진다
+        }
+    }
+
+    private IEnumerator FadeMusic()
+    {
+        float from = music.volume;
+        float d = settings.highlightFadeOut;
+        for (float t = 0f; t < d && music; t += Time.unscaledDeltaTime)
+        {
+            music.volume = Mathf.Lerp(from, 0f, t / d);
+            yield return null;
+        }
+        if (music) music.Stop();
+    }
+
+    // 시작 자리: 곡 선택 미리듣기와 같은 규칙 ("highlight" → CHORUS → 곡 길이 × 비율)
+    private float HighlightStart(AudioClip clip) =>
+        SongSelectHoloController.HighlightStart(songName, clip, settings.highlightFallbackRatio);
 
     private void OnDestroy()
     {

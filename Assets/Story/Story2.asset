@@ -1,0 +1,373 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bdc6e9430f3d8f4ea8827703a99bf5c, type: 3}
+  m_Name: Story2
+  m_EditorClassIdentifier: Assembly-CSharp::StoryChapter
+  cuts:
+  - memo: "\uCCAB \uACF5\uC5F0 \uC9C1\uD6C4"
+    illustration: {fileID: 0}
+    blackScreen: 0
+    framing:
+      fit: 0
+      zoom: 0
+      offset: {x: 0, y: 0}
+      useTint: 0
+      tint: {r: 0, g: 0, b: 0, a: 0}
+    transition: 0
+    transitionDuration: 0
+    bgm:
+      action: 0
+      clip: {fileID: 0}
+      volume: 0
+      fadeIn: 0
+      cutCount: 0
+      fadeOut: 0
+      volumeInitialized: 0
+    sounds: []
+    lines:
+    - speaker: "\uC7AD"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC57C, \uC624\uB79C\uB9CC\uC5D0 \uAC19\uC774 \uC5F0\uC8FC\uD574\uBCF4\uB124! "
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC9C4"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uADF8\uB7EC\uAC8C. {player}\uB294 \uC624\uB79C\uB9CC\uC5D0 \uBCF8\uAC74\uB370\uB3C4
+        \uC5EC\uC804\uD788 \uC798\uD558\uB124. "
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC81D"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uB108\uD558\uACE0\uB294 \uB2E4\uB974\uAC8C?"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC9C4"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\u314B\u314B..\uC8FD\uC744\uB798 \uC9C4\uC9DC?"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: '{player}'
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "..\uD798\uB4E4\uC5B4\uC11C \uC8FD\uACA0\uB124.."
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC7AD"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uADF8\uAC74 \uADF8\uB807\uACE0, \uBB3C\uAC74 \uD314\uB7EC\uC628 \uC0AC\uB78C\uC740
+        \uC5B4\uB514\uAC14\uB294\uB370??"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: '{player}'
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC544, \uAC70\uB798\uC790!"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+  - memo: "\uACF5\uC5F0 \uC9C1\uD6C4 2"
+    illustration: {fileID: 0}
+    blackScreen: 0
+    framing:
+      fit: 0
+      zoom: 0
+      offset: {x: 0, y: 0}
+      useTint: 0
+      tint: {r: 0, g: 0, b: 0, a: 0}
+    transition: 0
+    transitionDuration: 0
+    bgm:
+      action: 0
+      clip: {fileID: 0}
+      volume: 0
+      fadeIn: 0
+      cutCount: 0
+      fadeOut: 0
+      volumeInitialized: 0
+    sounds: []
+    lines:
+    - speaker: '{player}'
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC774\uC81C \uB098\uC624\uC9C0? \uC6D0\uD558\uB294\uB300\uB85C \uD588\uB294\uB370."
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 1
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 1
+      holoEnd: 0
+    - speaker: "\uAC70\uB798 \uC0C1\uB300"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uD760.. \uB2E8\uC18D\uBC18\uC740 \uC544\uB2CC\uAC83 \uAC19\uB124. "
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 1
+      holoEnd: 0
+    - speaker: "\uAC70\uB798 \uC0C1\uB300"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC774\uAC74 \uADF8\uB0E5 \uB108\uD55C\uD14C \uC904\uAC8C. \uBC14\uD150\uB354\uD55C\uD14C
+        \uB9E1\uACA8\uB1A8\uC73C\uB2C8\uAE4C \uCC3E\uC544\uAC00\uB77C\uACE0."
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 1
+      holoEnd: 1
+    - speaker: '{player}'
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uCC98\uC74C\uBD80\uD130 \uB9E1\uACA8\uB1A8\uB358\uAC74\uAC00?"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC7AD"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC5B4\uCC28\uD53C \uB9E1\uACA8\uB193\uC744\uAC70\uBA74 \uC5F0\uC8FC\uB294
+        \uC65C\uD558\uB77C\uACE0 \uD55C\uAC70\uC57C?;;\n\uADF8\uB0E5 \uC5F0\uC8FC\uAC00
+        \uB4E3\uACE0\uC2F6\uC5C8\uB098?"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC9C4"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uADF8\uB7EC\uAC8C. \uADF8\uAC8C \uC544\uB2C8\uB77C\uBA74 \uC774\uC720\uAC00
+        \uC788\uC5C8\uACA0\uC9C0."
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0
+    - speaker: "\uC9C4"
+      standing: {fileID: 0}
+      hideStanding: 0
+      standingPose:
+        position: 0
+        offset: {x: 0, y: 0}
+        scale: 0
+        flip: 0
+      text: "\uC544\uBB34\uD2BC \uBC1B\uC544\uC11C \uB2E4\uD589\uC774\uC57C! {player},
+        \uC6B0\uB9B0 \uBC16\uC5D0\uC11C \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC744\uD14C\uB2C8\uAE4C,
+        \uBC1B\uACE0 \uB098\uC640!"
+      pause: 0
+      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 0, y: 0}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 0, y: 0}
+      holoScale: 0
+      holoMessage: 0
+      holoEnd: 0

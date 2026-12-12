@@ -184,6 +184,45 @@ public static class SongSelectV2Menu
         Debug.Log("[곡 선택] 홀로그램 판(시안 v9)을 적용하고 씬을 저장했어요. Play를 눌러 확인하세요.");
     }
 
+    [MenuItem("Tools/CapDemo/리듬게임/곡 선택 재킷 흐림 배경 적용 (시안 v11)", priority = 82)]
+    private static void ApplyJacketBackground()
+    {
+        if (!File.Exists(ScenePath))
+        {
+            EditorUtility.DisplayDialog("재킷 흐림 배경", ScenePath + " 씬이 없어요.", "확인");
+            return;
+        }
+        if (SceneManager.GetActiveScene().path != ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+        var canvas = GameObject.Find("SongSelectCanvas");
+        var root = GameObject.Find("Song Select Controller");
+        var controller = root ? root.GetComponent<SongSelectHoloController>() : null;
+        var bg = canvas ? canvas.transform.Find("Background") : null;
+        if (!bg || !controller)
+        {
+            EditorUtility.DisplayDialog("재킷 흐림 배경", "씬에서 SongSelectCanvas/Background 또는 Song Select Controller를 찾지 못했어요.", "확인");
+            return;
+        }
+        var jb = bg.GetComponent<SongSelectJacketBackground>();
+        if (!jb) jb = Undo.AddComponent<SongSelectJacketBackground>(bg.gameObject);
+        var jso = new SerializedObject(jb);
+        Set(jso, "originalBackground", bg.GetComponent<Image>());
+        jso.ApplyModifiedProperties();
+
+        var cso = new SerializedObject(controller);
+        Set(cso, "jacketBackground", jb);
+        cso.ApplyModifiedProperties();
+
+        var scene = SceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeObject = bg.gameObject;
+        Debug.Log("[곡 선택] 재킷 흐림 배경을 붙이고 씬을 저장했어요. Background의 Use Jacket을 끄면 원래 골목 그림으로 돌아가요.");
+    }
+
     private static void AddHoloPanel(Transform canvas, SongSelectHoloController controller)
     {
         // 판 자리에 있던 예전 것들은 꺼 둔다

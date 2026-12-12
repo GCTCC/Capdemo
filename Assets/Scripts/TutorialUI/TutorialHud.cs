@@ -25,7 +25,6 @@ public class TutorialHud : MonoBehaviour
     private LocationBanner banner;
     private GuideWindow guide;
     private ControlsGuideWindow controls;
-    private AudioSource sfx;
 
     private StoryOverlay overlay;
     private PlayerController2D player;
@@ -66,8 +65,6 @@ public class TutorialHud : MonoBehaviour
 
     private void Build()
     {
-        sfx = gameObject.AddComponent<AudioSource>();
-        sfx.playOnAwake = false;
 
         var canvas = HoloUI.CreateOverlayCanvas("TutorialHudCanvas", style.sortingOrder);
         canvas.transform.SetParent(transform, false);
@@ -106,11 +103,8 @@ public class TutorialHud : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    private void Play(AudioClip clip)
-    {
-        if (!clip || !sfx) return;
-        sfx.PlayOneShot(clip, GameSettings.SfxVolume * style.volume);
-    }
+    // 튜토리얼 UI는 효과음을 내지 않는다 (2026-12-11 재이). 모양 에셋의 소리 칸은 쓰지 않는다
+    private void Play(AudioClip clip) { }
 
     // ── 신호 ──
 

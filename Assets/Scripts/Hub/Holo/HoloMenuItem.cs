@@ -36,9 +36,13 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
     [SerializeField] private AudioClip unlockSound;
 
     [Header("스토리 모드 버튼 전용")]
-    [Tooltip("튜토리얼 챕터를 끝낸 뒤 스토리 모드를 누르면 갈 씬 (다음 챕터). 비우면 '준비 중'")]
+    [Tooltip("챕터별 시작 씬. 위에서부터 Chapter 2, Chapter 3, … (클리어한 챕터 수 + 1 번째 챕터로 들어간다).\n" +
+             "비어 있는 챕터는 '준비 중'. 시작 자리는 그 씬의 챕터 묶음(ShowWhen) 안 MapSpawnPoint(Default Arrival)가 정한다")]
+    [SerializeField] private string[] chapterStartScenes = new string[0];
+    [Tooltip("예전 칸: Chapter Start Scenes의 Chapter 2 칸이 비어 있을 때만 쓴다")]
     [SerializeField] private string afterTutorialScene = "";
-    [SerializeField] private string afterTutorialText = "CHAPTER 2  ·  준비 중입니다";
+    [Tooltip("다음 챕터가 준비 중일 때 연결선 끝에 뜨는 글. {0} 자리에 챕터 번호가 들어간다")]
+    [SerializeField] private string afterTutorialText = "CHAPTER {0}  ·  준비 중입니다";
 
     private HoloMenu menu;
 
@@ -56,6 +60,23 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
     public AudioClip UnlockSound => unlockSound;
     public string AfterTutorialScene => afterTutorialScene;
     public string AfterTutorialText => afterTutorialText;
+
+    // 이 챕터(2 이상)를 시작할 씬. 없으면 빈 문자열
+    public string StartSceneFor(int chapter)
+    {
+        int i = chapter - 2;
+        if (chapterStartScenes != null && i >= 0 && i < chapterStartScenes.Length && !string.IsNullOrWhiteSpace(chapterStartScenes[i]))
+            return chapterStartScenes[i].Trim();
+        return chapter == 2 ? afterTutorialScene : "";
+    }
+
+    // 이 챕터가 준비 중일 때 뜨는 글
+    public string NotReadyText(int chapter)
+    {
+        string text = string.IsNullOrEmpty(afterTutorialText) ? "CHAPTER {0}  ·  준비 중입니다" : afterTutorialText;
+        if (text.Contains("{0}")) return string.Format(text, chapter);
+        return chapter == 2 ? text : $"CHAPTER {chapter}  ·  준비 중입니다"; // 예전 문구("CHAPTER 2 …")가 저장돼 있어도 번호가 맞게
+    }
     public HoloLockBadge Lock { get; private set; }
 
     // 처음 누를 때 만들어 두고 다음부터는 다시 연다

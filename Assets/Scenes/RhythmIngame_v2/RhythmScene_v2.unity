@@ -322,7 +322,7 @@ MonoBehaviour:
   mainSceneName: HoloHubScene
   resultSceneName: RhythmResultScene_v2
   inputActions: {fileID: -944628639613478452, guid: 3748192f16664aec9c003692b2c15841, type: 3}
-  autoPlay: 1
+  autoPlay: 0
 --- !u!114 &855492061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,6 +335,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba4dfd64ef2fcef4180d692802a32aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuV2
+  failTitle: LIFE 0%
+  failMessage: "\uC7AC\uB3C4\uC804\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   countdownSeconds: 3
   pauseOnFocusLoss: 1
 --- !u!114 &855492062

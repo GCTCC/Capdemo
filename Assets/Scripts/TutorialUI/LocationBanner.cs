@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 위치 갱신 (시안 v6 06). 화면 위 가운데 네모 홀로그램이 지직 켜졌다가 잠시 뒤 지직 꺼진다.
+// 위치 갱신 (시안 v6 06). 화면 위 가운데 네모 홀로그램이 가는 줄에서 펼쳐지며 켜졌다가 잠시 뒤 접히며 꺼진다.
 // 구역 에셋의 Controlled By Otone으로 두 모양:
 //   통제구역: 흰 창 + 빨간 위 줄 + "감시 중" 빨간 점
 //   지하:     앰버·마젠타 창, 점선 테두리, 기울어진 이름, 분홍 낙서
@@ -14,7 +14,6 @@ public class LocationBanner : MonoBehaviour
     private TutorialUiStyle style;
     private Action<AudioClip> play;
     private RectTransform root, content;
-    private RectMask2D mask;
     private CanvasGroup group;
     private HoloBox box;
     private Brackets corners;
@@ -23,7 +22,8 @@ public class LocationBanner : MonoBehaviour
     private GradientQuad line;
     private float t = -1f;
     private float hold;
-    private bool closedSoundPlayed;
+    private Vector3 lastScale = Vector3.one;
+    private float lastX, lastAlpha = -1f;
 
     public bool IsPlaying => t >= 0f;
 
@@ -39,7 +39,7 @@ public class LocationBanner : MonoBehaviour
         b.root.pivot = new Vector2(0.5f, 1f);
         b.root.anchoredPosition = new Vector2(0f, -97f);
         b.root.sizeDelta = new Vector2(W, 260f);
-        b.mask = go.AddComponent<RectMask2D>();
+        go.AddComponent<Canvas>(); // 따로 묶기: 움직이는 동안 목표 패널·NPC 표시를 다시 묶지 않는다
         b.group = go.AddComponent<CanvasGroup>();
         b.group.blocksRaycasts = false;
 
@@ -47,6 +47,7 @@ public class LocationBanner : MonoBehaviour
         c.transform.SetParent(go.transform, false);
         b.content = (RectTransform)c.transform;
         HoloUI.Stretch(b.content);
+        b.content.pivot = new Vector2(0.5f, 0.5f);
 
         b.box = WarnUI.AddStretch<HoloBox>("Box", b.content);
         b.corners = WarnUI.AddStretch<Brackets>("Corners", b.content);
@@ -64,7 +65,25 @@ public class LocationBanner : MonoBehaviour
         b.graffiti.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 5f);
         b.group.alpha = 0f;
         go.SetActive(false);
+        Prewarm(style);
         return b;
+    }
+
+    // 구역 이름 글자를 게임 시작할 때 미리 글꼴 그림에 넣어 둔다 (처음 뜰 때 멈칫하지 않게)
+    private static void Prewarm(TutorialUiStyle style)
+    {
+        var cat = Progress.Catalog;
+        if (!cat) return;
+        var sb = new System.Text.StringBuilder("감시 중");
+        var mono = new System.Text.StringBuilder();
+        foreach (var a in cat.Areas)
+        {
+            if (!a) continue;
+            sb.Append(a.DisplayName).Append(a.BottomLine);
+            mono.Append(a.TopLine);
+        }
+        if (style.bodyFont) style.bodyFont.TryAddCharacters(sb.ToString() + mono);
+        if (style.monoFont) style.monoFont.TryAddCharacters(mono.ToString());
     }
 
     public void Show(AreaData area)
@@ -157,8 +176,6 @@ public class LocationBanner : MonoBehaviour
 
         hold = style.bannerHold;
         t = 0f;
-        closedSoundPlayed = false;
-        play(style.openSfx);
         Apply();
     }
 
@@ -166,6 +183,7 @@ public class LocationBanner : MonoBehaviour
     {
         t = -1f;
         group.alpha = 0f;
+        lastAlpha = 0f;
         gameObject.SetActive(false);
     }
 
@@ -177,38 +195,28 @@ public class LocationBanner : MonoBehaviour
         Apply();
     }
 
-    // 켜짐 0.5초 → 유지 → 꺼짐 0.36초. 시안 locCycle 키프레임을 초로 옮겼다
+    // 켜짐 0.4초(가는 줄 → 위아래로 펼침, 짧은 지직 두 번) → 유지 → 꺼짐 0.3초(접힘 → 줄이 줄어듦). 모두 매끄럽게
     private void Apply()
     {
-        float h = root.rect.height;
-        float on = 0.5f, offStart = on + hold, end = offStart + 0.36f;
-        float alpha = 1f, x = 0f, sy = 1f, clipTop = 0f, clipBottom = 0f;
-        if (t < 0.135f) { sy = 0.04f; }
-        else if (t < 0.225f) { sy = 1.06f; clipBottom = 0.55f; }
-        else if (t < 0.315f) { x = 27f; clipTop = 0.4f; alpha = 0.6f; }
-        else if (t < 0.405f) { x = -15f; clipBottom = 0.2f; }
-        else if (t < on) { alpha = 0.4f; }
-        else if (t < offStart) { }
-        else if (t < offStart + 0.09f) { x = 19f; clipTop = 0.3f; clipBottom = 0.35f; }
-        else if (t < offStart + 0.18f) { x = -23f; alpha = 0.5f; clipBottom = 0.6f; }
-        else if (t < offStart + 0.27f)
+        const float on = 0.4f, off = 0.3f;
+        float offStart = on + hold;
+        float sx = 1f, sy = 1f, alpha = 1f, x = 0f;
+        if (t < on) WarnOpen.OpenShape(t / on, out sx, out sy, out alpha, out x);
+        else if (t < offStart)
         {
-            sy = 0.05f;
-            if (!closedSoundPlayed)
-            {
-                closedSoundPlayed = true;
-                play(style.closeSfx);
-            }
+            // 떠 있는 동안 한가운데쯤 한 번만 아주 짧게 지직
+            float mid = on + hold * 0.55f;
+            if (t > mid && t < mid + 0.04f) { x = 8f; alpha = 0.7f; }
         }
-        else if (t < end) { alpha = 0f; }
+        else if (t < offStart + off) WarnOpen.CloseShape((t - offStart) / off, out sx, out sy, out alpha);
         else
         {
             HideNow();
             return;
         }
-        group.alpha = alpha;
-        content.anchoredPosition = new Vector2(x, 0f);
-        content.localScale = new Vector3(1f, sy, 1f);
-        mask.padding = new Vector4(0f, h * clipBottom, 0f, h * clipTop);
+        var scale = new Vector3(sx, sy, 1f);
+        if (scale != lastScale) { content.localScale = scale; lastScale = scale; }
+        if (!Mathf.Approximately(x, lastX)) { content.anchoredPosition = new Vector2(x, 0f); lastX = x; }
+        if (!Mathf.Approximately(alpha, lastAlpha)) { group.alpha = alpha; lastAlpha = alpha; }
     }
 }

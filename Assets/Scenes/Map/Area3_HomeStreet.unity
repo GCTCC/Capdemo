@@ -3496,8 +3496,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 4682267693825630251, guid: b31873fc1c6f91c4baf5fbb8a3ef8377, type: 3}
+      propertyPath: destination
+      value: 
+      objectReference: {fileID: 11400000, guid: fb3ebd113ee63d24fb2220c0db95af10, type: 2}
+    - target: {fileID: 4682267693825630251, guid: b31873fc1c6f91c4baf5fbb8a3ef8377, type: 3}
       propertyPath: targetScene
-      value: Area2_LiveHouse
+      value: Area1_
       objectReference: {fileID: 0}
     - target: {fileID: 7643075505605562725, guid: b31873fc1c6f91c4baf5fbb8a3ef8377, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5861,6 +5865,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 1976237169967248712, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294112747
+      objectReference: {fileID: 0}
+    - target: {fileID: 1976237169967248712, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 2734040602575101705, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
       propertyPath: m_Name
       value: DialogueCanvas
@@ -5948,6 +5960,18 @@ PrefabInstance:
     - target: {fileID: 6944879379439759765, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7882023360627573508, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294112747
+      objectReference: {fileID: 0}
+    - target: {fileID: 7882023360627573508, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8081585178249038265, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8868255131488038257, guid: 898504573549f3c4fa600b6856fd6464, type: 3}
       propertyPath: m_TextStyleHashCode

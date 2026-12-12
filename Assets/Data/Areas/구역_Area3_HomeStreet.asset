@@ -17,9 +17,9 @@ MonoBehaviour:
   sceneName: Area3_HomeStreet
   connectedAreas:
   - {fileID: 11400000, guid: 6290d0b24da44c447bd3776ff4059aa7, type: 2}
-  displayName: "3\uBC88\uAC00 \uD648 \uC2A4\uD2B8\uB9AC\uD2B8"
+  displayName: "\uC81C 7\uACF5\uC5C5\uC9C0\uAD6C"
   topLine: "OTONE \uAD00\uB9AC \uAD6C\uC5ED"
   bottomLine: "\uC74C\uD5A5 \uD5C8\uAC00 \uB4F1\uAE09 \xB7 \uC5C6\uC74C"
   controlledByOtone: 1
   graffiti: 
-  showOnFirstVisit: 1
+  showBanner: 0

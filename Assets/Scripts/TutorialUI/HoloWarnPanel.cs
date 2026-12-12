@@ -331,23 +331,25 @@ public class GradientQuad : MaskableGraphic
 
 // ── 켜짐·꺼짐 ───────────────────────────────────────────
 
-// 판을 감싼 오브젝트에 붙인다. 안쪽(content)을 RectMask2D로 잘라
-//   켜짐: 가운데 가로 한 줄이 왼쪽→오른쪽으로 그어지고 → 위아래로 펼쳐짐 → 한 번 깜빡 (뚝뚝 끊기게 10단계)
-//   꺼짐: 위아래로 접혀 한 줄 → 줄이 줄어들며 사라짐
-//   켜진 동안: 3.2초마다 한 번 지직 (흐려지고 옆으로 살짝 밀림)
+// 판을 감싼 오브젝트에 붙인다. 안쪽(content)의 크기·위치·투명도만 바꾼다 (자르기 없음)
+//   켜짐: 가운데 가는 가로 줄이 좌우로 그어지고 → 위아래로 매끄럽게 펼쳐짐. 사이사이 1~2프레임짜리 짧은 지직
+//   꺼짐: 위아래로 접혀 한 줄 → 줄이 가운데로 줄어들며 사라짐
+//   켜진 동안: 3.2초마다 한 번 아주 짧게 지직
+// 자기 Canvas를 따로 가져서, 움직이는 동안 같은 화면의 다른 UI를 다시 묶지 않는다.
 public class WarnOpen : MonoBehaviour
 {
-    public float openTime = 0.6f;
-    public float closeTime = 0.3f;
+    public float openTime = 0.38f;
+    public float closeTime = 0.26f;
     public bool idleFlicker = true;
 
-    private RectMask2D mask;
     private CanvasGroup group;
     private RectTransform content;
     private float t;
     private int mode; // 0 닫힘, 1 켜지는 중, 2 켜짐, 3 꺼지는 중
     private Action onClosed;
     private float flickerOffset;
+    private Vector3 lastScale = Vector3.one;
+    private float lastX, lastAlpha = -1f;
 
     public bool IsShown => mode == 1 || mode == 2;
     public bool IsClosing => mode == 3;
@@ -356,7 +358,7 @@ public class WarnOpen : MonoBehaviour
     public static WarnOpen Attach(RectTransform root)
     {
         var w = root.gameObject.AddComponent<WarnOpen>();
-        w.mask = root.gameObject.AddComponent<RectMask2D>();
+        root.gameObject.AddComponent<Canvas>(); // 따로 묶기
         w.group = root.gameObject.AddComponent<CanvasGroup>();
         w.group.blocksRaycasts = false;
         w.group.interactable = false;
@@ -364,6 +366,7 @@ public class WarnOpen : MonoBehaviour
         c.transform.SetParent(root, false);
         w.content = (RectTransform)c.transform;
         HoloUI.Stretch(w.content);
+        w.content.pivot = new Vector2(0.5f, 0.5f);
         w.flickerOffset = UnityEngine.Random.value * 3.2f;
         w.group.alpha = 0f;
         root.gameObject.SetActive(false);
@@ -400,6 +403,7 @@ public class WarnOpen : MonoBehaviour
     {
         mode = 0;
         group.alpha = 0f;
+        lastAlpha = 0f;
         gameObject.SetActive(false);
         var cb = onClosed;
         onClosed = null;
@@ -420,41 +424,66 @@ public class WarnOpen : MonoBehaviour
 
     private void Apply()
     {
-        var size = ((RectTransform)transform).rect.size;
-        float w = size.x, h = size.y;
-        float alpha = 1f, jitter = 0f, padV = 0f, padR = 0f;
-        if (mode == 1)
-        {
-            float p = Mathf.Floor(Mathf.Clamp01(t / openTime) * 10f) / 10f;
-            if (p < 0.35f)
-            {
-                padV = h * 0.49f;
-                padR = w * (1f - p / 0.35f);
-            }
-            else if (p < 0.7f) padV = h * 0.49f * (1f - (p - 0.35f) / 0.35f);
-            else if (p < 0.85f) alpha = 0.4f;
-        }
-        else if (mode == 3)
-        {
-            float p = Mathf.Floor(Mathf.Clamp01(t / closeTime) * 8f) / 8f;
-            if (p < 0.5f) padV = h * 0.49f * (p / 0.5f);
-            else
-            {
-                padV = h * 0.49f;
-                padR = w * ((p - 0.5f) / 0.5f);
-            }
-        }
+        float sx = 1f, sy = 1f, alpha = 1f, x = 0f;
+        if (mode == 1) OpenShape(t / openTime, out sx, out sy, out alpha, out x);
+        else if (mode == 3) CloseShape(t / closeTime, out sx, out sy, out alpha);
         else if (mode == 2 && idleFlicker)
         {
-            float ph = ((Time.unscaledTime + flickerOffset) % 3.2f) / 3.2f;
-            if (ph >= 0.47f && ph < 0.49f) alpha = 0.55f;
-            else if (ph >= 0.49f && ph < 0.50f) { alpha = 0.9f; jitter = 6f; }
-            else if (ph >= 0.50f && ph < 0.52f) alpha = 0.6f;
+            float ph = (Time.unscaledTime + flickerOffset) % 3.2f;
+            if (ph < 0.035f) { alpha = 0.6f; x = 5f; }
+            else if (ph < 0.07f) { alpha = 0.85f; x = -3f; }
         }
-        mask.padding = new Vector4(0f, padV, padR, padV);
-        group.alpha = mode == 0 ? 0f : alpha;
-        content.anchoredPosition = new Vector2(jitter, 0f);
+        if (mode == 0) alpha = 0f;
+        var scale = new Vector3(sx, sy, 1f);
+        if (scale != lastScale) { content.localScale = scale; lastScale = scale; }
+        if (!Mathf.Approximately(x, lastX)) { content.anchoredPosition = new Vector2(x, 0f); lastX = x; }
+        if (!Mathf.Approximately(alpha, lastAlpha)) { group.alpha = alpha; lastAlpha = alpha; }
     }
+
+    // 켜짐 모양 (p = 0~1). 위치 갱신도 같이 쓴다
+    public static void OpenShape(float p, out float sx, out float sy, out float alpha, out float x)
+    {
+        p = Mathf.Clamp01(p);
+        const float line = 0.3f; // 이 앞부분은 가는 줄이 좌우로 그어지는 시간
+        alpha = 1f;
+        x = 0f;
+        if (p < line)
+        {
+            sx = EaseOut(p / line);
+            sy = 0.025f;
+        }
+        else
+        {
+            sx = 1f;
+            sy = Mathf.Lerp(0.025f, 1f, EaseOut((p - line) / (1f - line)));
+        }
+        // 짧은 지직 두 번 (각각 프레임 한두 개 길이)
+        if (p > 0.45f && p < 0.53f) { x = 10f; alpha = 0.55f; }
+        else if (p > 0.78f && p < 0.84f) { x = -6f; alpha = 0.8f; }
+    }
+
+    // 꺼짐 모양 (p = 0~1)
+    public static void CloseShape(float p, out float sx, out float sy, out float alpha)
+    {
+        p = Mathf.Clamp01(p);
+        const float fold = 0.55f;
+        if (p < fold)
+        {
+            sx = 1f;
+            sy = Mathf.Lerp(1f, 0.025f, EaseIn(p / fold));
+            alpha = p > 0.2f && p < 0.3f ? 0.6f : 1f;
+        }
+        else
+        {
+            float q = (p - fold) / (1f - fold);
+            sx = Mathf.Lerp(1f, 0f, EaseIn(q));
+            sy = 0.025f;
+            alpha = 1f - q * 0.5f;
+        }
+    }
+
+    private static float EaseOut(float v) => 1f - (1f - v) * (1f - v) * (1f - v);
+    private static float EaseIn(float v) => v * v;
 }
 
 // ── 만들기 도우미 ─────────────────────────────────────────

@@ -125,6 +125,27 @@ public static class CapDemoMenu
         return true;
     }
 
+    // ── 스토리 곡 건너뛰기 (StoryBeat가 곡을 시작하려 할 때 리듬게임 없이 클리어로 친다) ──
+
+    private const string SkipSongMenu = TestMenu + "스토리 곡 건너뛰기";
+
+    [MenuItem(SkipSongMenu, false, 41)]
+    private static void ToggleSkipSong()
+    {
+        bool on = !EditorPrefs.GetBool(StoryBeat.SkipSongPrefKey, false);
+        EditorPrefs.SetBool(StoryBeat.SkipSongPrefKey, on);
+        Debug.Log(on
+            ? "[튜토리얼 테스트] 스토리 곡 건너뛰기 켬: 맵에서 곡이 시작될 때 리듬게임 없이 클리어로 치고 다음 씬(로비)으로 갑니다."
+            : "[튜토리얼 테스트] 스토리 곡 건너뛰기 끔: 곡을 평소처럼 칩니다.");
+    }
+
+    [MenuItem(SkipSongMenu, true)]
+    private static bool CheckSkipSong()
+    {
+        Menu.SetChecked(SkipSongMenu, EditorPrefs.GetBool(StoryBeat.SkipSongPrefKey, false));
+        return true;
+    }
+
     private static void OnSceneLoadedSkipTuto(Scene scene, LoadSceneMode mode)
     {
         if (!Application.isPlaying || !SkipTuto || scene.name != TutoSceneName) return;

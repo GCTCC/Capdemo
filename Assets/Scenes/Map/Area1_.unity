@@ -4520,6 +4520,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4682267693825630251, guid: b31873fc1c6f91c4baf5fbb8a3ef8377, type: 3}
+      propertyPath: destination
+      value: 
+      objectReference: {fileID: 11400000, guid: 6290d0b24da44c447bd3776ff4059aa7, type: 2}
+    - target: {fileID: 4682267693825630251, guid: b31873fc1c6f91c4baf5fbb8a3ef8377, type: 3}
       propertyPath: targetScene
       value: Area2_LiveHouse
       objectReference: {fileID: 0}

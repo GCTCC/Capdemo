@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,9 +9,14 @@ using UnityEngine.SceneManagement;
 //   3) Clear Chapters가 1 이상이면 그만큼 챕터 클리어로 저장
 //   4) 끝나면 할 일: 그대로 맵에 남기 / 스토리 모드로 곡 시작(곡 시작 전환 A) / 다른 씬으로 이동(지직 전환)
 // 맵이 아닌 씬(로비 등)에 놓아도 된다 (스토리·플레이어가 없으면 그 부분만 건너뜀).
-// 단계가 바뀌므로 같은 장면이 두 번 나오지 않는다. NPC 첫 만남(NpcInteract)과 달리 "본 적 있음"은 저장하지 않는다.
+// 단계가 바뀌므로 같은 장면이 두 번 나오지 않는다.
+// 챕터 2부터의 장면: Use Tutorial Step을 끄고 When(챕터 클리어, 대화·스토리 봄 등)으로 조건을 걸고 Once를 켠다.
+//   Story를 끝까지 재생하면 그 스토리를 '봄'으로 저장하므로, 다음 장면의 When에 "대화·스토리 봄"으로 이어 붙일 수 있다.
 public class StoryBeat : MonoBehaviour
 {
+    // 에디터 테스트용: 켜면 스토리 곡을 치지 않고 클리어한 것으로 친다 (Tools > CapDemo > 튜토리얼 테스트 > 스토리 곡 건너뛰기)
+    public const string SkipSongPrefKey = "CapDemo.SkipStorySong";
+
     public enum Trigger
     {
         [InspectorName("조건이 맞는 순간 바로")] Auto,
@@ -25,8 +31,14 @@ public class StoryBeat : MonoBehaviour
     }
 
     [Header("언제")]
-    [Tooltip("튜토리얼이 이 단계일 때만 동작한다")]
+    [Tooltip("끄면 튜토리얼 단계를 보지 않고, 끝날 때 단계도 바꾸지 않는다 (챕터 2부터의 장면은 끈다)")]
+    [SerializeField] private bool useTutorialStep = true;
+    [Tooltip("튜토리얼이 이 단계일 때만 동작한다 (Use Tutorial Step이 켜져 있을 때)")]
     [SerializeField] private TutorialStep requiredStep = TutorialStep.Exploring;
+    [Tooltip("이 조건이 모두 맞을 때만 동작한다 (챕터 클리어, 대화·스토리 봄, NPC 만남 등). 비우면 조건 없음")]
+    [SerializeField] private List<Condition> when = new List<Condition>();
+    [Tooltip("켜면 한 번 끝까지 하면 다시 하지 않는다 (저장됨). 챕터 2부터의 장면은 켠다")]
+    [SerializeField] private bool once = false;
     [Tooltip("이 대화·스토리를 모두 끝까지 본 뒤에만 동작한다 (NPC의 First Meet Dialogue / First Meet Story 에셋을 넣는다). 비우면 조건 없음")]
     [SerializeField] private ScriptableObject[] mustHaveSeen = new ScriptableObject[0];
     [Tooltip("켜면: 스토리 모드 곡을 끝까지 마치고(결과창 '계속하기') 이 씬에 왔을 때만 동작한다.\n" +
@@ -100,7 +112,9 @@ public class StoryBeat : MonoBehaviour
 
     private bool Ready()
     {
-        if (TutorialRun.Step != requiredStep) return false;
+        if (useTutorialStep && TutorialRun.Step != requiredStep) return false;
+        if (once && SaveData.HasSeenGuide(OnceKey)) return false;
+        if (!Condition.AllMet(when)) return false;
         // 스토리 곡을 끝까지 마쳤으면 리듬 씬이 결과를 Story 모드로 남겨 둔다 (도중에 나가면 남지 않는다)
         if (requireStorySongCleared &&
             !(RhythmResultContext.Mode == RhythmEntryMode.Story && RhythmResultContext.Result != null)) return false;
@@ -124,7 +138,9 @@ public class StoryBeat : MonoBehaviour
 
     private void Finish(bool leaves)
     {
-        TutorialRun.Step = nextStep;
+        if (useTutorialStep) TutorialRun.Step = nextStep;
+        if (story) SaveData.MarkDialogueSeen(story.name); // 다른 장면·NPC 대화의 "대화·스토리 봄" 조건이 읽는다
+        if (once) SaveData.MarkGuideSeen(OnceKey);
         if (clearChapters > 0) SaveData.MarkChapterCleared(clearChapters);
         running = false;
         if (!leaves) return;
@@ -133,6 +149,17 @@ public class StoryBeat : MonoBehaviour
         {
             // 곡이 끝나면 리듬 씬이 이 맵으로 돌려보낸다 (결과창 '계속하기')
             string back = string.IsNullOrEmpty(songReturnScene) ? SceneManager.GetActiveScene().name : songReturnScene;
+#if UNITY_EDITOR
+            // 테스트: 리듬게임 씬을 건너뛰고 결과창 '계속하기'를 누른 것처럼 바로 돌아갈 씬으로 간다 (빌드에는 없음)
+            if (UnityEditor.EditorPrefs.GetBool(SkipSongPrefKey, false))
+            {
+                Debug.Log($"[StoryBeat] (테스트) 스토리 곡 '{songName}'을 건너뛰고 클리어한 것으로 칩니다 → {back}");
+                RhythmResultContext.Set(songName, new PlayResult(), RhythmEntryMode.Story, back);
+                MapSpawnPoint.NextSpawn = string.IsNullOrEmpty(returnSpawn) ? null : returnSpawn;
+                if (!HoloTransition.LoadScene(back)) SceneManager.LoadScene(back);
+                return;
+            }
+#endif
             RhythmLaunchContext.RequestStory(songName, back);
             RhythmLaunchExtrasV2.Clear(); // 싱글 플레이 때 고른 난이도가 남지 않게
             MapSpawnPoint.NextSpawn = string.IsNullOrEmpty(returnSpawn) ? null : returnSpawn;
@@ -198,9 +225,12 @@ public class StoryBeat : MonoBehaviour
     private static bool IsPlayer(Collider2D other) =>
         other.attachedRigidbody && other.attachedRigidbody.GetComponent<PlayerController2D>();
 
+    // 한 번만 하는 장면의 저장 이름: "beat:씬이름/오브젝트이름" (오브젝트 이름을 바꾸면 다시 나온다)
+    private string OnceKey => "beat:" + gameObject.scene.name + "/" + name;
+
     private void OnValidate()
     {
-        if (nextStep == requiredStep)
+        if (useTutorialStep && nextStep == requiredStep)
             Debug.LogWarning($"[StoryBeat] {name}: Required Step과 Next Step이 같으면 이 장면이 계속 반복됩니다.", this);
     }
 }

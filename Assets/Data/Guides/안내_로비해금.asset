@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d16093c5dc74c345a4252bba2c3b62e, type: 3}
+  m_Name: "\uC548\uB0B4_\uB85C\uBE44\uD574\uAE08"
+  m_EditorClassIdentifier: Assembly-CSharp::HubUnlockGuideData
+  id: guide.hub.unlock
+  memo: 
+  requiredChapters: 1
+  startDelay: 0.6
+  steps:
+  - button: Item_SINGLEPLAY
+    code: ACCESS 01
+    title: "\uC2F1\uAE00 \uD50C\uB808\uC774"
+    english: SINGLE PLAY
+    body: "\uD574\uAE08 \uB41C \uACE1\uC744 \uD50C\uB808\uC774 \uD560\uC218 \uC788\uB294
+      \uBAA8\uB4DC.\n\uC2A4\uD1A0\uB9AC\uC5D0\uC11C \uC5F0\uC8FC\uD55C \uACE1\uB3C4
+      \uD50C\uB808\uC774 \uAC00\uB2A5."
+  - button: Item_STORYMODE
+    code: ACCESS 02
+    title: "\uC2A4\uD1A0\uB9AC \uBAA8\uB4DC"
+    english: STORY MODE
+    body: "\uC774\uC57C\uAE30\uB294 \uC5EC\uAE30\uC11C \uC774\uC5B4\uC9C4\uB2E4.\n\uC77C\uBC18\uC801\uC778
+      \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC."
+  - button: Item_ARCHIVE
+    code: ACCESS 03
+    title: "\uC544\uCE74\uC774\uBE0C"
+    english: ARCHIVE
+    body: "\uC2A4\uD1A0\uB9AC\uC5D0\uC11C \uBAA8\uC740 \uD14C\uC774\uD504\uC640 \uAE30\uB85D,\n\uC77C\uB7EC\uC2A4\uD2B8\uB97C
+      \uB2E4\uC2DC \uBCFC \uC218 \uC788\uB2E4."
+  - button: Item_SETTINGS
+    code: ACCESS 04
+    title: "\uC124\uC815"
+    english: SETTINGS
+    body: "\uC18C\uB9AC \uD06C\uAE30, \uB178\uD2B8 \uC18D\uB3C4\uC640 \uC2F1\uD06C,\n\uD654\uBA74
+      \uC124\uC815\uC744 \uC5EC\uAE30\uC11C \uBC14\uAFC0 \uC218 \uC788\uB2E4."
+  tagText: UNLOCKED
+  skipText: SKIP
+  nextText: NEXT
+  confirmText: CONFIRM
+  endText: "\uB85C\uBE44 \uBA54\uB274\uB97C \uC790\uC720\uB86D\uAC8C \uC774\uC6A9\uD560
+    \uC218 \uC788\uB2E4."
+  selectAfter: Item_STORYMODE
+  koreanFont: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
+  latinFont: {fileID: 12800000, guid: 3dc374e228f281843b271dfa6bb1dd04, type: 3}
+  accent: {r: 0.18431373, g: 0.8901961, b: 0.74509805, a: 1}
+  titleColor: {r: 0.6392157, g: 0.92156863, b: 0.8392157, a: 1}
+  bodyColor: {r: 0.56078434, g: 0.8117647, b: 0.75686276, a: 1}
+  plateColor: {r: 0.019607844, g: 0.14901961, b: 0.12941177, a: 0.9490196}
+  dimAlpha: 0.7
+  panelWidth: 560
+  openSound: {fileID: 0}
+  nextSound: {fileID: 0}

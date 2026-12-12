@@ -16,9 +16,9 @@ MonoBehaviour:
   memo: "\uC608\uC2DC \uBB38\uAD6C. \uC7AC\uC774\uAC00 \uBC14\uAFD4 \uC4F0\uAE30"
   sceneName: Area2_LiveHouse
   connectedAreas: []
-  displayName: "\uB7EC\uC2A4\uD2B8 \uD640"
+  displayName: "\uB77C\uC774\uBE0C\uD558\uC6B0\uC2A4"
   topLine: "B2 \xB7 UNLISTED"
   bottomLine: "\uC74C\uD5A5 \uD5C8\uAC00 \xB7 \uD544\uC694 \uC5C6\uC74C"
   controlledByOtone: 0
-  graffiti: "\uC5EC\uAE34 \uC6B0\uB9AC \uAD6C\uC5ED"
-  showOnFirstVisit: 1
+  graffiti: 
+  showBanner: 0

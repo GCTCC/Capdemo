@@ -180,6 +180,140 @@ public static class TutorialFlowMenu
                   " → 챕터 1 클리어 후 열림. Inspector의 HoloMenuItem > 잠금에서 바꿀 수 있어요.");
     }
 
+    // ── 로비 해금 안내: 첫 챕터 클리어 후 자물쇠가 깨지면 싱글 플레이·스토리 모드·아카이브·설정을 하나씩 비추며 안내 ──
+    private const string HubGuidePath = "Assets/Data/Guides/안내_로비해금.asset";
+    private const string GuideKoreanFontPath = "Assets/Art/Fonts/경기천년제목_Bold SDF.asset";
+    private const string GuideLatinFontPath = "Assets/Art/Fonts/IngameV2/Oxanium-Bold.ttf";
+
+    // 문구 에셋이 없으면 만들고(이미 있으면 문구는 그대로 둔다), 로비에 HubUnlockGuide를 놓아 연결한다
+    [MenuItem("Tools/CapDemo/튜토리얼 흐름/로비 해금 안내 놓기")]
+    private static void PlaceHubUnlockGuide()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        // 씬을 먼저 연다 (씬을 열 때 메모리에서 내려간 에셋을 참조하면 연결이 빈 칸으로 저장된다)
+        var hub = EditorSceneManager.OpenScene(HubPath, OpenSceneMode.Single);
+        var data = AssetDatabase.LoadAssetAtPath<HubUnlockGuideData>(HubGuidePath);
+        bool created = false;
+        if (!data)
+        {
+            data = ScriptableObject.CreateInstance<HubUnlockGuideData>();
+            data.EditorSetId(HubUnlockGuideData.DefaultId);
+            var so = new SerializedObject(data);
+            so.FindProperty("koreanFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(GuideKoreanFontPath);
+            so.FindProperty("latinFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Font>(GuideLatinFontPath);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(data, HubGuidePath);
+            AssetDatabase.SaveAssets();
+            created = true;
+        }
+
+        var guide = Object.FindAnyObjectByType<HubUnlockGuide>(FindObjectsInactive.Include);
+        if (!guide) guide = new GameObject("HubUnlockGuide").AddComponent<HubUnlockGuide>();
+        var gso = new SerializedObject(guide);
+        gso.FindProperty("data").objectReferenceValue = data;
+        gso.ApplyModifiedPropertiesWithoutUndo();
+        if (!gso.FindProperty("data").objectReferenceValue)
+            Debug.LogError("[CapDemo] HubUnlockGuide의 Data 칸 연결에 실패했어요. " + HubGuidePath + "를 직접 끌어다 넣어 주세요.");
+        EditorSceneManager.MarkSceneDirty(hub);
+        EditorSceneManager.SaveScene(hub);
+
+        Selection.activeObject = data;
+        EditorGUIUtility.PingObject(data);
+        Debug.Log($"[CapDemo] 로비에 HubUnlockGuide를 놓고 {HubGuidePath}{(created ? "를 새로 만들어" : "에")} 연결했어요. " +
+                  "문구는 그 에셋의 Inspector에서 고치면 돼요. 다시 보려면 Tools > CapDemo > 튜토리얼 테스트 > 로비 해금 안내 매번 보기.");
+    }
+
+    private const string ReplayGuideMenu = "Tools/CapDemo/튜토리얼 테스트/로비 해금 안내 매번 보기";
+
+    // 켜 두면 에디터에서는 '본 기록'과 상관없이 로비에 들어올 때마다 안내가 나온다 (챕터 1 클리어 상태일 때)
+    [MenuItem(ReplayGuideMenu, false, 42)]
+    private static void ToggleReplayGuide()
+    {
+        bool on = !EditorPrefs.GetBool(HubUnlockGuide.ReplayPrefKey, false);
+        EditorPrefs.SetBool(HubUnlockGuide.ReplayPrefKey, on);
+        Debug.Log(on
+            ? "[튜토리얼 테스트] 로비 해금 안내 매번 보기 켬: 챕터 1 클리어 상태로 로비에 들어올 때마다 안내가 나와요 (에디터에서만)."
+            : "[튜토리얼 테스트] 로비 해금 안내 매번 보기 끔: 한 번 보면 다시 안 나와요.");
+    }
+
+    [MenuItem(ReplayGuideMenu, true)]
+    private static bool CheckReplayGuide()
+    {
+        Menu.SetChecked(ReplayGuideMenu, EditorPrefs.GetBool(HubUnlockGuide.ReplayPrefKey, false));
+        return true;
+    }
+
+    // ── 챕터별 묶음: 같은 맵에서 챕터마다 다른 NPC·장면을 Ch1 / Ch2 아래에 두고 ShowWhen으로 켜고 끈다 ──
+    // Ch1 = 챕터 1을 아직 안 깸 / Ch2 = 챕터 1을 깸 + 챕터 2는 아직. 묶음 밖은 모든 챕터에 공통으로 나온다
+    private static readonly string[] Area2Ch1Only = { "NPC_BandCrew1", "NPC_BandCrew2", "Trigger2", "StoryBeat_첫공연" };
+
+    [MenuItem("Tools/CapDemo/튜토리얼 흐름/Area2 챕터 묶음 만들기 (Ch1·Ch2)")]
+    private static void MakeArea2ChapterGroups()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var scene = EditorSceneManager.OpenScene(Area2Path, OpenSceneMode.Single);
+
+        var ch1 = FindOrMakeGroup(scene, "Ch1", (1, true));
+        var ch2 = FindOrMakeGroup(scene, "Ch2", (1, false), (2, true));
+
+        var moved = new System.Collections.Generic.List<string>();
+        var missing = new System.Collections.Generic.List<string>();
+        foreach (var n in Area2Ch1Only)
+        {
+            var t = FindInScene(scene, n);
+            if (!t) { missing.Add(n); continue; }
+            if (t.parent == ch1) continue;
+            if (PrefabUtility.IsPartOfPrefabInstance(t.gameObject) && !PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject))
+            {
+                Debug.LogWarning($"[CapDemo] '{n}'은(는) 프리팹 안쪽 오브젝트라 옮기지 못했어요. 직접 Ch1 아래로 옮겨 주세요.", t);
+                continue;
+            }
+            t.SetParent(ch1, true); // 화면 위치는 그대로
+            moved.Add(n);
+        }
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeTransform = ch2;
+        Debug.Log("[CapDemo] Area2에 Ch1·Ch2 묶음을 만들었어요. Ch1으로 옮김: " + (moved.Count > 0 ? string.Join(", ", moved) : "없음") +
+                  (missing.Count > 0 ? " / 씬에서 못 찾음: " + string.Join(", ", missing) + " (이름을 확인해서 직접 Ch1 아래로 옮겨 주세요)" : "") +
+                  ". Chapter 2 전용 NPC·StoryBeat는 Ch2 아래에 넣으면 돼요.");
+    }
+
+    // 묶음(빈 오브젝트 + ShowWhen)을 찾거나 만들고 조건을 '챕터 클리어 n (아님)' 줄들로 맞춘다
+    private static Transform FindOrMakeGroup(UnityEngine.SceneManagement.Scene scene, string name, params (int chapters, bool not)[] rules)
+    {
+        var go = scene.GetRootGameObjects().FirstOrDefault(g => g.name == name);
+        if (!go)
+        {
+            go = new GameObject(name);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+        }
+        var show = go.GetComponent<ShowWhen>();
+        if (!show) show = go.AddComponent<ShowWhen>();
+        var so = new SerializedObject(show);
+        var list = so.FindProperty("when");
+        list.arraySize = rules.Length;
+        for (int i = 0; i < rules.Length; i++)
+        {
+            var e = list.GetArrayElementAtIndex(i);
+            e.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+            e.FindPropertyRelative("chapters").intValue = rules[i].chapters;
+            e.FindPropertyRelative("not").boolValue = rules[i].not;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return go.transform;
+    }
+
+    private static Transform FindInScene(UnityEngine.SceneManagement.Scene scene, string name)
+    {
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+        return null;
+    }
+
     // 빌드 프로필이 자기 씬 목록을 쓰고 있으면 그 목록에, 아니면 기본 목록에 넣는다
     internal static void AddToSceneList(string path)
     {

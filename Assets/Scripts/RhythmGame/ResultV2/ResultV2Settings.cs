@@ -57,6 +57,22 @@ public class ResultV2Settings : ScriptableObject
     public AudioClip popSound;
     [Range(0f, 1f)] public float popVolume = 0.6f;
 
+    [Header("하이라이트 음악 (플레이한 곡)")]
+    [Tooltip("끄면 결과창에서 음악을 틀지 않는다")]
+    public bool playHighlight = true;
+    [Tooltip("BGM 음량에 곱해지는 값")]
+    [Range(0f, 1f)] public float highlightVolume = 0.6f;
+    [Tooltip("결과창이 뜬 뒤 음악이 시작되기까지(초)")]
+    [Min(0f)] public float highlightDelay = 0.8f;
+    [Tooltip("시작할 때 서서히 커지는 시간(초)")]
+    [Min(0f)] public float highlightFadeIn = 1.5f;
+    [Tooltip("반복 직전·나갈 때 서서히 줄어드는 시간(초)")]
+    [Min(0.05f)] public float highlightFadeOut = 0.4f;
+    [Tooltip("한 번에 틀 길이(초). 끝나면 처음부터 다시")]
+    [Min(3f)] public float highlightLength = 30f;
+    [Tooltip("구간 파일에 highlight·CHORUS가 없을 때 시작 자리 (곡 길이 비율, 곡 선택 미리듣기와 같은 0.3)")]
+    [Range(0f, 0.9f)] public float highlightFallbackRatio = 0.3f;
+
     // ── 랜덤으로 고르기 ──
     private static int lastBackground = -1, lastPolaroid = -1;
     private static ResultV2Settings cached;

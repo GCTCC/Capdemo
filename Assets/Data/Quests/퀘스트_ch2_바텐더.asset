@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 388d81aca5fbd3f4d9c55555df16f743, type: 3}
+  m_Name: "\uD018\uC2A4\uD2B8_ch2_\uBC14\uD150\uB354"
+  m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  id: 
+  memo: "chapter2\uC9C4\uC785\uC2DC "
+  chapter: 2
+  panelTitle: 'CH.2 '
+  unknownText: ???
+  startWhen:
+  - kind: 3
+    not: 0
+    step: 0
+    compare: 0
+    quest: {fileID: 0}
+    questState: 0
+    questStep: 0
+    npcId: 
+    dialogue: {fileID: 11400000, guid: 21141182ff878984588b4f717072c1c1, type: 2}
+    guide: {fileID: 0}
+    area: {fileID: 0}
+    chapters: 0
+  steps:
+  - text: "\uBC14\uD150\uB354\uC5D0\uAC8C \uAC00\uC11C \uD14C\uC774\uD504 \uBC1B\uAE30"
+    completeWhen: []
+    targetId: NPC_BarTender
+    targetArea: {fileID: 11400000, guid: 6290d0b24da44c447bd3776ff4059aa7, type: 2}
+    talkNpcId: NPC_BarTender
+  - text: "\uC9D1\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30"
+    completeWhen: []
+    targetId: Home
+    targetArea: {fileID: 11400000, guid: 33a172c3c0620724686db4980da4df6c, type: 2}
+    talkNpcId: Home
+  nextQuest: {fileID: 0}
+  clearChapters: 2

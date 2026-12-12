@@ -41,6 +41,9 @@ public class SongSelectHoloController : MonoBehaviour
     [Header("홀로그램 판 (시안 v9 C-2). 넣어 두면 아래 원형 커버 대신 이 판을 쓴다")]
     [SerializeField] private SongSelectHoloPanel holoPanel;
 
+    [Header("배경 (시안 v11). 넣어 두면 고른 곡 재킷을 흐리게 깐다")]
+    [SerializeField] private SongSelectJacketBackground jacketBackground;
+
     [Header("홀로그램 커버")]
     [SerializeField] private RawImage coverImage;
     [Tooltip("커버를 바꿀 때 살짝 작아졌다 커지는 묶음 (보통 커버의 부모)")]
@@ -128,7 +131,7 @@ public class SongSelectHoloController : MonoBehaviour
     [Header("미리 듣기")]
     [SerializeField] private bool playPreview = true;
     [SerializeField, Range(0f, 1f)] private float previewVolume = 0.55f;
-    [Tooltip("곡 길이의 몇 % 지점부터 들려줄지")]
+    [Tooltip("곡마다 정한 하이라이트가 없을 때: 곡 길이의 몇 % 지점부터 들려줄지 (하이라이트는 Tools > CapDemo > 리듬게임 > 곡 하이라이트 정하기)")]
     [SerializeField, Range(0f, 0.9f)] private float previewStartRatio = 0.3f;
     [Tooltip("미리듣기 구간 길이(초). 끝나면 구간 처음부터 반복")]
     [SerializeField, Min(1f)] private float previewLength = 30f;
@@ -367,6 +370,9 @@ public class SongSelectHoloController : MonoBehaviour
 
         for (int i = 0; i < rows.Count; i++) rows[i].SetSelected(i == index);
         var song = songs[index];
+        currentRatio = song.audioClip && song.audioClip.length > 0f
+            ? HighlightStart(song.DisplayName, song.audioClip, previewStartRatio) / song.audioClip.length
+            : previewStartRatio;
 
         // 1초 이상 머물면 이 곡의 오디오·채보를 미리 읽어 둔다 (전환 연출 로딩 줄이기)
         if (warmRoutine != null) StopCoroutine(warmRoutine);
@@ -385,10 +391,11 @@ public class SongSelectHoloController : MonoBehaviour
             if (first) SetCover(CoverOf(song));
             else coverRoutine = StartCoroutine(SwapCover(CoverOf(song)));
         }
+        if (jacketBackground) jacketBackground.Show(CoverOf(song));
         if (infoText) infoText.text = string.Format(infoFormat, FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), NoteCount(song));
         if (holoPanel)
             holoPanel.Show(CoverOf(song), RhythmGameUIV2.PrettyTitle(song.DisplayName), PanelSub(index),
-                FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), song.audioClip, previewStartRatio, previewLength);
+                FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), song.audioClip, currentRatio, previewLength);
         if (dataText && song.audioClip)
             dataText.text = "SIG ■■■■□\nFREQ " + (song.audioClip.frequency / 1000f).ToString("0.#") + "k\nCH " + song.audioClip.channels +
                             (song.audioClip.channels >= 2 ? " · STEREO" : " · MONO");
@@ -596,6 +603,38 @@ public class SongSelectHoloController : MonoBehaviour
         if (coverMaterial) coverMaterial.SetFloat("_Glitch", 0f);
     }
 
+    // ───────────────────────── 하이라이트 시작 자리 (곡 선택 미리듣기·결과창이 같이 쓴다) ─────────────────────────
+    // Resources/RhythmSongs/{곡}_sections.json 의 "highlight"(초, 0 이상) → 첫 CHORUS 구간 → 곡 길이 × fallbackRatio
+    // "highlight"는 Tools > CapDemo > 리듬게임 > 곡 하이라이트 정하기 창에서 고른다 (-1 = 정하지 않음)
+    [System.Serializable] public class HighlightFile { public float highlight = -1f; public HighlightSection[] sections; }
+    [System.Serializable] public class HighlightSection { public float time; public string name; }
+
+    private float currentRatio = 0.3f;
+
+    public static float HighlightStart(string songName, AudioClip clip, float fallbackRatio)
+    {
+        if (!clip) return 0f;
+        float max = Mathf.Max(0f, clip.length - 3f);
+        var asset = string.IsNullOrEmpty(songName) ? null : Resources.Load<TextAsset>("RhythmSongs/" + songName + "_sections");
+        if (asset != null)
+        {
+            try
+            {
+                var file = JsonUtility.FromJson<HighlightFile>(asset.text);
+                if (file != null)
+                {
+                    if (asset.text.Contains("\"highlight\"") && file.highlight >= 0f) return Mathf.Clamp(file.highlight, 0f, max);
+                    if (file.sections != null)
+                        foreach (var sec in file.sections)
+                            if (sec != null && sec.name != null && sec.name.Trim().ToUpperInvariant().StartsWith("CHORUS"))
+                                return Mathf.Clamp(sec.time, 0f, max);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[곡 선택] 구간 파일을 읽지 못했습니다: " + songName + " / " + e.Message); }
+        }
+        return Mathf.Clamp(clip.length * fallbackRatio, 0f, max);
+    }
+
     private IEnumerator Preview(AudioClip clip)
     {
         float from = previewSource.volume;
@@ -613,7 +652,7 @@ public class SongSelectHoloController : MonoBehaviour
         if (clip.loadState != AudioDataLoadState.Loaded) yield break;
 
         previewSource.clip = clip;
-        windowStart = Mathf.Clamp(clip.length * previewStartRatio, 0f, Mathf.Max(0f, clip.length - 1f));
+        windowStart = Mathf.Clamp(clip.length * currentRatio, 0f, Mathf.Max(0f, clip.length - 1f));
         windowLength = Mathf.Max(1f, Mathf.Min(previewLength, clip.length - windowStart));
         previewSource.time = windowStart;
         previewSource.Play();
@@ -817,7 +856,7 @@ public class SongSelectHoloController : MonoBehaviour
         {
             if (clip.loadType == AudioClipLoadType.DecompressOnLoad && clip.LoadAudioData() && clip.loadState == AudioDataLoadState.Loaded)
             {
-                float start = clip.length * previewStartRatio;
+                float start = clip.length * currentRatio;
                 float len = Mathf.Min(previewLength, clip.length - start);
                 var chunk = new float[1024 * clip.channels];
                 float peak = 0.0001f;

@@ -209,6 +209,7 @@ MonoBehaviour:
   singleModeLabel: "\uC2F1\uAE00 \uD50C\uB808\uC774"
   storyModeLabel: "\uC2A4\uD1A0\uB9AC \uBAA8\uB4DC"
   holoPanel: {fileID: 1980376214}
+  jacketBackground: {fileID: 1090029059}
   coverImage: {fileID: 859353195}
   coverStage: {fileID: 1937567785}
   noCoverTexture: {fileID: 2800000, guid: 9c1aa9c5087782740b118f11b6c68386, type: 3}
@@ -7536,6 +7537,7 @@ GameObject:
   - component: {fileID: 1090029058}
   - component: {fileID: 1090029057}
   - component: {fileID: 1090029056}
+  - component: {fileID: 1090029059}
   m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
@@ -7614,6 +7616,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1090029054}
   m_CullTransparentMesh: 1
+--- !u!114 &1090029059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090029054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e983807865b2aa442a8c70c6b55ddb18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SongSelectJacketBackground
+  useJacket: 1
+  originalBackground: {fileID: 1090029057}
+  blurSize: 40
+  brightness: 0.55
+  overscan: 1.08
+  tint: {r: 0.5, g: 0.91, b: 0.81, a: 0.05}
+  vignette: 0.75
+  scanlines: 0.18
+  fadeTime: 0.6
 --- !u!1 &1110704818
 GameObject:
   m_ObjectHideFlags: 0

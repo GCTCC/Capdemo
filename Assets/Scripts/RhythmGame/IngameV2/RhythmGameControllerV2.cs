@@ -375,7 +375,9 @@ public class RhythmGameControllerV2 : MonoBehaviour
         runtimeSettings.Apply();
         noteSpeed = runtimeSettings.EffectiveNoteSpeed;
         activeChartData = selectedChart;
-        if (selectedChart != null && !string.IsNullOrWhiteSpace(selectedChart.title))
+        // 채보 제목이 비었거나 "Unknown Title"이면 곡 목록 이름(파일 이름)을 그대로 쓴다 (결과창 재킷·최고 기록이 이 이름으로 찾음)
+        if (selectedChart != null && !string.IsNullOrWhiteSpace(selectedChart.title)
+            && !string.Equals(selectedChart.title.Trim(), "Unknown Title", System.StringComparison.OrdinalIgnoreCase))
         {
             currentSongTitle = selectedChart.title;
         }

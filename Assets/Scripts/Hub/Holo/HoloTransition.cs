@@ -63,11 +63,12 @@ public class HoloTransition : MonoBehaviour
 
     // 스토리 모드 전용 전환: 화면이 잠깐 지직 → 위아래 검은 막이 영화처럼 닫힘 →
     // 검은 화면에 "프롤로그" 와 부제가 타자기처럼 찍힘 (그동안 다음 씬을 불러온다) → 새 씬에서 막이 천천히 열린다.
-    public static bool LoadStory(string sceneName)
+    // chapter: 들어가는 챕터 번호. 설정의 Chapter Cards에 같은 번호가 있으면 그 문구를 띄운다 (0이면 기본 문구)
+    public static bool LoadStory(string sceneName, int chapter = 0)
     {
         if (IsBusy || ScreenFader.IsBusy) return false;
         Leaving?.Invoke();
-        Instance.StartCoroutine(Instance.StoryRoutine(sceneName));
+        Instance.StartCoroutine(Instance.StoryRoutine(sceneName, chapter));
         return true;
     }
 
@@ -392,7 +393,7 @@ public class HoloTransition : MonoBehaviour
 
     private static float EaseInOut(float k) => k < 0.5f ? 4f * k * k * k : 1f - Mathf.Pow(-2f * k + 2f, 3f) * 0.5f;
 
-    private IEnumerator StoryRoutine(string sceneName)
+    private IEnumerator StoryRoutine(string sceneName, int chapter)
     {
         IsBusy = true;
         BuildStory();
@@ -439,8 +440,9 @@ public class HoloTransition : MonoBehaviour
         if (load != null) load.allowSceneActivation = false;
         else Debug.LogWarning($"[HoloTransition] '{sceneName}' 씬을 열 수 없습니다. 이름과 빌드 프로필 씬 목록을 확인하세요.");
 
-        storyLabelText.text = settings.storyLabel;
-        storyTitleText.text = settings.storyTitle;
+        var card = chapter > 0 ? settings.CardFor(chapter) : null;
+        storyLabelText.text = card != null ? card.label : settings.storyLabel;
+        storyTitleText.text = card != null ? card.title : settings.storyTitle;
         storySubText.text = "";
         for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
         {
@@ -453,7 +455,7 @@ public class HoloTransition : MonoBehaviour
         storyLine.sizeDelta = new Vector2(520f, 1.5f);
 
         // 부제가 한 글자씩 찍힌다 (끝에 커서 깜빡임)
-        string sub = settings.storySubtitle ?? "";
+        string sub = (card != null ? card.subtitle : settings.storySubtitle) ?? "";
         for (int i = 1; i <= sub.Length; i++)
         {
             storySubText.text = sub.Substring(0, i) + "<alpha=#AA>_";

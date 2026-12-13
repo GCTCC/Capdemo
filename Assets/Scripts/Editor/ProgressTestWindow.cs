@@ -29,6 +29,7 @@ public class ProgressTestWindow : EditorWindow
         public List<string> finishedQuests = new List<string>();
     }
 
+    private const string SkipTutoPrefKey = "CapDemo.SkipTutoScene"; // CapDemoMenu의 'TutoScene 건너뛰기'와 같은 키
     private const string HubScene = "Assets/Scenes/HoloHubScene.unity";
     private const string Area2Scene = "Assets/Scenes/Map/Area2_LiveHouse.unity";
     private const string Area3Scene = "Assets/Scenes/Map/Area3_HomeStreet.unity";
@@ -123,6 +124,7 @@ public class ProgressTestWindow : EditorWindow
         scroll = EditorGUILayout.BeginScrollView(scroll);
 
         DrawSummary();
+        DrawTestSwitches();
         EditorGUILayout.Space(8);
         DrawSlots(playing);
         EditorGUILayout.Space(8);
@@ -168,6 +170,25 @@ public class ProgressTestWindow : EditorWindow
                                        " · 만난 NPC " + data.metNpcs.Count + " · 튜토리얼 단계 " + (TutorialStep)data.tutorialStep +
                                        " · 이름 '" + data.playerName + "'", EditorStyles.wordWrappedMiniLabel);
         }
+    }
+
+    // ── 에디터 테스트 스위치 (켜 두면 저장 상태와 상관없이 동작이 바뀐다) ──
+    private void DrawTestSwitches()
+    {
+        bool replay = EditorPrefs.GetBool(HubUnlockGuide.ReplayPrefKey, false);
+        bool skip = EditorPrefs.GetBool(StoryBeat.SkipSongPrefKey, false);
+        bool skipTuto = EditorPrefs.GetBool(SkipTutoPrefKey, false);
+        if (skipTuto)
+            EditorGUILayout.HelpBox("'TutoScene 건너뛰기'가 켜져 있어요: 스토리 모드로 들어가면 프롤로그 컷씬 없이 바로 첫 맵(Area3)으로 가요.", MessageType.Warning);
+        if (replay || skip)
+            EditorGUILayout.HelpBox((replay ? "'로비 해금 안내 매번 보기'가 켜져 있어요: 챕터 1 클리어 상태면 로비에 올 때마다 안내가 나와요.\n" : "") +
+                                    (skip ? "'스토리 곡 건너뛰기'가 켜져 있어요: 스토리 곡을 치지 않고 클리어한 것으로 넘어가요." : ""), MessageType.Warning);
+        bool r = EditorGUILayout.ToggleLeft("테스트: 로비 해금 안내 매번 보기", replay);
+        if (r != replay) EditorPrefs.SetBool(HubUnlockGuide.ReplayPrefKey, r);
+        bool k = EditorGUILayout.ToggleLeft("테스트: 스토리 곡 건너뛰기", skip);
+        if (k != skip) EditorPrefs.SetBool(StoryBeat.SkipSongPrefKey, k);
+        bool t = EditorGUILayout.ToggleLeft("테스트: TutoScene(프롤로그) 건너뛰기", skipTuto);
+        if (t != skipTuto) EditorPrefs.SetBool(SkipTutoPrefKey, t);
     }
 
     // ── 슬롯 ──
@@ -268,7 +289,15 @@ public class ProgressTestWindow : EditorWindow
         foreach (var key in new[] { "guide.hub.unlock", "hub_unlock:Item_SINGLEPLAY", "hub_unlock:Item_ARCHIVE" })
             AddUnique(data.seenGuides, key);
         Write();
-        Debug.Log("[진행 테스트] Ch1 클리어 · Ch2 시작 전 상태로 맞췄어요. Ch2 컷씬·대화 '봄'은 아래 목록에서 따로 끄세요.");
+        // Ch1 밖 컷씬(이름이 Story1·Tuto로 시작하지 않는 StoryChapter)은 '안 봄'으로 되돌린다 (Ch2 시작 전이니까)
+        var later = dialogues.Where(d => d is StoryChapter && !d.name.StartsWith("Story1") && !d.name.StartsWith("Tuto") && !d.name.StartsWith("Story_"))
+            .Select(d => d.name).Where(n => data.seenDialogues.Contains(n) || data.metNpcs.Contains(n)).ToList();
+        foreach (var n in later) { data.seenDialogues.Remove(n); data.metNpcs.Remove(n); }
+        data.seenGuides.RemoveAll(g => g.StartsWith("beat:") && !g.Contains("첫공연") && !g.Contains("해금"));
+        Write();
+        Debug.Log("[진행 테스트] Ch1 클리어 · Ch2 시작 전 상태로 맞췄어요." +
+                  (later.Count > 0 ? " '안 봄'으로 되돌린 컷씬: " + string.Join(", ", later) + "." : "") +
+                  " NPC 대화 기록은 그대로라 필요하면 아래 목록에서 끄세요.");
     }
 
     // ── 직접 바꾸기 ──
@@ -312,11 +341,13 @@ public class ProgressTestWindow : EditorWindow
             foreach (var d in dialogues)
             {
                 if (!Match(d.name)) continue;
-                bool seen = data.seenDialogues.Contains(d.name);
+                // NPC 첫 만남 스토리·대사는 '만난 NPC'에도 같은 이름으로 기록된다 (NpcInteract가 그걸로 다시 안 띄운다)
+                bool seen = data.seenDialogues.Contains(d.name) || data.metNpcs.Contains(d.name);
                 bool now = EditorGUILayout.ToggleLeft((d is StoryChapter ? "[컷씬] " : "[대화] ") + d.name, seen);
                 if (now != seen)
                 {
-                    if (now) AddUnique(data.seenDialogues, d.name); else data.seenDialogues.Remove(d.name);
+                    if (now) AddUnique(data.seenDialogues, d.name);
+                    else { data.seenDialogues.Remove(d.name); data.metNpcs.Remove(d.name); }
                     Write();
                 }
             }

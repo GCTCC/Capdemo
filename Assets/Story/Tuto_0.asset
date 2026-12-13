@@ -46,6 +46,19 @@ MonoBehaviour:
         \uC815\uBCF4\uBD80\uC5D0 \uC758\uD558\uC5EC \uC0AD\uC81C\uB41C \uC74C\uC6D0\uC785\uB2C8\uB2E4."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 0}
       hideStanding: 1
@@ -57,6 +70,19 @@ MonoBehaviour:
       text: "...\uC74C"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 0}
       hideStanding: 1
@@ -69,6 +95,19 @@ MonoBehaviour:
         \uCC3E\uC744 \uC218 \uC788\uC744\uB9AC\uAC00.."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 0}
       hideStanding: 1
@@ -81,6 +120,19 @@ MonoBehaviour:
         \uB354 \uCC3E\uC544\uBCFC\uAE4C?"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
   - memo: "\uC774\uB984 \uC785\uB825 \uC52C"
     illustration: {fileID: 21300000, guid: c2e7dc33b518fa04abcc2f8aef878e3b, type: 3}
     blackScreen: 0
@@ -114,6 +166,19 @@ MonoBehaviour:
         \uAC1C\uC778 \uC815\uBCF4 \uB4F1\uB85D\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -125,6 +190,19 @@ MonoBehaviour:
       text: "\uC544.. \uC774\uAC74 \uC880 \uACE4\uB780\uD55C\uB370"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -136,6 +214,19 @@ MonoBehaviour:
       text: "\uB09C \uB2E8\uC21C\uD788 \uAC80\uC0C9\uB9CC \uD558\uACE0\uC2F6\uC740\uAC74\uB370.. "
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -148,6 +239,19 @@ MonoBehaviour:
         \uD574\uB3C4 \uC74C\uC6D0 \uC880 \uCC3E\uC544\uBD24\uB2E4\uACE0 \uC7A1\uC544\uAC00\uACA0\uC5B4??"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: ???
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -159,6 +263,19 @@ MonoBehaviour:
       text: "(\uB0B4 \uC774\uB984\uC744 \uB4F1\uB85D\uD558\uC790)"
       pause: 1
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: "\uCEF4\uD4E8\uD130"
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -171,6 +288,19 @@ MonoBehaviour:
         OTONE \uAC80\uC0C9 \uC5D4\uC9C4 \uC774\uC6A9 \uAD8C\uD55C\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
   - memo: "\uAD6C\uC2DC\uB300 \uC5B8\uAE09"
     illustration: {fileID: 3573036208370857778, guid: 14eeeb5955ce7f54cbe5226525e32b3c, type: 3}
     blackScreen: 0
@@ -204,6 +334,19 @@ MonoBehaviour:
         \uC788\uACA0\uB124! "
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: "\uCEF4\uD4E8\uD130"
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -215,6 +358,19 @@ MonoBehaviour:
       text: "\uAC80\uC0C9\uD558\uC2E0 \uC74C\uC6D0\uC740 \uAC80\uC5F4\uB41C \uC74C\uC6D0\uC785\uB2C8\uB2E4."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: "\uCEF4\uD4E8\uD130"
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -226,6 +382,19 @@ MonoBehaviour:
       text: "\uAC80\uC0C9\uD558\uC2E0 \uC74C\uC6D0\uC740 \uAC80\uC5F4\uB41C..."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: "\uCEF4\uD4E8\uD130"
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -237,6 +406,19 @@ MonoBehaviour:
       text: "\uAC80\uC0C9\uD558\uC2E0 \uC74C\uC6D0..."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -248,6 +430,19 @@ MonoBehaviour:
       text: "\uD760..."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -256,11 +451,23 @@ MonoBehaviour:
         offset: {x: 0, y: 0}
         scale: 0
         flip: 0
-      text: "(\uC5ED\uC2DC.. \uAD6C\uC2DC\uB300\uC758 \uAC83\uB4E4\uC740 \uC804\uBD80
-        '\uC5B4\uB290 \uC0AC\uAC74' \uC744 \uAE30\uC810\uC73C\uB85C \uC804\uBD80
-        \uC0AC\uB77C\uC84C\uB2E4.)"
+      text: "(\uC5ED\uC2DC.. \uAD6C\uC2DC\uB300\uC758 \uAC83\uB4E4\uC740 \uAE30\uC5C5\uC774
+        \uCCA0\uC800\uD558\uAC8C \uAC80\uC5F4\uD558\uACE0 \uC788\uC5B4.)"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
       hideStanding: 1
@@ -269,24 +476,23 @@ MonoBehaviour:
         offset: {x: 0, y: 0}
         scale: 0
         flip: 0
-      text: "(\uD558\uAE34, \uB2F9\uC7A5 \uBA39\uACE0 \uC0AC\uB294\uAC83\uB3C4 \uBB38\uC81C\uC778\uB370
-        \uC774\uB7F0 \uC5EC\uD765\uC744 \uC990\uAE30\uB294 \uAC83\uB3C4 \uC0AC\uCE58\uB77C\uACE0
-        \uC0DD\uAC01 \uD560 \uC218 \uC788\uC9C0\uB9CC..)"
+      text: "(\uB0B4\uAC00 \uC608\uC804\uBD80\uD130 \uCC3E\uB358 \uC74C\uC545\uB3C4
+        \uAD6C\uC2DC\uB300 \uBB3C\uAC74\uC778\uAC83 \uAC19\uC740\uB370..)"
       pause: 0
       sounds: []
-    - speaker: ???
-      standing: {fileID: 21300000, guid: 50cf41ba568a47648a7ce787ecf07803, type: 3}
-      hideStanding: 1
-      standingPose:
-        position: 0
-        offset: {x: 0, y: 0}
-        scale: 0
-        flip: 0
-      text: "(\uC5EC\uAE30 \uC0AC\uB78C\uB4E4\uC740 \uADF8\uB7F0 \uC0AC\uCE58\uC2A4\uB7EC\uC6B4
-        \uAC78\uB85C \uB3D9\uC9C8\uAC10\uC744 \uB290\uB07C\uACE0 \uC0B4\uC544\uAC04\uB2E8
-        \uB9D0\uC774\uC9C0..)"
-      pause: 0
-      sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
   - memo: "\uB098\uAC00\uAE30 \uC804"
     illustration: {fileID: 3638792447521623898, guid: 05275028e1500434fb274cfe40c13a6a, type: 3}
     blackScreen: 0
@@ -319,6 +525,19 @@ MonoBehaviour:
       text: "\uC5ED\uC2DC \uC5EC\uAE30\uC11C \uCC3E\uB294\uAC74 \uBB34\uB9AC\uB124.."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -330,6 +549,19 @@ MonoBehaviour:
       text: "\uADF8\uB7EC\uACE0 \uBCF4\uB2C8.."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -343,6 +575,19 @@ MonoBehaviour:
         \uD55C\uB370."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -355,6 +600,19 @@ MonoBehaviour:
         \uD55C\uBC88 \uCC3E\uC544\uBD10\uC57C\uACA0\uB2E4."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
   - memo: "\uB77C\uC774\uBE0C\uD558\uC6B0\uC2A4 \uAC00\uAE30 \uC9C1"
     illustration: {fileID: 5340889046757285038, guid: 3d90ba14187e43144a29764796f7da6b, type: 3}
     blackScreen: 0
@@ -387,6 +645,19 @@ MonoBehaviour:
       text: ........
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -395,9 +666,22 @@ MonoBehaviour:
         offset: {x: 0, y: 0}
         scale: 0
         flip: 0
-      text: "...\uCC3E\uC558\uB2E4"
+      text: "...\uCC3E\uC558\uB2E4!!"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -410,6 +694,19 @@ MonoBehaviour:
         \uB85C \uD558\uACE0.."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -421,6 +718,19 @@ MonoBehaviour:
       text: "\uC6EC\uB9CC\uD558\uBA74 \uC21C\uCC30\uC774 \uC57D\uD55C \uC2DC\uAC04\uB300\uB85C.."
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -433,6 +743,19 @@ MonoBehaviour:
         \uB098\uAC00\uBCFC\uAE4C?"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0
     - speaker: '{player}'
       standing: {fileID: 0}
       hideStanding: 1
@@ -444,3 +767,16 @@ MonoBehaviour:
       text: "(\uB77C\uC774\uBE0C\uD558\uC6B0\uC2A4\uB85C \uC774\uB3D9\uD558\uC790)"
       pause: 0
       sounds: []
+      introCard:
+        show: 0
+        displayName: 
+        profile: 
+        position: {x: 960, y: 620}
+        mapOffset: {x: 0, y: 0}
+      holoStart: 0
+      holoPosition: {x: 1420, y: 615}
+      holoScale: 1
+      holoMessage: 0
+      holoEnd: 0
+      pcScreen: 0
+      readMeLine: 0

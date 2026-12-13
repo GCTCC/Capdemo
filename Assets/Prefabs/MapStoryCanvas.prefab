@@ -805,6 +805,7 @@ MonoBehaviour:
   nameInput: {fileID: 3490602902933385672}
   storyAudio: {fileID: 0}
   holo: {fileID: 2089509792672565942}
+  computer: {fileID: 0}
   playOnStart: 0
   startCut: 0
   fadeOverlay: {fileID: 4950699246489494693}
@@ -2401,6 +2402,13 @@ MonoBehaviour:
   input: {fileID: 639674218218945393}
   confirmButton: {fileID: 3637795995274460873}
   maxLength: 8
+  otoneStyle: 1
+  koreanFont: {fileID: 0}
+  latinFont: {fileID: 0}
+  sitePosition: {x: 3, y: 80}
+  startScale: 0.68
+  siteResolution: {x: 1366, y: 768}
+  sortingOrder: 950
 --- !u!1 &4443912547165403136
 GameObject:
   m_ObjectHideFlags: 0

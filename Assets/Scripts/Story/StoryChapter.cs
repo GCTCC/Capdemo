@@ -184,6 +184,17 @@ public class StoryLine
     [Tooltip("체크하면 이 줄을 보고 넘길 때 홀로그램이 접히고 카메라가 원래 자리로 돌아간다.")]
     [SerializeField] private bool holoEnd;
 
+    [Header("컴퓨터 화면 — 집 PC 장면 (일러스트의 모니터 안)")]
+    [Tooltip("이 줄이 시작될 때 모니터 화면을 어떻게 할지. 그대로면 이전 줄 상태 유지.\n" +
+             "켜기: 지직 켜짐 / 파일 보이기: USB 파일 두 개 / 노래 재생: 재생 창+파형 (소리는 컷 BGM) / 노래 힘차게: 파형이 커지고 빨갛게\n" +
+             "ReadMe 강조: 아이콘 깜빡 / ReadMe 클릭 기다리기: 아이콘을 눌러야(또는 Enter) 다음 줄. 대사를 비우면 대화창도 숨김\n" +
+             "ReadMe 열기: 메모장 창 (노래 창은 닫힘) / 끄기: 화면 내용 사라짐.\n" +
+             "파일 이름·창 제목·모니터 자리는 StoryManager 오브젝트의 Computer Screen 컴포넌트에서 바꾼다")]
+    [SerializeField] private PcScreen pcScreen;
+
+    [Tooltip("체크하면 이 대사가 아래 대화창 대신 ReadMe 메모장에 한 글자씩 써진다 (화자 칸은 무시). 메모장이 안 열려 있으면 연다")]
+    [SerializeField] private bool readMeLine;
+
     public string Speaker => speaker;
     public Sprite Standing => standing;
     public bool HideStanding => hideStanding;
@@ -196,6 +207,8 @@ public class StoryLine
     public bool HoloEnd => holoEnd;
     public Vector2 HoloPosition => holoPosition;
     public float HoloScale => holoScale;
+    public PcScreen PcScreen => pcScreen;
+    public bool ReadMeLine => readMeLine;
     public IntroCardInfo IntroCard => introCard;
     public bool HasIntroCard => introCard != null && introCard.show;
 
@@ -414,6 +427,20 @@ public class LineSound
         volumeInitialized = true;
         if (volume <= 0f) volume = 1f;
     }
+}
+
+// 대사 줄의 "컴퓨터 화면" 칸 (ComputerScreen). 순서를 바꾸면 이미 저장한 값이 바뀌니 새 값은 끝에 붙인다
+public enum PcScreen
+{
+    [InspectorName("그대로")] Keep,
+    [InspectorName("끄기")] Off,
+    [InspectorName("켜기")] On,
+    [InspectorName("파일 보이기")] ShowFiles,
+    [InspectorName("노래 재생")] PlaySong,
+    [InspectorName("노래 힘차게")] SongLoud,
+    [InspectorName("ReadMe 강조")] HighlightReadMe,
+    [InspectorName("ReadMe 클릭 기다리기")] WaitReadMeClick,
+    [InspectorName("ReadMe 열기")] OpenReadMe,
 }
 
 public enum StoryPause

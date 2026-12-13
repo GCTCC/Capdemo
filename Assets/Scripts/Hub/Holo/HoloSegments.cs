@@ -15,6 +15,10 @@ public class HoloSegments : MonoBehaviour
 
     private bool done;
 
+    // HoloStoryProgress가 저장된 진행으로 채운다 (Start 전에 바꾸면 그 값으로 차오른다)
+    public int Count => segments.Length;
+    public float Filled { get => filled; set => filled = Mathf.Max(0f, value); }
+
     private IEnumerator Start()
     {
         foreach (var s in segments) if (s) s.color = offColor;

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 맵 위에 붙어 다니는 표시 (시안 v6 03·04·05). 화면 UI로 그리고 매 프레임 월드 위치를 따라간다.
 //   NPC 머리 위: 가까이+대화 가능 = [F 대화] / 새 퀘스트 = 노란 마름모 ! / 새 대화 = 빨간 말풍선 •••  (NpcInteract.CurrentMark)
-//   목표 지점: ▼ 이름 · 남은 거리 (Progress.TryGetGuidePoint)
+//   목표 지점: 화면 안이면 목표 위 ▼ 이름 · 남은 거리, 화면 밖이면 그쪽 화면 끝에 겹화살표 + 거리 + 이름 (퀘스트 HUD 시안 B1)
 //   포탈: 문(↑/W로 들어가는 문)에 앰버 빛, 가까이 가면 행선지 이름표. 잠긴 문은 빛 없이 잠김 문구
 public class WorldMarkers : MonoBehaviour
 {
@@ -16,6 +16,8 @@ public class WorldMarkers : MonoBehaviour
     private readonly List<PortalView> portals = new List<PortalView>();
     private RectTransform targetMark;
     private TextMeshProUGUI targetText;
+    private RectTransform edgeMark, edgeChev, edgeBox;
+    private TextMeshProUGUI edgeDist, edgeName;
     private float nextScan;
     private string keyLabelF = "F";
 
@@ -46,6 +48,7 @@ public class WorldMarkers : MonoBehaviour
         m.style = style;
         m.layer = (RectTransform)go.transform;
         m.BuildTargetMark();
+        m.BuildEdgeMark();
         return m;
     }
 
@@ -68,6 +71,7 @@ public class WorldMarkers : MonoBehaviour
         cam = null;
         nextScan = 0f;
         if (targetMark) targetMark.gameObject.SetActive(false);
+        if (edgeMark) edgeMark.gameObject.SetActive(false);
         var keys = Progress.Catalog ? Progress.Catalog.KeyIcons : null;
         var f = keys ? keys.Find("F") : null;
         keyLabelF = f != null && !string.IsNullOrEmpty(f.label) ? f.label : "F";
@@ -109,17 +113,61 @@ public class WorldMarkers : MonoBehaviour
         Vector3 world = default;
         string text = null;
         Vector2 tp = default;
-        bool showTarget = player && Progress.TryGetGuidePoint(player.transform.position, out world, out text)
-                          && ToLocal(world, out tp);
-        if (showTarget)
+        bool hasTarget = player && Progress.TryGetGuidePoint(player.transform.position, out world, out text);
+        var area = layer.rect;
+        bool onScreen = hasTarget && ToLocal(world, out tp)
+                        && tp.x > area.xMin + 60f && tp.x < area.xMax - 60f && tp.y > area.yMin && tp.y < area.yMax;
+        if (onScreen)
         {
             targetMark.gameObject.SetActive(true);
             targetText.text = "▼ " + text;
-            float w = targetText.GetPreferredValues(targetText.text).x + 44f;
-            targetMark.sizeDelta = new Vector2(w, 50f);
+            float w = targetText.GetPreferredValues(targetText.text).x + 36f;
+            targetMark.sizeDelta = new Vector2(w, 40f);
             targetMark.anchoredPosition = tp + new Vector2(0f, 40f + bob);
         }
         else if (targetMark.gameObject.activeSelf) targetMark.gameObject.SetActive(false);
+
+        // 화면 밖: 목표 쪽 화면 끝, 플레이어 높이에 겹화살표
+        if (hasTarget && !onScreen)
+        {
+            bool right = world.x >= player.transform.position.x;
+            float y = ToLocal(player.transform.position + Vector3.up * 1.1f, out var pp) ? pp.y : 0f;
+            ShowEdge(text, right, y, area);
+        }
+        else if (edgeMark.gameObject.activeSelf) edgeMark.gameObject.SetActive(false);
+    }
+
+    private void ShowEdge(string text, bool right, float y, Rect area)
+    {
+        edgeMark.gameObject.SetActive(true);
+        int cut = text.LastIndexOf(" · ", System.StringComparison.Ordinal);
+        edgeDist.text = cut >= 0 ? text.Substring(cut + 3) : text;
+        edgeName.text = cut >= 0 ? text.Substring(0, cut) : "";
+        float bw = Mathf.Max(edgeDist.GetPreferredValues(edgeDist.text).x, edgeName.GetPreferredValues(edgeName.text).x) + 30f;
+        float h = string.IsNullOrEmpty(edgeName.text) ? 34f : 58f;
+        const float cw = 48f, gap = 8f;
+        edgeMark.sizeDelta = new Vector2(cw + gap + bw, h);
+        edgeBox.sizeDelta = new Vector2(bw, h);
+        float nudge = Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f) * 4f;
+        if (right)
+        {
+            edgeMark.pivot = new Vector2(1f, 0.5f);
+            edgeMark.anchoredPosition = new Vector2(area.xMax - 27f, y);
+            edgeChev.anchoredPosition = new Vector2(cw * 0.5f + nudge, -h * 0.5f);
+            edgeChev.localScale = Vector3.one;
+            edgeBox.anchoredPosition = new Vector2(cw + gap, 0f);
+        }
+        else
+        {
+            edgeMark.pivot = new Vector2(0f, 0.5f);
+            edgeMark.anchoredPosition = new Vector2(area.xMin + 27f, y);
+            edgeChev.anchoredPosition = new Vector2(bw + gap + cw * 0.5f - nudge, -h * 0.5f);
+            edgeChev.localScale = new Vector3(-1f, 1f, 1f);
+            edgeBox.anchoredPosition = new Vector2(0f, 0f);
+        }
+        bool twoLines = h > 40f;
+        edgeDist.rectTransform.anchoredPosition = new Vector2(14f, twoLines ? -6f : -2f);
+        edgeName.gameObject.SetActive(twoLines);
     }
 
     public void HideAll()
@@ -131,6 +179,7 @@ public class WorldMarkers : MonoBehaviour
             if (p.label) p.label.gameObject.SetActive(false);
         }
         if (targetMark) targetMark.gameObject.SetActive(false);
+        if (edgeMark) edgeMark.gameObject.SetActive(false);
     }
 
     private bool ToLocal(Vector3 world, out Vector2 local)
@@ -268,15 +317,52 @@ public class WorldMarkers : MonoBehaviour
 
     private void BuildTargetMark()
     {
-        targetMark = NewMarker("TargetMark", 200f, 50f);
+        targetMark = NewMarker("TargetMark", 200f, 40f);
         HoloUI.Image("Bg", targetMark, null, WarnColors.PromptBg).rectTransform.Fill();
         var br = WarnUI.AddStretch<Brackets>("Corners", targetMark);
         br.length = 24f;
         br.thickness = 3f;
         br.color = WarnColors.PromptLine;
-        targetText = WarnUI.Text(targetMark, style.bodyFont, "", 32f, new Color(0.93f, 0.93f, 1f), TextAlignmentOptions.Center);
+        targetText = WarnUI.Text(targetMark, style.bodyFont, "", 24f, new Color(0.93f, 0.93f, 1f), TextAlignmentOptions.Center);
         HoloUI.Stretch(targetText.rectTransform);
         targetMark.gameObject.SetActive(false);
+    }
+
+    // 화면 밖 목표: 겹화살표 + [거리 / 이름] 상자. 자리는 ShowEdge가 매 프레임 정한다
+    private void BuildEdgeMark()
+    {
+        edgeMark = HoloUI.Node("EdgeMark", layer, 0f, 0f, 260f, 58f);
+        edgeMark.anchorMin = edgeMark.anchorMax = new Vector2(0.5f, 0.5f);
+
+        edgeChev = HoloUI.Node("Chevrons", edgeMark, 0f, 0f, 48f, 57f);
+        edgeChev.pivot = new Vector2(0.5f, 0.5f);
+        var upper = new[] { new Vector2(0f, 1f), new Vector2(0.4f, 1f), new Vector2(1f, 0.5f), new Vector2(0.6f, 0.5f) };
+        var lower = new[] { new Vector2(0.6f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.4f, 0f), new Vector2(0f, 0f) };
+        for (int k = 0; k < 2; k++)
+        {
+            var c = new Color(WarnColors.Light.r, WarnColors.Light.g, WarnColors.Light.b, k == 0 ? 0.45f : 1f);
+            foreach (var pts in new[] { upper, lower })
+            {
+                var arm = WarnUI.Add<PolyShape>("Arm", edgeChev);
+                WarnUI.Place(arm, k * 18f, 6f, 24f, 45f);
+                arm.SetPoints(pts);
+                arm.color = c;
+            }
+        }
+
+        edgeBox = HoloUI.Node("Box", edgeMark, 0f, 0f, 120f, 58f);
+        var bg = HoloUI.Image("Bg", edgeBox, null, new Color(77 / 255f, 20 / 255f, 13 / 255f, 0.72f));
+        bg.rectTransform.Fill();
+        var line = WarnUI.AddStretch<HoloBox>("Line", edgeBox);
+        line.scanColor = Color.clear;
+        line.border = 1.5f;
+        line.lineColor = WarnColors.Line;
+        line.fillTop = line.fillBottom = Color.clear;
+        edgeDist = WarnUI.Text(edgeBox, style.monoFont ? style.monoFont : style.bodyFont, "", 18f, WarnColors.Light, spacing: 6f);
+        WarnUI.Place(edgeDist, 14f, 6f, 400f, 22f);
+        edgeName = WarnUI.Text(edgeBox, style.bodyFont, "", 21f, WarnColors.Text);
+        WarnUI.Place(edgeName, 14f, 28f, 400f, 26f);
+        edgeMark.gameObject.SetActive(false);
     }
 
     // ── 포탈 ──

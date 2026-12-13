@@ -36,6 +36,16 @@ MonoBehaviour:
   storyTitle: "\uD504\uB864\uB85C\uADF8"
   storySubtitle: "\uB098\uC758 \uC74C\uC545\uC774, \uC6B0\uB9AC\uC758 \uC74C\uC545\uC774
     \uB418\uAE30\uAE4C\uC9C0"
+  chapterCards:
+  - chapter: 1
+    label: "STORY MODE  \xB7  MEMORY PLAYBACK"
+    title: "\uD504\uB864\uB85C\uADF8"
+    subtitle: "\uB098\uC758 \uC74C\uC545\uC774, \uC6B0\uB9AC\uC758 \uC74C\uC545\uC774
+      \uB418\uAE30\uAE4C\uC9C0"
+  - chapter: 2
+    label: "STORY MODE  \xB7  CHAPTER 2"
+    title: "\uC6D0\uB798\uC758 \uC18C\uB9AC"
+    subtitle: 
   storyCloseTime: 0.9
   storyTypeSpeed: 0.06
   storyHoldTime: 0.9

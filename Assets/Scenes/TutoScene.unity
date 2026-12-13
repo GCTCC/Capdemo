@@ -2380,6 +2380,12 @@ MonoBehaviour:
   input: {fileID: 1061209290}
   confirmButton: {fileID: 1078006782}
   maxLength: 8
+  otoneStyle: 1
+  koreanFont: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
+  latinFont: {fileID: 12800000, guid: 3dc374e228f281843b271dfa6bb1dd04, type: 3}
+  sitePosition: {x: 3, y: 80}
+  siteSize: {x: 1302, y: 753}
+  sortingOrder: 950
 --- !u!224 &1469625378
 RectTransform:
   m_ObjectHideFlags: 0

@@ -775,6 +775,7 @@ MonoBehaviour:
   lockSize: 46
   lockedAlpha: 0.35
   unlockSound: {fileID: 0}
+  chapterStartScenes: []
   afterTutorialScene: 
   afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &77425738
@@ -3394,6 +3395,7 @@ MonoBehaviour:
   lockSize: 46
   lockedAlpha: 0.35
   unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  chapterStartScenes: []
   afterTutorialScene: 
   afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &376273956
@@ -7576,6 +7578,8 @@ MonoBehaviour:
   lockSize: 46
   lockedAlpha: 0.35
   unlockSound: {fileID: 0}
+  chapterStartScenes:
+  - Area2_LiveHouse
   afterTutorialScene: 
   afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &791598413
@@ -8725,6 +8729,7 @@ GameObject:
   - component: {fileID: 905921642}
   - component: {fileID: 905921645}
   - component: {fileID: 905921644}
+  - component: {fileID: 905921646}
   m_Layer: 0
   m_Name: StoryProgress
   m_TagString: Untagged
@@ -8791,6 +8796,30 @@ MonoBehaviour:
   enterGlitchTime: 0.12
   glitchShift: 7
   glitchOnClick: 0
+--- !u!114 &905921646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 905921641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5fa8f70534bdec4987ea6e4c3c65451, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoloStoryProgress
+  totalChapters: 0
+  chapterFormat: CHAPTER {0}
+  captionFormat: "CHAPTER {0}  \xB7  {1}"
+  notReadyCaption: "CHAPTER {0}  \xB7  \uC900\uBE44 \uC911"
+  untitled: ???
+  nextDefault: "\uC0C8 \uC774\uC57C\uAE30\uAC00 \uAE30\uB2E4\uB9AC\uACE0 \uC788\uB2E4"
+  nextNotReady: "\uB2E4\uC74C \uC774\uC57C\uAE30\uB97C \uC900\uBE44\uD558\uACE0 \uC788\uB2E4"
+  chapterText: {fileID: 0}
+  titleText: {fileID: 0}
+  nextText: {fileID: 0}
+  segments: {fileID: 0}
+  storyItem: {fileID: 0}
 --- !u!1 &916146759
 GameObject:
   m_ObjectHideFlags: 0
@@ -10072,7 +10101,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f1957287f44fa4b94d493fb441b5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StoryBeat
+  useTutorialStep: 1
   requiredStep: 40
+  when: []
+  once: 0
   mustHaveSeen: []
   requireStorySongCleared: 1
   trigger: 0
@@ -17295,6 +17327,7 @@ MonoBehaviour:
   lockSize: 46
   lockedAlpha: 0.35
   unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  chapterStartScenes: []
   afterTutorialScene: 
   afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &1865434785
@@ -19434,6 +19467,96 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2136269754}
   m_CullTransparentMesh: 1
+--- !u!1 &1030036900
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1030036901}
+  - component: {fileID: 1030036902}
+  m_Layer: 0
+  m_Name: StoryBeat_Ch2클리어
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1030036901
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036900}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1030036902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f1957287f44fa4b94d493fb441b5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryBeat
+  useTutorialStep: 0
+  requiredStep: 20
+  when:
+  - kind: 3
+    not: 0
+    step: 0
+    compare: 0
+    quest: {fileID: 0}
+    questState: 0
+    questStep: 0
+    npcId: 
+    dialogue: {fileID: 11400000, guid: 10a92a99e33f0124f9d44126c57b790f, type: 2}
+    guide: {fileID: 0}
+    area: {fileID: 0}
+    chapters: 0
+  - kind: 6
+    not: 0
+    step: 0
+    compare: 0
+    quest: {fileID: 0}
+    questState: 0
+    questStep: 0
+    npcId: 
+    dialogue: {fileID: 0}
+    guide: {fileID: 0}
+    area: {fileID: 0}
+    chapters: 1
+  once: 1
+  mustHaveSeen: []
+  requireStorySongCleared: 1
+  trigger: 0
+  delay: 0.3
+  story: {fileID: 0}
+  nextStep: 40
+  clearChapters: 2
+  timeCardTime: 
+  timeCardLabel: 
+  timeCardHold: 1.6
+  monologue: {fileID: 0}
+  after: 0
+  rhythmSceneName: RhythmScene_v2
+  songName: 
+  songReturnScene: 
+  returnSpawn: 
+  targetScene: HoloHubScene
+  targetSpawn: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -19444,3 +19567,4 @@ SceneRoots:
   - {fileID: 43655597}
   - {fileID: 1030036885}
   - {fileID: 881413409}
+  - {fileID: 1030036901}

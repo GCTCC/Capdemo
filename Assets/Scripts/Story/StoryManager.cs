@@ -20,6 +20,8 @@ public class StoryManager : MonoBehaviour
     [SerializeField] private StoryAudio storyAudio;
     [Tooltip("홀로그램(폰) 대화 화면. 비우면 이 캔버스 안에서 찾는다 (Tools > CapDemo > 스토리 > 홀로그램 폰 붙이기)")]
     [SerializeField] private HoloPhone holo;
+    [Tooltip("집 컴퓨터 화면 (대사 줄의 '컴퓨터 화면' 칸). 비우면 그 칸을 쓰는 줄이 나올 때 이 오브젝트에 자동으로 붙인다")]
+    [SerializeField] private ComputerScreen computer;
     [SerializeField] private bool playOnStart = true;
 
     [Tooltip("에디터 테스트용: 이 번호의 컷(Cuts의 Element 번호)부터 재생한다. 빌드한 게임에서는 항상 처음부터 재생한다.")]
@@ -67,13 +69,28 @@ public class StoryManager : MonoBehaviour
     // 홀로그램이 떠 있는 구간인지 (Holo Start ~ Holo End)
     private bool holoOn;
 
+    // ReadMe 줄·빈 클릭 대기 줄 때문에 대화창을 숨겼는지
+    private bool pcHidBox;
+
     private void Awake()
     {
         if (!storyAudio) storyAudio = GetComponent<StoryAudio>();
         if (!storyAudio) storyAudio = gameObject.AddComponent<StoryAudio>();
         lineSounds = new LineSoundPlayer(storyAudio, this, nameof(StoryManager));
         if (!holo) holo = GetComponentInChildren<HoloPhone>(true);
+        if (!computer) computer = GetComponent<ComputerScreen>();
     }
+
+    // 컴퓨터 화면이 필요할 때 꺼내 온다 (없으면 붙인다)
+    private ComputerScreen Pc()
+    {
+        if (!computer) computer = GetComponent<ComputerScreen>();
+        if (!computer) computer = gameObject.AddComponent<ComputerScreen>();
+        computer.Bind(illustration);
+        return computer;
+    }
+
+    private static bool UsesPc(StoryLine line) => line.PcScreen != PcScreen.Keep || line.ReadMeLine;
 
     private void Start()
     {
@@ -106,6 +123,8 @@ public class StoryManager : MonoBehaviour
         dialogue.Clear();
         holoOn = false;
         if (holo) holo.HideNow();
+        if (computer) computer.ResetNow();
+        pcHidBox = false;
         bgmClip = null;
         bgmLastCut = int.MaxValue;
 
@@ -116,7 +135,12 @@ public class StoryManager : MonoBehaviour
         for (int c = 0; c < first; c++)
         {
             foreach (var line in cuts[c].Lines)
+            {
                 dialogue.ApplyStanding(line);
+                if (!UsesPc(line)) continue;
+                Pc().Apply(line.PcScreen, instant: true);
+                if (line.ReadMeLine) computer.AddReadMeLine(StoryText.Format(line.Text), instant: true);
+            }
             ApplyCutBgm(c, cuts[c], play: false);
         }
 
@@ -162,6 +186,8 @@ public class StoryManager : MonoBehaviour
         if (fadeOutBgmOnFinish) storyAudio.StopBgm(fadeOutDuration);
         yield return Fade(fadeOverlay ? fadeOverlay.alpha : 0f, 1f, fadeOutDuration);
         storyAudio.StopAllLoops();
+        if (computer) computer.ResetNow();
+        if (pcHidBox) { dialogue.SetBoxHidden(false); pcHidBox = false; }
         IsPlaying = false;
         onFinished.Invoke();
     }
@@ -242,13 +268,26 @@ public class StoryManager : MonoBehaviour
         if (holo && !holoOn && chapter.TryGetHoloStart(c, l, out int startCut, out int startLine))
             yield return OpenHolo(startCut, startLine);
 
-        // 말풍선 줄은 홀로그램 안에, 나머지(독백 포함)는 아래 대화창에
+        // 컴퓨터 화면 칸 (집 PC 장면)
+        if (line.PcScreen != PcScreen.Keep) Pc().Apply(line.PcScreen);
+
+        // 말풍선 줄은 홀로그램 안에, ReadMe 줄은 메모장에, 나머지(독백 포함)는 아래 대화창에
         bool message = holoOn && line.HoloMessage;
+        bool readMe = !message && line.ReadMeLine;
+        bool waitClick = line.PcScreen == PcScreen.WaitReadMeClick;
+        bool silent = !message && !readMe && waitClick && string.IsNullOrWhiteSpace(line.Text);
         if (message)
         {
             dialogue.Clear();
             dialogue.SetBoxHidden(true);
             holo.AddMessage(StoryText.Format(line.Speaker), StoryText.Format(line.Text), line.IsPlayerSpeaker);
+        }
+        else if (readMe || silent)
+        {
+            dialogue.Clear();
+            dialogue.SetBoxHidden(true);
+            pcHidBox = true;
+            if (readMe) Pc().AddReadMeLine(StoryText.Format(line.Text));
         }
         else
         {
@@ -257,30 +296,42 @@ public class StoryManager : MonoBehaviour
                 holo.ShowIndicator = false;
                 dialogue.SetBoxHidden(false);
             }
+            if (pcHidBox)
+            {
+                dialogue.SetBoxHidden(false);
+                pcHidBox = false;
+            }
             dialogue.Show(line);
         }
 
+        // 지금 이 줄의 글자를 쓰는 곳
+        System.Func<bool> isTyping = () => message ? holo.IsTyping : readMe ? computer.IsTyping : !silent && dialogue.IsTyping;
+        System.Func<int> visible = () => message ? holo.VisibleCharacters : readMe ? computer.VisibleCharacters : silent ? 0 : dialogue.VisibleCharacters;
+        System.Func<string, int> findText = message ? (System.Func<string, int>)holo.FindText : readMe ? computer.FindText : dialogue.FindText;
+
         // 글자·단어 타이밍 효과음은 그 글자가 화면에 나올 때 낸다
         if (lineSounds == null) lineSounds = new LineSoundPlayer(storyAudio, this, nameof(StoryManager));
-        lineSounds.Begin(line, cut, message ? holo.FindText : dialogue.FindText);
-        lineSounds.Tick(message ? holo.VisibleCharacters : dialogue.VisibleCharacters);
+        lineSounds.Begin(line, cut, findText);
+        lineSounds.Tick(visible());
         yield return null; // 이전 줄을 넘긴 입력이 이번 줄을 바로 완성하지 않게 한 프레임 쉰다
 
-        while (message ? holo.IsTyping : dialogue.IsTyping)
+        while (isTyping())
         {
             if (AdvancePressed())
             {
                 if (message) holo.Complete();
+                else if (readMe) computer.Complete();
                 else dialogue.Complete();
             }
-            lineSounds.Tick(message ? holo.VisibleCharacters : dialogue.VisibleCharacters);
+            lineSounds.Tick(visible());
             yield return null;
         }
         lineSounds.TypingDone(); // 출력을 건너뛰었어도 남은 효과음은 낸다
 
         // 이름 입력 줄은 이름을 확정한 엔터로 다음 줄이 넘어가지 않게, 입력을 기다리지 않고 바로 다음 줄로
         if (line.Pause == StoryPause.NameInput && nameInput) yield return nameInput.Ask();
-        else yield return WaitForAdvance(message ? holo.VisibleCharacters : dialogue.VisibleCharacters);
+        else if (waitClick) yield return Pc().WaitReadMeClick(); // ReadMe 아이콘을 눌러야 넘어간다 (AUTO 무시)
+        else yield return WaitForAdvance(visible());
 
         lineSounds.Next(); // OnNext 효과음, 이 줄의 반복음 멈춤
 

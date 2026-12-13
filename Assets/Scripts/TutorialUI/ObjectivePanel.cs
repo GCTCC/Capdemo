@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 좌상단 목표 패널 (시안 v6 04). 주황 경고 홀로그램.
+// 좌상단 목표 패널 (시안 v6 04, 2026-12-13 퀘스트 HUD 시안 "작게"로 줄임). 주황 경고 홀로그램.
 //   끝난 단계: 마름모 채움 + 줄 그음 (최근 2개까지)
 //   지금 단계: 밝은 마름모 깜빡
 //   다음 단계: 흐린 "???" (퀘스트의 Unknown Text)
 // 퀘스트·단계가 바뀌면 접혔다가 다시 켜진다. 진행 중인 퀘스트가 없으면 꺼진다.
 public class ObjectivePanel : MonoBehaviour
 {
-    private const float W = 653f, PadX = 31f, RowH = 50f, RowGap = 10f, Top = 96f;
+    private const float W = 375f, PadX = 18f, RowH = 30f, RowGap = 6f, Top = 58f;
     private const int MaxDone = 2;
 
     private TutorialUiStyle style;
@@ -40,17 +40,20 @@ public class ObjectivePanel : MonoBehaviour
         p.style = style;
         p.play = play;
         p.root = (RectTransform)go.transform;
-        HoloUI.Place(p.root, 46f, 43f, W, 200f);
+        HoloUI.Place(p.root, 40f, 36f, W, 140f);
         p.open = WarnOpen.Attach(p.root);
         var c = p.open.Content;
         var plate = WarnUI.AddStretch<WarnPlate>("Plate", c);
-        plate.stripeHeight = 12f;
-        plate.cut = 30f;
-        p.title = WarnUI.Text(c, style.bodyFont, "", 40f, WarnColors.Text);
-        WarnUI.Place(p.title, PadX, 26f, W - 2 * PadX - 90f, 46f);
-        p.eq = WarnUI.Eq(c, W - PadX - 70f, 34f, 30f);
+        plate.stripeHeight = 7f;
+        plate.cut = 17f;
+        p.title = WarnUI.Text(c, style.bodyFont, "", 23f, WarnColors.Text);
+        WarnUI.Place(p.title, PadX, 15f, W - 2 * PadX - 50f, 28f);
+        // EQ 막대는 원래 크기로 만들고 묶음째 줄인다
+        var eqRoot = HoloUI.Node("EqRoot", c, W - PadX - 39f, 17f, 70f, 30f);
+        eqRoot.localScale = new Vector3(0.55f, 0.55f, 1f);
+        p.eq = WarnUI.Eq(eqRoot, 0f, 0f, 30f);
         var neon = WarnUI.Add<GradientQuad>("Neon", c);
-        WarnUI.Place(neon, PadX, 80f, W - 2 * PadX, 3f);
+        WarnUI.Place(neon, PadX, 48f, W - 2 * PadX, 2f);
         neon.top = neon.bottom = WarnColors.Line;
         return p;
     }
@@ -119,7 +122,7 @@ public class ObjectivePanel : MonoBehaviour
         if (quest.GetStep(cur + 1) != null)
             SetRow(n++, string.IsNullOrEmpty(quest.UnknownText) ? "???" : quest.UnknownText, WarnUI.LedState.Next);
         for (int i = n; i < rows.Count; i++) rows[i].root.gameObject.SetActive(false);
-        root.sizeDelta = new Vector2(W, Top + n * (RowH + RowGap) - RowGap + 24f);
+        root.sizeDelta = new Vector2(W, Top + n * (RowH + RowGap) - RowGap + 14f);
     }
 
     private static string Fmt(string s) => WarnUI.Keys(s ?? "");
@@ -134,11 +137,11 @@ public class ObjectivePanel : MonoBehaviour
             nr.box = WarnUI.AddStretch<HoloBox>("Slot", nr.root);
             nr.box.scanColor = Color.clear;
             nr.box.border = 1f;
-            nr.led = WarnUI.Led(nr.root, 18f, (RowH - 17f) * 0.5f, 17f);
-            nr.text = WarnUI.Text(nr.root, style.bodyFont, "", 31f, WarnColors.Text);
+            nr.led = WarnUI.Led(nr.root, 11f, (RowH - 10f) * 0.5f, 10f);
+            nr.text = WarnUI.Text(nr.root, style.bodyFont, "", 18f, WarnColors.Text);
             HoloUI.Stretch(nr.text.rectTransform);
-            nr.text.rectTransform.offsetMin = new Vector2(50f, 0f);
-            nr.text.rectTransform.offsetMax = new Vector2(-14f, 0f);
+            nr.text.rectTransform.offsetMin = new Vector2(30f, 0f);
+            nr.text.rectTransform.offsetMax = new Vector2(-8f, 0f);
             nr.text.overflowMode = TextOverflowModes.Ellipsis;
             rows.Add(nr);
         }
@@ -149,7 +152,7 @@ public class ObjectivePanel : MonoBehaviour
         WarnUI.SetLed(r.led, state);
         r.led.enabled = true;
         bool cur = state == WarnUI.LedState.Current;
-        r.text.fontSize = cur ? 34f : 31f;
+        r.text.fontSize = cur ? 19.5f : 18f;
         r.text.color = state == WarnUI.LedState.Done ? new Color(WarnColors.Done.r, WarnColors.Done.g, WarnColors.Done.b, 0.75f) : WarnColors.Text;
         r.box.lineColor = cur ? WarnColors.Cur : WarnColors.SlotLine;
         r.box.fillTop = r.box.fillBottom = cur ? WarnColors.SlotCurFill : WarnColors.SlotFill;

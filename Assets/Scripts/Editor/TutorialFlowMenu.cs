@@ -224,6 +224,73 @@ public static class TutorialFlowMenu
                   "문구는 그 에셋의 Inspector에서 고치면 돼요. 다시 보려면 Tools > CapDemo > 튜토리얼 테스트 > 로비 해금 안내 매번 보기.");
     }
 
+    // 로비 스토리 진행도 카드(StoryProgress)에 HoloStoryProgress를 붙인다. 비어 있을 때만: Ch1·Ch2 챕터 카드, 스토리 버튼 Ch2 시작 씬
+    [MenuItem("Tools/CapDemo/튜토리얼 흐름/로비 스토리 진행도 연결")]
+    private static void LinkStoryProgress()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var hub = EditorSceneManager.OpenScene(HubPath, OpenSceneMode.Single);
+
+        GameObject card = null;
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            if (t.name == "StoryProgress" && t.gameObject.scene == hub) { card = t.gameObject; break; }
+        if (!card)
+        {
+            EditorUtility.DisplayDialog("로비 스토리 진행도", "HoloHubScene에서 StoryProgress(스토리 진행도 카드)를 찾지 못했어요.", "확인");
+            return;
+        }
+        if (!card.GetComponent<HoloStoryProgress>()) Undo.AddComponent<HoloStoryProgress>(card);
+
+        var notes = new System.Collections.Generic.List<string>();
+        // 스토리 버튼: Ch2 시작 씬이 비어 있으면 Area2
+        foreach (var item in Object.FindObjectsByType<HoloMenuItem>(FindObjectsInactive.Include))
+        {
+            if (!item.OpensStory) continue;
+            var so = new SerializedObject(item);
+            var arr = so.FindProperty("chapterStartScenes");
+            if (arr != null && (arr.arraySize == 0 || string.IsNullOrWhiteSpace(arr.GetArrayElementAtIndex(0).stringValue)))
+            {
+                if (arr.arraySize == 0) arr.arraySize = 1;
+                arr.GetArrayElementAtIndex(0).stringValue = "Area2_LiveHouse";
+                so.ApplyModifiedProperties();
+                notes.Add(item.name + " Chapter 2 시작 씬 = Area2_LiveHouse");
+            }
+        }
+        EditorSceneManager.MarkSceneDirty(hub);
+        EditorSceneManager.SaveScene(hub);
+
+        // 챕터 카드: 1·2번이 없으면 추가 (있으면 그대로)
+        var settings = Resources.Load<HoloTransitionSettings>("HoloTransitionSettings");
+        if (settings)
+        {
+            var list = new System.Collections.Generic.List<HoloTransitionSettings.ChapterCard>(settings.chapterCards ?? new HoloTransitionSettings.ChapterCard[0]);
+            bool changed = false;
+            if (settings.CardFor(1) == null)
+            {
+                list.Insert(0, new HoloTransitionSettings.ChapterCard { chapter = 1, label = settings.storyLabel, title = settings.storyTitle, subtitle = settings.storySubtitle });
+                changed = true;
+                notes.Add("챕터 카드 1 (" + settings.storyTitle + ")");
+            }
+            if (settings.CardFor(2) == null)
+            {
+                list.Add(new HoloTransitionSettings.ChapterCard { chapter = 2, label = "STORY MODE  ·  CHAPTER 2", title = "원래의 소리", subtitle = "" });
+                changed = true;
+                notes.Add("챕터 카드 2 (원래의 소리)");
+            }
+            if (changed)
+            {
+                Undo.RecordObject(settings, "챕터 카드");
+                settings.chapterCards = list.ToArray();
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        Selection.activeObject = card;
+        Debug.Log("[CapDemo] 로비 스토리 진행도 카드에 HoloStoryProgress를 붙였어요. 챕터 이름은 Resources/HoloTransitionSettings > Chapter Cards의 Title에서 가져와요." +
+                  (notes.Count > 0 ? " 비어 있어서 채운 것: " + string.Join(", ", notes) : ""));
+    }
+
     private const string ReplayGuideMenu = "Tools/CapDemo/튜토리얼 테스트/로비 해금 안내 매번 보기";
 
     // 켜 두면 에디터에서는 '본 기록'과 상관없이 로비에 들어올 때마다 안내가 나온다 (챕터 1 클리어 상태일 때)
@@ -281,6 +348,26 @@ public static class TutorialFlowMenu
                   ". Chapter 2 전용 NPC·StoryBeat는 Ch2 아래에 넣으면 돼요.");
     }
 
+    // Area1·Area2·Area3 모두에 Ch1·Ch2 묶음을 만든다 (있으면 조건만 맞춘다). 오브젝트는 옮기지 않는다
+    [MenuItem("Tools/CapDemo/튜토리얼 흐름/챕터 묶음 만들기 (Area1·Area2·Area3)")]
+    private static void MakeChapterGroupsAllAreas()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var done = new System.Collections.Generic.List<string>();
+        foreach (var path in new[] { "Assets/Scenes/Map/Area1_.unity", Area2Path, Area3Path })
+        {
+            if (!System.IO.File.Exists(path)) { Debug.LogWarning("[CapDemo] 씬을 못 찾음: " + path); continue; }
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            FindOrMakeGroup(scene, "Ch1", (1, true));
+            FindOrMakeGroup(scene, "Ch2", (1, false), (2, true));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            done.Add(scene.name);
+        }
+        Debug.Log("[CapDemo] Ch1·Ch2 묶음을 만들었어요: " + string.Join(", ", done) +
+                  ". Chapter 1에만 나올 NPC·StoryBeat는 Ch1 아래, Chapter 2에만 나올 것은 Ch2 아래로 끌어다 넣으면 돼요. 묶음 밖은 모든 챕터에 공통으로 나와요.");
+    }
+
     // 묶음(빈 오브젝트 + ShowWhen)을 찾거나 만들고 조건을 '챕터 클리어 n (아님)' 줄들로 맞춘다
     private static Transform FindOrMakeGroup(UnityEngine.SceneManagement.Scene scene, string name, params (int chapters, bool not)[] rules)
     {
@@ -335,5 +422,28 @@ public static class TutorialFlowMenu
             EditorBuildSettings.scenes = scenes.ToArray();
         }
         Debug.Log($"[CapDemo] 씬 목록에 추가: {path}");
+    }
+
+    // TutoScene의 이름 입력 창(NameInputPanel)에 OTONE 사이트용 글꼴을 넣는다 (빌드에서도 Oxanium이 나오게)
+    [MenuItem("Tools/CapDemo/튜토리얼 흐름/이름 입력 창 글꼴 연결 (TutoScene)")]
+    private static void LinkNameInputFonts()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        // 씬을 먼저 열고 에셋을 불러온다
+        var scene = EditorSceneManager.OpenScene("Assets/Scenes/TutoScene.unity", OpenSceneMode.Single);
+        var panel = Object.FindAnyObjectByType<NameInputPanel>(FindObjectsInactive.Include);
+        if (!panel)
+        {
+            EditorUtility.DisplayDialog("이름 입력 창", "TutoScene에서 NameInputPanel을 찾지 못했어요.", "확인");
+            return;
+        }
+        var so = new SerializedObject(panel);
+        so.FindProperty("koreanFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(GuideKoreanFontPath);
+        so.FindProperty("latinFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Font>(GuideLatinFontPath);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeObject = panel;
+        Debug.Log("[CapDemo] TutoScene 이름 입력 창에 글꼴(경기천년제목·Oxanium)을 연결했어요. 사이트 위치는 NameInputPanel의 Site Position 칸에서 맞춰요.");
     }
 }

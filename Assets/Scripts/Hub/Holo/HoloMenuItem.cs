@@ -50,6 +50,7 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
     public bool OpensSongSelect => opensSongSelect;
     public bool OpensStory => opensStory;
     public string Caption => caption;
+    public void SetCaption(string text) => caption = text; // HoloStoryProgress가 진행에 맞춰 바꾼다 (씬에는 저장 안 됨)
     public HoloPopup PanelPrefab => panelPrefab;
     public int RequiredChapters => requiredChapters;
     public bool IsLocked => requiredChapters > 0 && SaveData.GetChaptersCleared() < requiredChapters;

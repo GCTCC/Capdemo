@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -97,6 +98,25 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
         menu = GetComponentInParent<HoloMenu>();
         // 잠금이 걸린 버튼에만 자물쇠를 붙인다 (잠겨 있거나, 막 열려서 깨지는 연출을 아직 안 봤을 때)
         if (requiredChapters > 0) Lock = HoloLockBadge.Attach(this);
+    }
+
+    private void OnEnable()
+    {
+        RefreshSongCount();
+    }
+
+    // 기존 씬에 저장된 "8곡 수록"도 플레이 시 실제 곡 선택 목록의 개수로 갱신한다.
+    public void RefreshSongCount()
+    {
+        if (!opensSongSelect) return;
+        var tag = transform.Find("Content/Tag/Text");
+        var label = tag != null ? tag.GetComponent<TMP_Text>() : null;
+        if (label == null) return;
+        var loader = GetComponent<ChartAutoLoader>();
+        bool temporary = loader == null;
+        if (temporary) loader = gameObject.AddComponent<ChartAutoLoader>();
+        try { label.text = loader.GetAvailableSongs().Count + "곡 수록"; }
+        finally { if (temporary) Destroy(loader); }
     }
 
     public void OnPointerEnter(PointerEventData eventData)

@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+guid: 1dc9cbed7d50e294a87246bdbc1faf35
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 7e31e1fd1b92d1043bd7cd6afd67fae9, type: 3}
+  beatmapEntryName: 

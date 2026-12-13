@@ -750,7 +750,7 @@ public static class HoloHubMenu
 
         var defs = new[]
         {
-            ("01", "싱글 플레이", "SINGLE PLAY", "icon_play", "8곡 수록", SongSelectScene, true, "NOW PLAYING  ·  Moonside Howl"),
+            ("01", "싱글 플레이", "SINGLE PLAY", "icon_play", "곡 수 확인 중", SongSelectScene, true, "NOW PLAYING  ·  Moonside Howl"),
             ("02", "스토리 모드", "STORY MODE", "icon_book", null, StoryScene, false, "CH.03  ·  녹슨 무대 위의 노이즈  ·  3/6"),
             ("03", "아카이브", "ARCHIVE", "icon_disc", null, "", false, "ARCHIVE  ·  6 / 8 TRACKS CLEARED"),
             ("04", "설정", "SETTINGS", "icon_sliders", null, "", false, "SYSTEM  ·  AUDIO / DISPLAY / KEY CONFIG"),

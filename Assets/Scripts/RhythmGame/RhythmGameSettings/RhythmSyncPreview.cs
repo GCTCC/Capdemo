@@ -14,7 +14,7 @@ public class RhythmSyncPreview : HoloPopup
     private TMP_FontAsset font;
     private TMP_FontAsset monoFont;
     private HoloUIStyle sharedStyle;
-    private TMP_Text speedText, syncText, feedback, statistics, cue;
+    private TMP_Text speedText, syncText, feedback, statistics, cue, keysText;
     private Button suggestButton;
     private RhythmPreviewHighway highway;
     private readonly RhythmCalibrationSession session = new RhythmCalibrationSession();
@@ -135,7 +135,8 @@ public class RhythmSyncPreview : HoloPopup
         trigger.triggers.Add(entry);
         cue = Label("Cue", "박자 소리 준비 중", 18, 1140, 715, 340, 28, Mint);
         cue.alignment = TextAlignmentOptions.Center;
-        Label("Keys", "A / S / D / J / K / L\nSPACE 또는 레인 클릭", 16, 1140, 752, 340, 50, Muted).alignment = TextAlignmentOptions.Center;
+        keysText = Label("Keys", RhythmKeyBindings.KeysHint + "\nSPACE 또는 레인 클릭", 16, 1140, 752, 340, 50, Muted);
+        keysText.alignment = TextAlignmentOptions.Center;
     }
 
     private static HoloUIStyle ReadVisualStyle(Transform owner, TMP_FontAsset fallbackFont)
@@ -225,6 +226,7 @@ public class RhythmSyncPreview : HoloPopup
 
     protected override void OnOpened()
     {
+        if (keysText != null) keysText.text = RhythmKeyBindings.KeysHint + "\nSPACE 또는 레인 클릭";
         completed = false; suspended = false; finishing = false;
         group.interactable = true;
         draftSpeed = RhythmSettings.NoteSpeed; draftSync = RhythmSettings.SyncMs;
@@ -322,9 +324,7 @@ public class RhythmSyncPreview : HoloPopup
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
         if (keyboard.escapeKey.wasPressedThisFrame) { Close(); return; }
-        if (keyboard.aKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame
-            || keyboard.jKey.wasPressedThisFrame || keyboard.kKey.wasPressedThisFrame || keyboard.lKey.wasPressedThisFrame
-            || keyboard.spaceKey.wasPressedThisFrame) Tap();
+        if (RhythmKeyBindings.WasLaneKeyPressed(keyboard) || keyboard.spaceKey.wasPressedThisFrame) Tap();
     }
     private void Tap()
     {

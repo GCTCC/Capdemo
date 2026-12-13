@@ -48,12 +48,6 @@ public class RhythmGameControllerV2 : MonoBehaviour
     [Tooltip("켜면 노트를 자동으로 PERFECT 처리한다 (스크린샷·연출 확인용). 실제 플레이에서는 꺼 둘 것")]
     [SerializeField] private bool autoPlay = false;
 
-    private readonly string[] fallbackBindings =
-    {
-        "<Keyboard>/a", "<Keyboard>/s", "<Keyboard>/d",
-        "<Keyboard>/j", "<Keyboard>/k", "<Keyboard>/l"
-    };
-
     private InputActionMap gameplayActionMap;
     private InputAction[] laneActions;
     private bool ownsRuntimeActionMap;
@@ -216,11 +210,14 @@ public class RhythmGameControllerV2 : MonoBehaviour
 
     private void OnEnable()
     {
+        RhythmKeyBindings.Changed += RefreshLaneKeyBindings;
+        RefreshLaneKeyBindings();
         if (gameplayActionMap != null) gameplayActionMap.Enable();
     }
 
     private void OnDisable()
     {
+        RhythmKeyBindings.Changed -= RefreshLaneKeyBindings;
         if (gameplayActionMap != null) gameplayActionMap.Disable();
     }
 
@@ -299,7 +296,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
     }
 
     // LIFE 0%일 때 LifeGaugeV2가 부른다.
-    // 스토리 모드: 멈추고 "재도전하시겠습니까?" 창 (재도전 = 처음부터, 메인화면 = 로비). 싱글: 곡을 끝내고 검은 화면으로
+    // 스토리 모드의 실패 확인/재도전 흐름은 기존과 동일하다.
     public void FailSong()
     {
         if (gameplayActive && !isEndingSong)
@@ -562,30 +559,18 @@ public class RhythmGameControllerV2 : MonoBehaviour
 
     private void BuildInputActions()
     {
-        laneActions = new InputAction[LaneCount];
-
-        if (inputActions != null)
-        {
-            gameplayActionMap = inputActions.FindActionMap("Gameplay", true);
-            for (int i = 0; i < LaneCount; i++)
-            {
-                laneActions[i] = gameplayActionMap.FindAction("Lane" + (i + 1), true);
-            }
-            return;
-        }
-
+        gameplayActionMap = RhythmKeyBindings.CreateGameplayMap(inputActions, out laneActions);
         ownsRuntimeActionMap = true;
-        gameplayActionMap = new InputActionMap("Gameplay");
-        for (int i = 0; i < LaneCount; i++)
-        {
-            laneActions[i] = gameplayActionMap.AddAction("Lane" + (i + 1), InputActionType.Button, fallbackBindings[i]);
-        }
-        gameplayActionMap.Enable();
+    }
+
+    private void RefreshLaneKeyBindings()
+    {
+        RhythmKeyBindings.ApplyToMap(gameplayActionMap, laneActions);
     }
 
     private void HandleLaneActions()
     {
-        if (rhythmClock.IsPaused || !rhythmClock.HasStarted || laneActions == null) return;
+        if (HoloPopup.AnyOpen || rhythmClock.IsPaused || !rhythmClock.HasStarted || laneActions == null) return;
 
         for (int lane = 0; lane < LaneCount; lane++)
         {
@@ -683,6 +668,7 @@ public class RhythmGameControllerV2 : MonoBehaviour
 
     private void OnDestroy()
     {
+        RhythmKeyBindings.Changed -= RefreshLaneKeyBindings;
         if (noteManager != null) noteManager.NoteMissed -= HandleNoteMissed;
         if (judgementScoreManager != null) judgementScoreManager.Judged -= HandleJudged;
         if (rhythmClock != null) rhythmClock.StopClock();

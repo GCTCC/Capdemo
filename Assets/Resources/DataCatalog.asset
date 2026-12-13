@@ -19,9 +19,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 731acd5193dca454fa4cba459d7dafbc, type: 2}
   quests:
   - {fileID: 11400000, guid: 2e93ad182894af44abe614b5043f36dc, type: 2}
+  - {fileID: 11400000, guid: 68ddf6e8967b43519bf76e9f3e00f4d8, type: 2}
+  - {fileID: 11400000, guid: 7a200d48a4a020646b94083daede0ee4, type: 2}
   guides:
   - {fileID: 11400000, guid: b18b637243413274cb5f4a133eb46eae, type: 2}
   controlsGuides:
   - {fileID: 11400000, guid: 1301d94552c18064dae9b8b13c47725a, type: 2}
   keyIcons: {fileID: 11400000, guid: 34903dfda2160c54bb69ed550792fcf6, type: 2}
   distance: {fileID: 11400000, guid: 22d070d6711fff944a2e884cfbfcde11, type: 2}
+  uiStyle: {fileID: 11400000, guid: 8e513ef9d9b48d6499e144ce2512dc38, type: 2}

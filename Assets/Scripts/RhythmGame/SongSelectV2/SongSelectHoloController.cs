@@ -38,6 +38,12 @@ public class SongSelectHoloController : MonoBehaviour
     [SerializeField] private string singleModeLabel = "SINGLE PLAY";
     [SerializeField] private string storyModeLabel = "STORY MODE";
 
+    [Header("홀로그램 판 (시안 v9 C-2). 넣어 두면 아래 원형 커버 대신 이 판을 쓴다")]
+    [SerializeField] private SongSelectHoloPanel holoPanel;
+
+    [Header("배경 (시안 v11). 넣어 두면 고른 곡 재킷을 흐리게 깐다")]
+    [SerializeField] private SongSelectJacketBackground jacketBackground;
+
     [Header("홀로그램 커버")]
     [SerializeField] private RawImage coverImage;
     [Tooltip("커버를 바꿀 때 살짝 작아졌다 커지는 묶음 (보통 커버의 부모)")]
@@ -125,7 +131,7 @@ public class SongSelectHoloController : MonoBehaviour
     [Header("미리 듣기")]
     [SerializeField] private bool playPreview = true;
     [SerializeField, Range(0f, 1f)] private float previewVolume = 0.55f;
-    [Tooltip("곡 길이의 몇 % 지점부터 들려줄지")]
+    [Tooltip("곡마다 정한 하이라이트가 없을 때: 곡 길이의 몇 % 지점부터 들려줄지 (하이라이트는 Tools > CapDemo > 리듬게임 > 곡 하이라이트 정하기)")]
     [SerializeField, Range(0f, 0.9f)] private float previewStartRatio = 0.3f;
     [Tooltip("미리듣기 구간 길이(초). 끝나면 구간 처음부터 반복")]
     [SerializeField, Min(1f)] private float previewLength = 30f;
@@ -189,6 +195,7 @@ public class SongSelectHoloController : MonoBehaviour
         }
 
         if (rowTemplate) rowTemplate.gameObject.SetActive(false);
+
         if (playButton) playButton.onClick.AddListener(PlaySelected);
         if (backButton) backButton.onClick.AddListener(ReturnToPreviousScene);
         if (refreshButton) refreshButton.onClick.AddListener(RefreshSongs);
@@ -280,9 +287,13 @@ public class SongSelectHoloController : MonoBehaviour
         else if (kb.f5Key.wasPressedThisFrame) RefreshSongs();
     }
 
+    private readonly Vector3[] viewportCorners = new Vector3[4]; // 연결선 계산용 (매 프레임 새로 만들지 않게)
+
     private void LateUpdate()
     {
         if (!connector) return;
+        // 홀로그램 판이 있으면 연결선은 판 오른쪽 끝에서 곡 목록으로 간다
+        if (holoPanel && holoPanel.LinkPoint && connector.StartPoint != holoPanel.LinkPoint) connector.StartPoint = holoPanel.LinkPoint;
         bool show = selectedIndex >= 0 && selectedIndex < rows.Count;
         connector.enabled = show;
         if (!show) return;
@@ -291,7 +302,7 @@ public class SongSelectHoloController : MonoBehaviour
         // 선택한 줄이 스크롤로 가려지면 목록 위·아래 끝에 붙여 둔다
         if (listScroll && listScroll.viewport)
         {
-            var corners = new Vector3[4];
+            var corners = viewportCorners;
             listScroll.viewport.GetWorldCorners(corners);
             end.y = Mathf.Clamp(end.y, corners[0].y, corners[1].y);
         }
@@ -359,6 +370,9 @@ public class SongSelectHoloController : MonoBehaviour
 
         for (int i = 0; i < rows.Count; i++) rows[i].SetSelected(i == index);
         var song = songs[index].Resolve(CurrentDifficultyName);
+        currentRatio = song.audioClip && song.audioClip.length > 0f
+            ? HighlightStart(song.DisplayName, song.audioClip, previewStartRatio) / song.audioClip.length
+            : previewStartRatio;
 
         // 1초 이상 머물면 이 곡의 오디오·채보를 미리 읽어 둔다 (전환 연출 로딩 줄이기)
         if (warmRoutine != null) StopCoroutine(warmRoutine);
@@ -377,7 +391,11 @@ public class SongSelectHoloController : MonoBehaviour
             if (first) SetCover(CoverOf(song));
             else coverRoutine = StartCoroutine(SwapCover(CoverOf(song)));
         }
+        if (jacketBackground) jacketBackground.Show(CoverOf(song));
         if (infoText) infoText.text = string.Format(infoFormat, FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), NoteCount(song));
+        if (holoPanel)
+            holoPanel.Show(CoverOf(song), RhythmGameUIV2.PrettyTitle(song.DisplayName), PanelSub(index),
+                FormatBpm(ReadBpm(song.chartFile)), FormatTime(song.audioClip), song.audioClip, currentRatio, previewLength);
         if (dataText && song.audioClip)
             dataText.text = "SIG ■■■■□\nFREQ " + (song.audioClip.frequency / 1000f).ToString("0.#") + "k\nCH " + song.audioClip.channels +
                             (song.audioClip.channels >= 2 ? " · STEREO" : " · MONO");
@@ -404,6 +422,7 @@ public class SongSelectHoloController : MonoBehaviour
             coverImage.uvRect = new Rect(0f, 0f, 1f, 1f);
         }
         if (infoText) infoText.text = "Resources/RhythmSongs 폴더에 곡이 없어요";
+        if (holoPanel) holoPanel.Clear();
         if (previewSource) previewSource.Stop();
     }
 
@@ -486,6 +505,17 @@ public class SongSelectHoloController : MonoBehaviour
                 RhythmBestRecords.IsNew(actual.SongId), OnRowClicked);
             rows[i].SetSelected(i == selectedIndex);
         }
+        if (holoPanel && selectedIndex >= 0) holoPanel.SetSub(PanelSub(selectedIndex));
+    }
+
+    // 홀로그램 판 제목 아래 작은 글씨: "TRACK 02 · NORMAL 8" (실제로 고른 채보의 난이도·레벨)
+    private string PanelSub(int index)
+    {
+        var actual = index >= 0 && index < songs.Count ? songs[index].Resolve(CurrentDifficultyName) : null;
+        string name = actual != null && !string.IsNullOrEmpty(actual.ActualDifficulty) ? actual.ActualDifficulty : CurrentDifficultyName;
+        int level = actual != null && actual.Level > 0 ? actual.Level
+            : difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0;
+        return "TRACK " + (index + 1).ToString("00") + "  ·  " + name + (level > 0 ? " " + level : "");
     }
 
     private void RefreshDifficulty()
@@ -616,6 +646,38 @@ public class SongSelectHoloController : MonoBehaviour
         if (coverMaterial) coverMaterial.SetFloat("_Glitch", 0f);
     }
 
+    // ───────────────────────── 하이라이트 시작 자리 (곡 선택 미리듣기·결과창이 같이 쓴다) ─────────────────────────
+    // Resources/RhythmSongs/{곡}_sections.json 의 "highlight"(초, 0 이상) → 첫 CHORUS 구간 → 곡 길이 × fallbackRatio
+    // "highlight"는 Tools > CapDemo > 리듬게임 > 곡 하이라이트 정하기 창에서 고른다 (-1 = 정하지 않음)
+    [System.Serializable] public class HighlightFile { public float highlight = -1f; public HighlightSection[] sections; }
+    [System.Serializable] public class HighlightSection { public float time; public string name; }
+
+    private float currentRatio = 0.3f;
+
+    public static float HighlightStart(string songName, AudioClip clip, float fallbackRatio)
+    {
+        if (!clip) return 0f;
+        float max = Mathf.Max(0f, clip.length - 3f);
+        var asset = string.IsNullOrEmpty(songName) ? null : Resources.Load<TextAsset>("RhythmSongs/" + songName + "_sections");
+        if (asset != null)
+        {
+            try
+            {
+                var file = JsonUtility.FromJson<HighlightFile>(asset.text);
+                if (file != null)
+                {
+                    if (asset.text.Contains("\"highlight\"") && file.highlight >= 0f) return Mathf.Clamp(file.highlight, 0f, max);
+                    if (file.sections != null)
+                        foreach (var sec in file.sections)
+                            if (sec != null && sec.name != null && sec.name.Trim().ToUpperInvariant().StartsWith("CHORUS"))
+                                return Mathf.Clamp(sec.time, 0f, max);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[곡 선택] 구간 파일을 읽지 못했습니다: " + songName + " / " + e.Message); }
+        }
+        return Mathf.Clamp(clip.length * fallbackRatio, 0f, max);
+    }
+
     private IEnumerator Preview(AudioClip clip)
     {
         float from = previewSource.volume;
@@ -633,7 +695,7 @@ public class SongSelectHoloController : MonoBehaviour
         if (clip.loadState != AudioDataLoadState.Loaded) yield break;
 
         previewSource.clip = clip;
-        windowStart = Mathf.Clamp(clip.length * previewStartRatio, 0f, Mathf.Max(0f, clip.length - 1f));
+        windowStart = Mathf.Clamp(clip.length * currentRatio, 0f, Mathf.Max(0f, clip.length - 1f));
         windowLength = Mathf.Max(1f, Mathf.Min(previewLength, clip.length - windowStart));
         previewSource.time = windowStart;
         previewSource.Play();
@@ -685,6 +747,15 @@ public class SongSelectHoloController : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         bool playing = previewSource && previewSource.isPlaying && previewSource.volume > 0.01f;
+        float progress = PreviewProgress;
+
+        // 홀로그램 판이 있으면 판 진행만 넘기고, 꺼 둔 옛 원형 디스크 계산(스펙트럼·진행 링·궤도·받침 빛·글리치·시간·SIG)은 건너뛴다
+        if (holoPanel)
+        {
+            holoPanel.SetPlayback(progress);
+            UpdateRowBadge(progress);
+            return;
+        }
 
         // 스펙트럼 링: 좌우 대칭이 되도록 반 바퀴마다 같은 주파수를 쓴다 (낮은음 = 12시·6시 근처)
         float sum = 0f;
@@ -719,7 +790,6 @@ public class SongSelectHoloController : MonoBehaviour
         level = Mathf.Lerp(level, playing ? Mathf.Clamp01(avg * 2.2f) : 0f, 1f - Mathf.Exp(-8f * dt));
 
         // 진행 링 + 끝 점
-        float progress = PreviewProgress;
         if (progressRing) progressRing.fillAmount = progress;
         if (progressDot)
         {
@@ -769,9 +839,9 @@ public class SongSelectHoloController : MonoBehaviour
 
         // 시간 표시 (커버 오른쪽 아래 + 선택한 줄 배지)
         float elapsed = progress * windowLength;
-        string time = FormatSeconds(elapsed) + " / " + FormatSeconds(windowLength);
-        if (previewTimeText) previewTimeText.text = FormatSeconds(elapsed) + "<size=60%><color=#8FB2AB> / " + FormatSeconds(windowLength) + "</color></size>";
-        if (selectedIndex >= 0 && selectedIndex < rows.Count) rows[selectedIndex].SetPlayback(progress, time);
+        if (previewTimeText && Mathf.FloorToInt(elapsed) != lastBadgeSec)
+            previewTimeText.text = FormatSeconds(elapsed) + "<size=60%><color=#8FB2AB> / " + FormatSeconds(windowLength) + "</color></size>";
+        UpdateRowBadge(progress);
         if (dataText && playing)
         {
             int sig = Mathf.Clamp(Mathf.RoundToInt(level * 5f + 1f), 1, 5);
@@ -779,6 +849,24 @@ public class SongSelectHoloController : MonoBehaviour
             lines[0] = "SIG " + new string('■', sig) + new string('□', 5 - sig);
             dataText.text = string.Join("\n", lines);
         }
+    }
+
+    // 선택한 줄 배지: 파형 색은 매 프레임, "00:02 / 00:30" 글씨는 초가 바뀔 때만 새로 만든다
+    private int lastBadgeSec = -1;
+    private int lastBadgeRow = -1;
+
+    private void UpdateRowBadge(float progress)
+    {
+        if (selectedIndex < 0 || selectedIndex >= rows.Count) return;
+        int sec = Mathf.FloorToInt(progress * windowLength);
+        string label = null;
+        if (sec != lastBadgeSec || selectedIndex != lastBadgeRow)
+        {
+            lastBadgeSec = sec;
+            lastBadgeRow = selectedIndex;
+            label = FormatSeconds(sec) + " / " + FormatSeconds(windowLength);
+        }
+        rows[selectedIndex].SetPlayback(progress, label);
     }
 
     private static void PlaceOnOrbit(RectTransform dot, Vector2 radius, float tilt, float angleDeg)
@@ -811,7 +899,7 @@ public class SongSelectHoloController : MonoBehaviour
         {
             if (clip.loadType == AudioClipLoadType.DecompressOnLoad && clip.LoadAudioData() && clip.loadState == AudioDataLoadState.Loaded)
             {
-                float start = clip.length * previewStartRatio;
+                float start = clip.length * currentRatio;
                 float len = Mathf.Min(previewLength, clip.length - start);
                 var chunk = new float[1024 * clip.channels];
                 float peak = 0.0001f;
@@ -878,7 +966,8 @@ public class SongSelectHoloController : MonoBehaviour
                 sceneName = gameplaySceneName,
                 difficulty = selected.ActualDifficulty,
                 level = selected.Level,
-                discRect = coverImage ? coverImage.rectTransform : null,
+                // 홀로그램 판이 있으면 기울어진 사각 재킷 자리에서 레코드가 출발한다
+                discRect = holoPanel && holoPanel.JacketProxy ? holoPanel.JacketProxy : coverImage ? coverImage.rectTransform : null,
                 playButtonRect = playButton ? (RectTransform)playButton.transform : null,
                 preview = previewSource,
             };

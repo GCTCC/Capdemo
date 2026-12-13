@@ -21,13 +21,64 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
     [Tooltip("씬을 넘기지 않고 지금 화면 위에 띄울 창 프리팹 (예: 설정 = Assets/Prefabs/UI/SettingsPanel.prefab). 넣어 두면 Target Scene보다 먼저 쓴다")]
     [SerializeField] private HoloPopup panelPrefab;
 
+    [Header("잠금 (스토리 진행으로 해금)")]
+    [Tooltip("챕터를 이만큼 클리어해야 열린다. 0이면 항상 열림. 싱글 플레이·아카이브 = 1 (튜토리얼 챕터 = 첫 곡까지)\n" +
+             "잠겨 있으면 흐려지고 홀로그램 자물쇠가 뜬다. 처음 열리는 순간 로비에서 자물쇠가 깨지는 연출이 한 번 나온다")]
+    [SerializeField, Min(0)] private int requiredChapters = 0;
+    [Tooltip("잠긴 버튼을 눌렀을 때 연결선 끝에 뜨는 글")]
+    [SerializeField] private string lockedText = "LOCKED  ·  스토리 모드를 먼저 진행하세요";
+    [Tooltip("자물쇠 위치: 버튼 오른쪽 끝에서 얼마나 떨어질지 (왼쪽이 -)")]
+    [SerializeField] private Vector2 lockOffset = new Vector2(-46f, 0f);
+    [SerializeField, Min(8f)] private float lockSize = 46f;
+    [Tooltip("잠겼을 때 버튼 밝기 (0~1)")]
+    [SerializeField, Range(0f, 1f)] private float lockedAlpha = 0.35f;
+    [Tooltip("자물쇠가 깨질 때 소리 (비우면 소리 없음)")]
+    [SerializeField] private AudioClip unlockSound;
+
+    [Header("스토리 모드 버튼 전용")]
+    [Tooltip("챕터별 시작 씬. 위에서부터 Chapter 2, Chapter 3, … (클리어한 챕터 수 + 1 번째 챕터로 들어간다).\n" +
+             "비어 있는 챕터는 '준비 중'. 시작 자리는 그 씬의 챕터 묶음(ShowWhen) 안 MapSpawnPoint(Default Arrival)가 정한다")]
+    [SerializeField] private string[] chapterStartScenes = new string[0];
+    [Tooltip("예전 칸: Chapter Start Scenes의 Chapter 2 칸이 비어 있을 때만 쓴다")]
+    [SerializeField] private string afterTutorialScene = "";
+    [Tooltip("다음 챕터가 준비 중일 때 연결선 끝에 뜨는 글. {0} 자리에 챕터 번호가 들어간다")]
+    [SerializeField] private string afterTutorialText = "CHAPTER {0}  ·  준비 중입니다";
+
     private HoloMenu menu;
 
     public string TargetScene => targetScene;
     public bool OpensSongSelect => opensSongSelect;
     public bool OpensStory => opensStory;
     public string Caption => caption;
+    public void SetCaption(string text) => caption = text; // HoloStoryProgress가 진행에 맞춰 바꾼다 (씬에는 저장 안 됨)
     public HoloPopup PanelPrefab => panelPrefab;
+    public int RequiredChapters => requiredChapters;
+    public bool IsLocked => requiredChapters > 0 && SaveData.GetChaptersCleared() < requiredChapters;
+    public string LockedText => lockedText;
+    public Vector2 LockOffset => lockOffset;
+    public float LockSize => lockSize;
+    public float LockedAlpha => lockedAlpha;
+    public AudioClip UnlockSound => unlockSound;
+    public string AfterTutorialScene => afterTutorialScene;
+    public string AfterTutorialText => afterTutorialText;
+
+    // 이 챕터(2 이상)를 시작할 씬. 없으면 빈 문자열
+    public string StartSceneFor(int chapter)
+    {
+        int i = chapter - 2;
+        if (chapterStartScenes != null && i >= 0 && i < chapterStartScenes.Length && !string.IsNullOrWhiteSpace(chapterStartScenes[i]))
+            return chapterStartScenes[i].Trim();
+        return chapter == 2 ? afterTutorialScene : "";
+    }
+
+    // 이 챕터가 준비 중일 때 뜨는 글
+    public string NotReadyText(int chapter)
+    {
+        string text = string.IsNullOrEmpty(afterTutorialText) ? "CHAPTER {0}  ·  준비 중입니다" : afterTutorialText;
+        if (text.Contains("{0}")) return string.Format(text, chapter);
+        return chapter == 2 ? text : $"CHAPTER {chapter}  ·  준비 중입니다"; // 예전 문구("CHAPTER 2 …")가 저장돼 있어도 번호가 맞게
+    }
+    public HoloLockBadge Lock { get; private set; }
 
     // 처음 누를 때 만들어 두고 다음부터는 다시 연다
     private HoloPopup panelInstance;
@@ -44,6 +95,8 @@ public class HoloMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHa
     {
         Hover = GetComponent<HoloHover>();
         menu = GetComponentInParent<HoloMenu>();
+        // 잠금이 걸린 버튼에만 자물쇠를 붙인다 (잠겨 있거나, 막 열려서 깨지는 연출을 아직 안 봤을 때)
+        if (requiredChapters > 0) Lock = HoloLockBadge.Attach(this);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

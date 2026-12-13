@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// DemoScene의 NPC 대화 진행: 대사창을 열고, 한 줄씩 넘기고, 끝나면 닫는다.
+// DemoScene의 NPC 대화 진행: 대사창을 열고, 한 줄씩 넘기고, 끝나면 닫는다. (OpenMonologue: NPC 없이 주인공 혼잣말)
 // 입력은 PlayerController2D가 받아서 Advance를 부른다. 대화 중에는 카메라가 플레이어와 NPC를 클로즈업한다.
 // 홀로그램(폰) 대화: Holo Start가 체크된 줄에서 카메라가 살짝 오른쪽으로 가고 홀로그램이 펼쳐진다.
 // Holo End가 체크된 줄을 넘기면 홀로그램이 접히고 카메라가 돌아온다. 그 사이 Holo Message 줄은 말풍선,
@@ -22,6 +22,7 @@ public class DemoDialogue : MonoBehaviour
     [SerializeField] private StoryAudio sfx;
 
     private NpcInteract npc;
+    private bool open; // 대화 중인지 (NPC 대화, 주인공 혼잣말 모두)
     private IReadOnlyList<StoryLine> lines; // 대화를 연 순간의 대사. 대화 중에 NPC 쪽 대사가 바뀌어도 끝까지 이것을 쓴다
     private int lineIndex;
     private bool closing; // 이름표가 접히는 중. 이 동안은 입력을 받지 않는다
@@ -33,7 +34,7 @@ public class DemoDialogue : MonoBehaviour
     private object conversationScope; // 대화 한 번. Loop Until이 CutEnd인 반복음은 대화가 끝날 때 멈춘다
     private float autoWaited;         // AUTO: 지금 줄을 다 보여 준 뒤 기다린 시간
 
-    public bool IsOpen => npc;
+    public bool IsOpen => open;
 
     // 지금 줄이 홀로그램 말풍선으로 나오고 있는지
     private bool CurrentIsMessage => holoOn && lines != null && lineIndex < lines.Count && lines[lineIndex].HoloMessage;
@@ -73,9 +74,24 @@ public class DemoDialogue : MonoBehaviour
         npc = target;
         lines = target.Lines;
         npc.SetTalking(true);
+        Begin(npc.transform, player, npc.transform);
+    }
+
+    // NPC 없이 주인공 혼잣말을 연다 (StoryBeat '끝나고 혼잣말'). {player} 줄은 주인공 머리 옆, 화자 없는 줄은 내레이션
+    public void OpenMonologue(IReadOnlyList<StoryLine> monologue, Transform player)
+    {
+        if (IsOpen || monologue == null || monologue.Count == 0 || !box || !player) return;
+        npc = null;
+        lines = monologue;
+        Begin(player, player, player);
+    }
+
+    private void Begin(Transform speaker, Transform focusA, Transform focusB)
+    {
+        open = true;
         box.gameObject.SetActive(true);
-        box.PreferredSpeaker = npc.transform;
-        if (followCamera) followCamera.FocusOn(player, npc.transform);
+        box.PreferredSpeaker = speaker;
+        if (followCamera) followCamera.FocusOn(focusA, focusB);
 
         lineIndex = 0;
         holoOn = false;
@@ -250,5 +266,6 @@ public class DemoDialogue : MonoBehaviour
         npc = null;
         lines = null;
         closing = false;
+        open = false;
     }
 }

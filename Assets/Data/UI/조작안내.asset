@@ -30,5 +30,6 @@ MonoBehaviour:
     description: "\uC124\uC815 \xB7 \uC77C\uC2DC\uC815\uC9C0"
     label: MENU
   footer: "\uC544\uBB34 \uD0A4\uB098 \uB20C\uB7EC \uC2DC\uC791"
-  showInScene: TutoScene
+  showInScene: Area3_HomeStreet
+  delaySeconds: 3
   showWhen: []

@@ -23,6 +23,8 @@ public class HoloTransitionSettings : ScriptableObject
     [Header("로고 문구")]
     public string logoTitle = "RE:WRITE";
     public string logoSub = "TUNING SIGNAL  ·  FM 77.7";
+    [Tooltip("로고 그림 (배경 투명 PNG). 넣어 두면 Logo Title 글자 대신 이 그림을 띄운다. 예: Assets/Art/UI/Logo/OTONE_Wordmark.png")]
+    public Sprite logoImage;
 
     [Header("꺼질 때 (초) - 파밧! 하고 빠르게")]
     [Min(0f)] public float offGlitchTime = 0.17f;   // 지직거리며 흔들리는 시간
@@ -47,6 +49,27 @@ public class HoloTransitionSettings : ScriptableObject
     public string storyLabel = "STORY MODE  ·  MEMORY PLAYBACK";
     public string storyTitle = "프롤로그";
     public string storySubtitle = "나의 음악이, 우리의 음악이 되기까지";
+    [System.Serializable]
+    public class ChapterCard
+    {
+        [Tooltip("몇 번째 챕터 카드인지 (1 = 프롤로그/튜토리얼, 2 = Chapter 2 …)")]
+        [Min(1)] public int chapter = 2;
+        public string label = "STORY MODE  ·  CHAPTER 2";
+        public string title = "";
+        public string subtitle = "";
+    }
+    [Tooltip("챕터별 검은 화면 카드. 들어가는 챕터 번호와 같은 칸이 있으면 그걸 쓰고, 없으면 위 Story Label/Title/Subtitle을 쓴다")]
+    public ChapterCard[] chapterCards = new ChapterCard[0];
+
+    // 이 챕터에 쓸 카드 (없으면 null)
+    public ChapterCard CardFor(int chapter)
+    {
+        if (chapterCards == null) return null;
+        foreach (var c in chapterCards)
+            if (c != null && c.chapter == chapter) return c;
+        return null;
+    }
+
     [Min(0f)] public float storyCloseTime = 0.9f;   // 위아래 검은 막이 닫히는 시간
     [Min(0f)] public float storyTypeSpeed = 0.06f;  // 부제 한 글자씩 찍히는 간격
     [Min(0f)] public float storyHoldTime = 0.9f;    // 다 찍힌 뒤 머무는 시간

@@ -8,10 +8,14 @@ using UnityEngine.UI;
 using UnityEngine.Video;
 
 // 타이틀 화면: 검은 화면에서 페이드 인한 뒤, 아무 키나 누르면 페이드 아웃하며 다음 씬으로 넘어간다.
-// 튜토리얼 챕터(첫 곡까지) 미완료 → TutoScene (처음부터 다시), 완료 → HoloHubScene
+// 플레이 데이터가 없어도 항상 로비(HoloHubScene)로 간다. 스토리는 로비의 스토리 모드 버튼에서 시작한다
+// (튜토리얼을 끝내기 전에는 싱글 플레이·아카이브가 잠겨 있다 → HoloMenuItem의 Required Chapters)
 public class TitleScreen : MonoBehaviour
 {
+    [Tooltip("지금은 쓰지 않는다 (예전: 튜토리얼 미완료면 이 씬으로 바로 갔다). 스토리 시작 씬은 로비의 스토리 모드 버튼에서 정한다")]
+#pragma warning disable 0414 // 씬에 저장된 값을 지우지 않으려고 남겨 둔 칸 (안 쓴다는 경고 숨김)
     [SerializeField] private string tutorialSceneName = "TutoScene";
+#pragma warning restore 0414
     [SerializeField] private string hubSceneName = "HoloHubScene";
 
     [Tooltip("페이드 인이 끝난 뒤 이 시간(초) 동안은 입력을 무시한다.")]
@@ -124,8 +128,7 @@ public class TitleScreen : MonoBehaviour
 
     private IEnumerator StartGame()
     {
-        bool tutorialCleared = SaveData.IsTutorialCleared();
-        string next = tutorialCleared ? hubSceneName : tutorialSceneName;
+        string next = hubSceneName;
         if (!Application.CanStreamedLevelBeLoaded(next))
         {
             Debug.LogError($"[TitleScreen] '{next}' 씬이 Build Profiles 씬 목록에 없습니다.");
@@ -133,13 +136,9 @@ public class TitleScreen : MonoBehaviour
             yield break;
         }
 
-        if (!tutorialCleared)
-        {
-            // 튜토리얼 챕터는 중간 저장이 없다. 중간에 껐다 켜면 이름·NPC 첫 만남까지 지우고 처음부터 한다
-            SaveData.ResetProgress();
-            TutorialRun.Step = TutorialStep.Prologue;
-        }
-        else TutorialRun.Step = TutorialStep.Done;
+        // 튜토리얼을 끝냈으면 단계도 '끝'으로 맞춘다. 아직이면 그대로 두고,
+        // 스토리 모드 버튼을 누를 때 처음부터 다시 시작한다 (HoloMenu.Submit)
+        if (SaveData.IsTutorialCleared()) TutorialRun.Step = TutorialStep.Done;
 
         // 페이드하는 동안 다음 씬을 미리 불러 둔다
         var load = SceneManager.LoadSceneAsync(next);

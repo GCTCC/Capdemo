@@ -11,7 +11,7 @@ public static class HubBgmMenu
     private const string ScenePath = "Assets/Scenes/HoloHubScene.unity";
     private const string ClipPath = "Assets/Audio/BGM/Hub_Temp_AgainstAllAnswers.mp3"; // 임시 (2026-11-18 재이)
 
-    [MenuItem("Tools/CapDemo/허브/배경음 넣기 (HoloHubScene)", priority = 60)]
+    [MenuItem("Tools/CapDemo/옛 도구/허브/배경음 넣기 (HoloHubScene)", priority = 60)]
     public static void Apply()
     {
         if (SceneManager.GetActiveScene().path != ScenePath)

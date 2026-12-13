@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +16,12 @@ public static class DataMenu
     public const string DataFolder = "Assets/Data";
     private const string CatalogPath = "Assets/Resources/DataCatalog.asset";
     private const string GuidePath = DataFolder + "/데이터_작성_가이드.md";
+    private const string StylePath = DataFolder + "/UI/튜토리얼UI모양.asset";
+    private const string BodyFontPath = "Assets/Art/Fonts/BMDOHYEON_ttf SDF.asset";
+    private const string MonoFontPath = "Assets/Art/Fonts/neodgm SDF.asset";
+    private const string TitleFontPath = "Assets/Art/Fonts/경기천년제목_Bold SDF.asset";
+    private const string OpenSfxPath = "Assets/Audio/SFX/SFX_Hologram_On.wav";
+    private const string CloseSfxPath = "Assets/Audio/SFX/SFX_Hologram_Off.wav";
     private static readonly Regex IdRule = new Regex(@"^[a-z0-9_]+(\.[a-z0-9_]+)*$");
     private static readonly Regex TokenRule = new Regex(@"\{([^{}]+)\}");
 
@@ -70,13 +77,25 @@ public static class DataMenu
         // 거리 설정
         made += Make<DistanceSettings>(DataFolder + "/UI/거리설정.asset", null, null);
 
+        // 튜토리얼 UI 모양 (글꼴·소리). 이게 있어야 화면에 튜토리얼 UI가 뜬다
+        made += Make<TutorialUiStyle>(StylePath, null, so =>
+        {
+            so.FindProperty("bodyFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
+            so.FindProperty("monoFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(MonoFontPath);
+            so.FindProperty("graffitiFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleFontPath);
+            so.FindProperty("openSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(OpenSfxPath);
+            so.FindProperty("closeSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(CloseSfxPath);
+        });
+        AddFontFallbacks();
+
         // 조작 안내 (시안 v6 문구)
         made += Make<ControlsGuide>(DataFolder + "/UI/조작안내.asset", "guide.controls", so =>
         {
             so.FindProperty("code").stringValue = "OPERATION · B-03";
             so.FindProperty("title").stringValue = "조작 안내";
             so.FindProperty("footer").stringValue = "아무 키나 눌러 시작";
-            so.FindProperty("showInScene").stringValue = "TutoScene";
+            so.FindProperty("showInScene").stringValue = "Area3_HomeStreet";
+            so.FindProperty("delaySeconds").floatValue = 3f;
             string[,] rows =
             {
                 { "{A} {D} / {Left} {Right}", "걷기", "MOVE" },
@@ -97,75 +116,90 @@ public static class DataMenu
 
         // 구역 4개 (Build Profiles에 있는 맵 씬 기준. 문구는 시안 예시)
         made += MakeArea("Area1_", "area.area1", "구역 1", "", "", true, "");
-        made += MakeArea("Area2_LiveHouse", "area.livehouse", "러스트 홀", "B2 · UNLISTED", "음향 허가 · 필요 없음", false, "여긴 우리 구역");
+        made += MakeArea("Area2_LiveHouse", "area.livehouse", "러스트 홀", "B2 · UNLISTED", "음향 허가 · 필요 없음", false, "");
         made += MakeArea("Area3_HomeStreet", "area.homestreet", "3번가 홈 스트리트", "OTONE 관리 구역", "음향 허가 등급 · 없음", true, "");
         made += MakeArea("Area4_BlackMarket", "area.blackmarket", "암시장", "", "", false, "");
         // 씬의 포탈에서 확인한 연결만 넣는다 (Area1 → Area2, Area3 → Area2). 나머지는 직접 채운다
         Connect("Area1_", "Area2_LiveHouse");
         Connect("Area3_HomeStreet", "Area2_LiveHouse");
 
-        // 첫 말 걸기 안내 (바운서를 처음 만난 뒤, 다시 가까이 갔을 때 한 번)
+        // 첫 말 걸기 안내 (대화 가능한 NPC 아무나와 처음 가까워졌을 때 한 번, 챕터 1 클리어 전까지)
         made += Make<GuideData>(DataFolder + "/Guides/안내_말걸기.asset", "guide.talk_first", so =>
         {
-            so.FindProperty("memo").stringValue = "예시. 바운서 NPC의 NPC ID를 npc.bouncer로 적어야 동작한다";
+            so.FindProperty("memo").stringValue = "Trigger Id를 비워 두면 아무 대화 가능 NPC. 첫 만남 대화가 있으면 끝난 뒤에 뜬다";
             so.FindProperty("code").stringValue = "GUIDE · 01";
             so.FindProperty("body").stringValue = "가까이에서 {F}를 누르면\n말을 걸 수 있어요";
             so.FindProperty("trigger").enumValueIndex = (int)GuideData.Trigger.NpcRange;
-            so.FindProperty("triggerId").stringValue = "npc.bouncer";
-            so.FindProperty("pointAtNpcId").stringValue = "npc.bouncer";
-            var show = so.FindProperty("showWhen");
-            show.arraySize = 1;
-            var c = show.GetArrayElementAtIndex(0);
-            c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.NpcMet;
-            c.FindPropertyRelative("npcId").stringValue = "npc.bouncer";
-        });
-
-        // 0장 퀘스트 예시
-        made += Make<QuestData>(DataFolder + "/Quests/퀘스트_ch0_입장.asset", "quest.ch0.enter_livehouse", so =>
-        {
-            so.FindProperty("memo").stringValue = "예시. 문구·조건을 바꿔 쓰기. 2단계 완료 조건은 아직 비어 있음";
-            so.FindProperty("panelTitle").stringValue = "현재 목표";
-            var start = so.FindProperty("startWhen");
-            start.arraySize = 1;
-            var sc = start.GetArrayElementAtIndex(0);
-            sc.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.TutorialStep;
-            sc.FindPropertyRelative("step").intValue = (int)TutorialStep.Exploring;
-            sc.FindPropertyRelative("compare").enumValueIndex = (int)Condition.Compare.AtLeast;
-
-            var steps = so.FindProperty("steps");
-            steps.arraySize = 2;
-            var s1 = steps.GetArrayElementAtIndex(0);
-            s1.FindPropertyRelative("text").stringValue = "바운서 입장 검사";
-            s1.FindPropertyRelative("talkNpcId").stringValue = "npc.bouncer";
-            var done1 = s1.FindPropertyRelative("completeWhen");
-            done1.arraySize = 1;
-            var d1 = done1.GetArrayElementAtIndex(0);
-            d1.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.NpcMet;
-            d1.FindPropertyRelative("npcId").stringValue = "npc.bouncer";
-
-            var s2 = steps.GetArrayElementAtIndex(1);
-            s2.FindPropertyRelative("text").stringValue = "바에서 거래 상대 기다리기";
-            s2.FindPropertyRelative("targetId").stringValue = "target.livehouse.bar";
-            s2.FindPropertyRelative("completeWhen").arraySize = 0;
-            s2.FindPropertyRelative("talkNpcId").stringValue = "";
-        });
-        var livehouse = AssetDatabase.LoadAssetAtPath<AreaData>(AreaPath("Area2_LiveHouse"));
-        var quest = AssetDatabase.LoadAssetAtPath<QuestData>(DataFolder + "/Quests/퀘스트_ch0_입장.asset");
-        if (quest && livehouse)
-        {
-            var so = new SerializedObject(quest);
-            var target = so.FindProperty("steps").GetArrayElementAtIndex(1).FindPropertyRelative("targetArea");
-            if (!target.objectReferenceValue)
+            so.FindProperty("triggerId").stringValue = "";
+            SetConditions(so.FindProperty("showWhen"), c =>
             {
-                target.objectReferenceValue = livehouse;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-        }
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                c.FindPropertyRelative("chapters").intValue = 1;
+                c.FindPropertyRelative("not").boolValue = true;
+            });
+        });
+
+        // 챕터 1 퀘스트: 이동 안내를 닫으면 시작 → 라이브하우스 → Story1_1 → 첫 곡
+        var livehouse = AssetDatabase.LoadAssetAtPath<AreaData>(AreaPath("Area2_LiveHouse"));
+        var controls = AssetDatabase.LoadAssetAtPath<ControlsGuide>(DataFolder + "/UI/조작안내.asset");
+        var story = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Story/Story1_1.asset");
+        made += Make<QuestData>(DataFolder + "/Quests/퀘스트_ch1_첫공연.asset", "quest.ch1.first_live", so =>
+        {
+            so.FindProperty("memo").stringValue = "예시 문구. 이동 안내를 닫으면 시작, 챕터 1 클리어(첫 곡)로 끝";
+            so.FindProperty("chapter").intValue = 1;
+            so.FindProperty("panelTitle").stringValue = "현재 목표";
+            SetConditions(so.FindProperty("startWhen"),
+                c =>
+                {
+                    c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.GuideSeen;
+                    c.FindPropertyRelative("guide").objectReferenceValue = controls;
+                },
+                c =>
+                {
+                    c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                    c.FindPropertyRelative("chapters").intValue = 1;
+                    c.FindPropertyRelative("not").boolValue = true;
+                });
+            var steps = so.FindProperty("steps");
+            steps.arraySize = 3;
+            FillStep(steps.GetArrayElementAtIndex(0), "라이브하우스로 가기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.AreaVisited;
+                c.FindPropertyRelative("area").objectReferenceValue = livehouse;
+            });
+            FillStep(steps.GetArrayElementAtIndex(1), "바에서 거래 상대 기다리기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.DialogueSeen;
+                c.FindPropertyRelative("dialogue").objectReferenceValue = story;
+            });
+            FillStep(steps.GetArrayElementAtIndex(2), "테이프 앞부분 연주하기", livehouse, c =>
+            {
+                c.FindPropertyRelative("kind").enumValueIndex = (int)Condition.Kind.ChaptersCleared;
+                c.FindPropertyRelative("chapters").intValue = 1;
+            });
+        });
 
         AssetDatabase.SaveAssets();
         RebuildCatalog();
         Debug.Log($"[데이터] 기본 에셋 {made}개를 만들었습니다 ({DataFolder}). 이미 있던 것은 그대로 두었습니다.");
         OpenFolder();
+    }
+
+    // 본문 글꼴에 없는 글자(화살표 등)는 neodgm → 경기천년제목 순으로 찾게 한다 (이미 있으면 그대로)
+    private static void AddFontFallbacks()
+    {
+        var body = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
+        if (!body) return;
+        body.fallbackFontAssetTable ??= new List<TMP_FontAsset>();
+        bool changed = false;
+        foreach (var path in new[] { MonoFontPath, TitleFontPath })
+        {
+            var f = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if (!f || f == body || body.fallbackFontAssetTable.Contains(f)) continue;
+            body.fallbackFontAssetTable.Add(f);
+            changed = true;
+        }
+        if (changed) EditorUtility.SetDirty(body);
     }
 
     private static string AreaPath(string scene) => $"{DataFolder}/Areas/구역_{scene.TrimEnd('_')}.asset";
@@ -194,10 +228,28 @@ public static class DataMenu
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 없을 때만 만든다. 만들었으면 1
+    // 조건 목록을 주어진 줄들로 채운다
+    private static void SetConditions(SerializedProperty list, params System.Action<SerializedProperty>[] rows)
+    {
+        list.arraySize = rows.Length;
+        for (int i = 0; i < rows.Length; i++) rows[i](list.GetArrayElementAtIndex(i));
+    }
+
+    // 퀘스트 단계 하나: 문구, 목표 구역, 완료 조건 한 줄
+    private static void FillStep(SerializedProperty step, string text, AreaData targetArea, System.Action<SerializedProperty> complete)
+    {
+        step.FindPropertyRelative("text").stringValue = text;
+        step.FindPropertyRelative("targetId").stringValue = "";
+        step.FindPropertyRelative("talkNpcId").stringValue = "";
+        step.FindPropertyRelative("targetArea").objectReferenceValue = targetArea;
+        SetConditions(step.FindPropertyRelative("completeWhen"), complete);
+    }
+
+    // 없을 때만 만든다 (같은 경로나 같은 ID의 에셋이 있으면 그대로 둔다). 만들었으면 1
     private static int Make<T>(string path, string id, System.Action<SerializedObject> fill) where T : ScriptableObject
     {
         if (AssetDatabase.LoadAssetAtPath<T>(path)) return 0;
+        if (!string.IsNullOrEmpty(id) && FindAll<T>().OfType<ContentAsset>().Any(a => a.Id == id)) return 0;
         var asset = ScriptableObject.CreateInstance<T>();
         if (asset is ContentAsset content && id != null) content.EditorSetId(id);
         AssetDatabase.CreateAsset(asset, path);
@@ -233,7 +285,8 @@ public static class DataMenu
             AssetDatabase.CreateAsset(catalog, CatalogPath);
         }
         catalog.EditorFill(FindAll<AreaData>(), FindAll<QuestData>(), FindAll<GuideData>(), FindAll<ControlsGuide>(),
-                           FindAll<KeyIconTable>().FirstOrDefault(), FindAll<DistanceSettings>().FirstOrDefault());
+                           FindAll<KeyIconTable>().FirstOrDefault(), FindAll<DistanceSettings>().FirstOrDefault(),
+                           FindAll<TutorialUiStyle>().FirstOrDefault());
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
     }
@@ -262,6 +315,9 @@ public static class DataMenu
         var keyTable = FindAll<KeyIconTable>().FirstOrDefault();
         if (!keyTable) Warn(null, "키 아이콘 표가 없습니다 (기본 에셋 만들기)");
         if (!FindAll<DistanceSettings>().Any()) Warn(null, "거리 설정이 없습니다 (기본 에셋 만들기)");
+        var uiStyle = FindAll<TutorialUiStyle>().FirstOrDefault();
+        if (!uiStyle) Warn(null, "튜토리얼 UI 모양이 없어 튜토리얼 UI가 뜨지 않습니다 (기본 에셋 만들기)");
+        else if (!uiStyle.bodyFont || !uiStyle.monoFont) Warn(uiStyle, "글꼴 칸이 비어 있습니다");
 
         // ID
         var seen = new Dictionary<string, ContentAsset>();

@@ -23,7 +23,7 @@ public class SongTransitionSettings : ScriptableObject
 
     [Header("곡 정보")]
     [Tooltip("곡명 아래 아티스트 글씨 (곡별 정보가 생기면 바꾸기)")]
-    public string artistText = "RE:WRITE  ·  ORIGINAL";
+    public string artistText = "OTONE  ·  ORIGINAL";
     [Tooltip("로그에 보일 인게임 배경 이름")]
     public string stageBackgroundName = "bg_live_teal";
 

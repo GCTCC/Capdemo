@@ -15,8 +15,13 @@ public class PauseMenuV2 : MonoBehaviour
     {
         Playing,
         Paused,
-        Countdown
+        Countdown,
+        Failed // 스토리 모드 LIFE 0: 재도전 창만 뜬다
     }
+
+    [Header("스토리 모드 실패 (LIFE 0%)")]
+    [SerializeField] private string failTitle = "LIFE 0%";
+    [SerializeField] private string failMessage = "재도전하시겠습니까?";
 
     [Header("Resume Countdown")]
     [SerializeField] private float countdownSeconds = 3.0f;
@@ -49,6 +54,7 @@ public class PauseMenuV2 : MonoBehaviour
     {
         // 확인 창이 떠 있는 동안은 ESC를 확인 창이 받는다
         if (HoloPopup.AnyOpen) return;
+        if (state == PauseState.Failed) return; // 재도전 창이 답을 받을 때까지 기다린다
 
         Keyboard keyboard = Keyboard.current;
         bool escapePressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
@@ -88,6 +94,66 @@ public class PauseMenuV2 : MonoBehaviour
         controller.PauseGame();
         Time.timeScale = 0.0f;
         ShowView();
+    }
+
+    // 스토리 모드에서 LIFE가 0%가 되면 컨트롤러가 부른다. 창을 띄웠으면 true
+    public bool ShowFailed()
+    {
+        if (state != PauseState.Playing || controller == null) return false;
+        if (!confirmPanel) confirmPanel = PausePanel.SpawnShared();
+        if (!confirmPanel) return false;
+
+        timeScaleBeforePause = Time.timeScale > 0.0f ? Time.timeScale : 1.0f;
+        state = PauseState.Failed;
+        controller.PauseGame();
+        Time.timeScale = 0.0f;
+        ShowView();
+
+        // 확인 = 재도전, 취소(ESC 포함) = 메인화면
+        SetCancelLabel("메인화면", "MAIN");
+        confirmPanel.Show(Restart, ExitFromFail, failMessage, failTitle, false, "RETRY");
+        return true;
+    }
+
+    private void ExitFromFail()
+    {
+        Time.timeScale = timeScaleBeforePause;
+        state = PauseState.Playing;
+        ShowView();
+        if (controller != null) controller.ExitToMainScreen();
+    }
+
+    // 확인 창 취소 버튼 글자 (기본 "취소 / RESUME"). 처음 값을 기억해 두었다가 다른 창에서는 되돌린다
+    private string cancelKrDefault, cancelEnDefault;
+
+    private void SetCancelLabel(string kr, string en)
+    {
+        if (!confirmPanel) return;
+        var cancel = confirmPanel.transform.Find("Panel/Cancel") ?? FindDeep(confirmPanel.transform, "Cancel");
+        if (!cancel) return;
+        var krText = cancel.Find("Label") ? cancel.Find("Label").GetComponent<TMP_Text>() : null;
+        var enText = cancel.Find("En") ? cancel.Find("En").GetComponent<TMP_Text>() : null;
+        if (krText)
+        {
+            if (cancelKrDefault == null) cancelKrDefault = krText.text;
+            krText.text = kr ?? cancelKrDefault;
+        }
+        if (enText)
+        {
+            if (cancelEnDefault == null) cancelEnDefault = enText.text;
+            enText.text = en ?? cancelEnDefault;
+        }
+    }
+
+    private static Transform FindDeep(Transform parent, string name)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == name) return child;
+            var found = FindDeep(child, name);
+            if (found) return found;
+        }
+        return null;
     }
 
     public void BeginResumeCountdown()
@@ -148,6 +214,7 @@ public class PauseMenuV2 : MonoBehaviour
             onYes(); // 확인 창 프리팹이 없으면 묻지 않고 바로
             return;
         }
+        SetCancelLabel(null, null); // 재도전 창에서 바꾼 글자를 되돌린다
         confirmPanel.Show(onYes, null, message, title, false, confirmEn);
     }
 

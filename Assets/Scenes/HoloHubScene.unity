@@ -769,6 +769,15 @@ MonoBehaviour:
   opensStory: 0
   caption: "SYSTEM  \xB7  AUDIO / DISPLAY / KEY CONFIG"
   panelPrefab: {fileID: 3975280253207776723, guid: b7b832dfccd9a2a48ab1aeb525b9a2f4, type: 3}
+  requiredChapters: 0
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 0}
+  chapterStartScenes: []
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &77425738
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1034,6 +1043,7 @@ RectTransform:
   m_Children:
   - {fileID: 1694565027}
   - {fileID: 926789604}
+  - {fileID: 237553962}
   - {fileID: 1168905874}
   - {fileID: 1820916353}
   m_Father: {fileID: 685090742}
@@ -1509,8 +1519,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 126.71999, y: -53.76}
-  m_SizeDelta: {x: 288, y: 21.119999}
+  m_AnchoredPosition: {x: 125.759995, y: -53.76}
+  m_SizeDelta: {x: 288, y: 19.199999}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &154185079
 MonoBehaviour:
@@ -1532,10 +1542,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC544\uCE74\uC774\uBE0C"
+  m_text: ARCHIVE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
-  m_sharedMaterial: {fileID: -7987861796577595709, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
+  m_sharedMaterial: {fileID: 3459484569089821846, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1559,8 +1569,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.4
-  m_fontSizeBase: 14.4
+  m_fontSize: 12.48
+  m_fontSizeBase: 12.48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1569,7 +1579,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 18
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -2159,6 +2169,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 236617159}
+  m_CullTransparentMesh: 1
+--- !u!1 &237553961
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 237553962}
+  - component: {fileID: 237553964}
+  - component: {fileID: 237553963}
+  m_Layer: 0
+  m_Name: TitleImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &237553962
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237553961}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100392777}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 44.16, y: -21.6}
+  m_SizeDelta: {x: 189.0099, y: 30}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &237553963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237553961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: a3713832dff09474da274f5c40384013, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &237553964
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237553961}
   m_CullTransparentMesh: 1
 --- !u!1 &244976476
 GameObject:
@@ -3304,6 +3389,15 @@ MonoBehaviour:
   opensStory: 0
   caption: "NOW PLAYING  \xB7  Moonside Howl"
   panelPrefab: {fileID: 0}
+  requiredChapters: 1
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  chapterStartScenes: []
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &376273956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4085,8 +4179,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 126.71999, y: -53.76}
-  m_SizeDelta: {x: 288, y: 21.119999}
+  m_AnchoredPosition: {x: 125.759995, y: -53.76}
+  m_SizeDelta: {x: 288, y: 19.199999}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &442575872
 MonoBehaviour:
@@ -4108,10 +4202,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2F1\uAE00 \uD50C\uB808\uC774"
+  m_text: SINGLE PLAY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
-  m_sharedMaterial: {fileID: -7987861796577595709, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
+  m_sharedMaterial: {fileID: 3459484569089821846, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4135,8 +4229,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.4
-  m_fontSizeBase: 14.4
+  m_fontSize: 12.48
+  m_fontSizeBase: 12.48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4145,7 +4239,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 18
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -6483,8 +6577,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 124.799995, y: -13.44}
-  m_SizeDelta: {x: 326.4, y: 40.32}
+  m_AnchoredPosition: {x: 124.799995, y: -11.5199995}
+  m_SizeDelta: {x: 316.8, y: 44.16}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &697434091
 MonoBehaviour:
@@ -6506,7 +6600,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SINGLE PLAY
+  m_text: "\uC2F1\uAE00 \uD50C\uB808\uC774"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
   m_sharedMaterial: {fileID: -2300706363858515843, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
@@ -6533,8 +6627,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.76
-  m_fontSizeBase: 29.76
+  m_fontSize: 32.64
+  m_fontSizeBase: 32.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6543,7 +6637,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 4
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -7478,6 +7572,16 @@ MonoBehaviour:
   caption: "CH.03  \xB7  \uB179\uC2A8 \uBB34\uB300 \uC704\uC758 \uB178\uC774\uC988 
     \xB7  3/6"
   panelPrefab: {fileID: 0}
+  requiredChapters: 0
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 0}
+  chapterStartScenes:
+  - Area2_LiveHouse
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &791598413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7889,8 +7993,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 124.799995, y: -13.44}
-  m_SizeDelta: {x: 326.4, y: 40.32}
+  m_AnchoredPosition: {x: 124.799995, y: -11.5199995}
+  m_SizeDelta: {x: 316.8, y: 44.16}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &827175069
 MonoBehaviour:
@@ -7912,7 +8016,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SETTINGS
+  m_text: "\uC124\uC815"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
   m_sharedMaterial: {fileID: -2300706363858515843, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
@@ -7939,8 +8043,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.76
-  m_fontSizeBase: 29.76
+  m_fontSize: 32.64
+  m_fontSizeBase: 32.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -7949,7 +8053,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 4
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -8281,6 +8385,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 879425553}
   m_CullTransparentMesh: 1
+--- !u!1 &881413407
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 881413409}
+  - component: {fileID: 881413408}
+  m_Layer: 0
+  m_Name: HubUnlockGuide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &881413408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881413407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99ae1c96e1f338f498eced4fd8111263, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HubUnlockGuide
+  data: {fileID: 11400000, guid: 44fdbc4e2e27624429432286bae88e92, type: 2}
+  sortingOrder: 900
+--- !u!4 &881413409
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881413407}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &887313426
 GameObject:
   m_ObjectHideFlags: 0
@@ -8390,8 +8540,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 124.799995, y: -13.44}
-  m_SizeDelta: {x: 326.4, y: 40.32}
+  m_AnchoredPosition: {x: 124.799995, y: -11.5199995}
+  m_SizeDelta: {x: 316.8, y: 44.16}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &896188397
 MonoBehaviour:
@@ -8413,7 +8563,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ARCHIVE
+  m_text: "\uC544\uCE74\uC774\uBE0C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
   m_sharedMaterial: {fileID: -2300706363858515843, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
@@ -8440,8 +8590,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.76
-  m_fontSizeBase: 29.76
+  m_fontSize: 32.64
+  m_fontSizeBase: 32.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8450,7 +8600,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 4
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -8579,6 +8729,7 @@ GameObject:
   - component: {fileID: 905921642}
   - component: {fileID: 905921645}
   - component: {fileID: 905921644}
+  - component: {fileID: 905921646}
   m_Layer: 0
   m_Name: StoryProgress
   m_TagString: Untagged
@@ -8645,6 +8796,30 @@ MonoBehaviour:
   enterGlitchTime: 0.12
   glitchShift: 7
   glitchOnClick: 0
+--- !u!114 &905921646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 905921641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5fa8f70534bdec4987ea6e4c3c65451, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoloStoryProgress
+  totalChapters: 0
+  chapterFormat: CHAPTER {0}
+  captionFormat: "CHAPTER {0}  \xB7  {1}"
+  notReadyCaption: "CHAPTER {0}  \xB7  \uC900\uBE44 \uC911"
+  untitled: ???
+  nextDefault: "\uC0C8 \uC774\uC57C\uAE30\uAC00 \uAE30\uB2E4\uB9AC\uACE0 \uC788\uB2E4"
+  nextNotReady: "\uB2E4\uC74C \uC774\uC57C\uAE30\uB97C \uC900\uBE44\uD558\uACE0 \uC788\uB2E4"
+  chapterText: {fileID: 0}
+  titleText: {fileID: 0}
+  nextText: {fileID: 0}
+  segments: {fileID: 0}
+  storyItem: {fileID: 0}
 --- !u!1 &916146759
 GameObject:
   m_ObjectHideFlags: 0
@@ -8892,7 +9067,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 44.16, y: -0}
-  m_SizeDelta: {x: 192, y: 43.2}
+  m_SizeDelta: {x: 151.79001, y: 43.2}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &926789605
 MonoBehaviour:
@@ -8901,7 +9076,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 926789603}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
@@ -8914,7 +9089,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RE:WRITE
+  m_text: OTONE
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
   m_sharedMaterial: {fileID: -2300706363858515843, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
@@ -8941,8 +9116,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35.52
-  m_fontSizeBase: 35.52
+  m_fontSize: 40.32
+  m_fontSizeBase: 40.32
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9897,6 +10072,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1023442291}
   m_CullTransparentMesh: 1
+--- !u!1 &1030036883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1030036885}
+  - component: {fileID: 1030036884}
+  m_Layer: 0
+  m_Name: "StoryBeat_\uD574\uAE08"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1030036884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f1957287f44fa4b94d493fb441b5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryBeat
+  useTutorialStep: 1
+  requiredStep: 40
+  when: []
+  once: 0
+  mustHaveSeen: []
+  requireStorySongCleared: 1
+  trigger: 0
+  delay: 0
+  story: {fileID: 0}
+  nextStep: 100
+  clearChapters: 1
+  after: 0
+  rhythmSceneName: RhythmScene_v2
+  songName: 
+  songReturnScene: 
+  returnSpawn: 
+  targetScene: HoloHubScene
+  targetSpawn: 
+--- !u!4 &1030036885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036883}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1039934957
 GameObject:
   m_ObjectHideFlags: 0
@@ -11532,7 +11769,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 217.92, y: -9.599999}
+  m_AnchoredPosition: {x: 247.1699, y: -9.599999}
   m_SizeDelta: {x: 1.4399999, y: 24.96}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1168905875
@@ -14537,8 +14774,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 126.71999, y: -53.76}
-  m_SizeDelta: {x: 288, y: 21.119999}
+  m_AnchoredPosition: {x: 125.759995, y: -53.76}
+  m_SizeDelta: {x: 288, y: 19.199999}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1558146301
 MonoBehaviour:
@@ -14560,10 +14797,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC124\uC815"
+  m_text: SETTINGS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
-  m_sharedMaterial: {fileID: -7987861796577595709, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
+  m_sharedMaterial: {fileID: 3459484569089821846, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14587,8 +14824,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.4
-  m_fontSizeBase: 14.4
+  m_fontSize: 12.48
+  m_fontSizeBase: 12.48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -14597,7 +14834,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 18
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -16518,7 +16755,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 234.23999, y: -0}
+  m_AnchoredPosition: {x: 263.4899, y: 0}
   m_SizeDelta: {x: 460.8, y: 43.2}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1820916354
@@ -17084,6 +17321,15 @@ MonoBehaviour:
   opensStory: 0
   caption: "ARCHIVE  \xB7  6 / 8 TRACKS CLEARED"
   panelPrefab: {fileID: 0}
+  requiredChapters: 1
+  lockedText: "LOCKED  \xB7  \uC2A4\uD1A0\uB9AC \uBAA8\uB4DC\uB97C \uBA3C\uC800 \uC9C4\uD589\uD558\uC138\uC694"
+  lockOffset: {x: -46, y: 0}
+  lockSize: 46
+  lockedAlpha: 0.35
+  unlockSound: {fileID: 8300000, guid: ce62a5a1bd6658e4f9421540fc7f0d02, type: 3}
+  chapterStartScenes: []
+  afterTutorialScene: 
+  afterTutorialText: "CHAPTER 2  \xB7  \uC900\uBE44 \uC911\uC785\uB2C8\uB2E4"
 --- !u!114 &1865434785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18279,8 +18525,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 126.71999, y: -53.76}
-  m_SizeDelta: {x: 288, y: 21.119999}
+  m_AnchoredPosition: {x: 125.759995, y: -53.76}
+  m_SizeDelta: {x: 288, y: 19.199999}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2036974495
 MonoBehaviour:
@@ -18302,10 +18548,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2A4\uD1A0\uB9AC \uBAA8\uB4DC"
+  m_text: STORY MODE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
-  m_sharedMaterial: {fileID: -7987861796577595709, guid: a57ed21b83c1df74b9d7498834d90157, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
+  m_sharedMaterial: {fileID: 3459484569089821846, guid: 4b58d23948b917244911cd1d333f0d1a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -18329,8 +18575,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.4
-  m_fontSizeBase: 14.4
+  m_fontSize: 12.48
+  m_fontSizeBase: 12.48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -18339,7 +18585,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 2
+  m_characterSpacing: 18
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -18908,8 +19154,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 124.799995, y: -13.44}
-  m_SizeDelta: {x: 326.4, y: 40.32}
+  m_AnchoredPosition: {x: 124.799995, y: -11.5199995}
+  m_SizeDelta: {x: 316.8, y: 44.16}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2107883627
 MonoBehaviour:
@@ -18931,7 +19177,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: STORY MODE
+  m_text: "\uC2A4\uD1A0\uB9AC \uBAA8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
   m_sharedMaterial: {fileID: -2300706363858515843, guid: dd6cac0cee01e8f4a9d4472bb4ef8cf6, type: 2}
@@ -18958,8 +19204,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 29.76
-  m_fontSizeBase: 29.76
+  m_fontSize: 32.64
+  m_fontSizeBase: 32.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -18968,7 +19214,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
-  m_characterSpacing: 4
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -19221,6 +19467,96 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2136269754}
   m_CullTransparentMesh: 1
+--- !u!1 &1030036900
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1030036901}
+  - component: {fileID: 1030036902}
+  m_Layer: 0
+  m_Name: StoryBeat_Ch2클리어
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1030036901
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036900}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1030036902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030036900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f1957287f44fa4b94d493fb441b5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryBeat
+  useTutorialStep: 0
+  requiredStep: 20
+  when:
+  - kind: 3
+    not: 0
+    step: 0
+    compare: 0
+    quest: {fileID: 0}
+    questState: 0
+    questStep: 0
+    npcId: 
+    dialogue: {fileID: 11400000, guid: 10a92a99e33f0124f9d44126c57b790f, type: 2}
+    guide: {fileID: 0}
+    area: {fileID: 0}
+    chapters: 0
+  - kind: 6
+    not: 0
+    step: 0
+    compare: 0
+    quest: {fileID: 0}
+    questState: 0
+    questStep: 0
+    npcId: 
+    dialogue: {fileID: 0}
+    guide: {fileID: 0}
+    area: {fileID: 0}
+    chapters: 1
+  once: 1
+  mustHaveSeen: []
+  requireStorySongCleared: 1
+  trigger: 0
+  delay: 0.3
+  story: {fileID: 0}
+  nextStep: 40
+  clearChapters: 2
+  timeCardTime: 
+  timeCardLabel: 
+  timeCardHold: 1.6
+  monologue: {fileID: 0}
+  after: 0
+  rhythmSceneName: RhythmScene_v2
+  songName: 
+  songReturnScene: 
+  returnSpawn: 
+  targetScene: HoloHubScene
+  targetSpawn: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -19229,3 +19565,6 @@ SceneRoots:
   - {fileID: 518884985}
   - {fileID: 1173654085}
   - {fileID: 43655597}
+  - {fileID: 1030036885}
+  - {fileID: 881413409}
+  - {fileID: 1030036901}

@@ -17,7 +17,7 @@ MonoBehaviour:
     speaker: BASS
     line: "\uAE34\uC7A5 \uD480\uC5B4. \uB298 \uD558\uB358 \uB300\uB85C, \uCCAB \uBC15\uB9CC
       \uAC19\uC774 \uB4E4\uC5B4\uAC00\uC790."
-  artistText: "RE:WRITE  \xB7  ORIGINAL"
+  artistText: "OTONE  \xB7  ORIGINAL"
   stageBackgroundName: bg_live_teal
   loadingSound: {fileID: 0}
   loadingVolume: 0.8

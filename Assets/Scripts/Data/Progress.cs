@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -23,6 +24,7 @@ public static class Progress
     public static event Action<ControlsGuide> ControlsGuideRequested;
 
     private static DataCatalog catalog;
+    private static Runner runner; // 늦게 띄우기(코루틴)용 숨은 오브젝트
     private static bool catalogLoaded;
     private static bool evaluating;
     private static bool dirty;
@@ -57,6 +59,7 @@ public static class Progress
         // 도메인 리로드가 꺼져 있어 Play 사이에 static 값이 남으므로 비운다
         catalog = null;
         catalogLoaded = false;
+        runner = null;
         evaluating = false;
         dirty = false;
         CurrentArea = null;
@@ -84,11 +87,26 @@ public static class Progress
     // 무언가 바뀌었으니 다시 검사해 달라 (튜토리얼 단계가 바뀔 때 등)
     public static void NotifyChanged() => Evaluate();
 
-    // 플레이어가 NPC 범위(트리거)에 들어왔다
+    // 플레이어가 대화 가능한 NPC 범위(트리거)에 들어왔다. npcId가 비어 있어도 "아무 NPC" 안내는 검사한다
     public static void NotifyNpcInRange(string npcId)
     {
-        if (string.IsNullOrEmpty(npcId)) return;
-        TryShowGuides(GuideData.Trigger.NpcRange, npcId, null);
+        if (IsBusy()) return; // 대화·스토리 중에는 안내를 띄우지 않는다
+        TryShowGuides(GuideData.Trigger.NpcRange, npcId ?? "", null);
+    }
+
+    // 첫 만남 대화·스토리가 끝난 뒤처럼, 지금은 화면이 바쁠 때: 대화·스토리가 다 끝나면 NPC 범위 안내를 검사한다
+    public static void NotifyNpcInRangeWhenFree(string npcId)
+    {
+        After(0.2f, () => TryShowGuides(GuideData.Trigger.NpcRange, npcId ?? "", null));
+    }
+
+    // 대화나 맵 위 스토리가 진행 중인지
+    public static bool IsBusy()
+    {
+        var overlay = UnityEngine.Object.FindAnyObjectByType<StoryOverlay>();
+        if (overlay && overlay.IsPlaying) return true;
+        var player = UnityEngine.Object.FindAnyObjectByType<PlayerController2D>();
+        return player && player.IsTalking;
     }
 
     // 플레이어가 구역 칸(ProgressZone)에 들어왔다
@@ -142,7 +160,7 @@ public static class Progress
         markerPosition = Vector3.zero;
         text = "";
         var step = ActiveStep;
-        if (step == null || string.IsNullOrEmpty(step.targetId)) return false;
+        if (step == null || (string.IsNullOrEmpty(step.targetId) && !step.targetArea)) return false;
         var settings = Catalog ? Catalog.Distance : null;
         float mpu = settings ? settings.MetersPerUnit : 1f;
 
@@ -249,12 +267,18 @@ public static class Progress
 
         Evaluate();
 
-        // 조작 안내
-        if (cat && ControlsGuideRequested != null)
+        // 조작 안내: Delay Seconds 뒤(위치 갱신 홀로그램이 꺼진 뒤), 대화·스토리가 끝나면 띄운다
+        if (cat)
             foreach (var cg in cat.ControlsGuides)
-                if (cg && cg.ShowInScene == scene.name && !SaveData.HasSeenGuide(cg.Id) && Condition.AllMet(cg.ShowWhen))
+                if (cg && cg.ShowInScene == scene.name && !SaveData.HasSeenGuide(cg.Id))
                 {
-                    ControlsGuideRequested.Invoke(cg);
+                    var guide = cg;
+                    After(guide.DelaySeconds, () =>
+                    {
+                        if (SceneManager.GetActiveScene().name != guide.ShowInScene) return; // 그 사이 씬이 바뀜
+                        if (SaveData.HasSeenGuide(guide.Id) || !Condition.AllMet(guide.ShowWhen)) return;
+                        ControlsGuideRequested?.Invoke(guide);
+                    });
                     break;
                 }
 
@@ -368,6 +392,9 @@ public static class Progress
             switch (trigger)
             {
                 case GuideData.Trigger.NpcRange:
+                    // Trigger Id가 비어 있으면 아무 대화 가능 NPC
+                    if (!string.IsNullOrEmpty(g.TriggerId) && g.TriggerId != id) continue;
+                    break;
                 case GuideData.Trigger.ZoneEnter:
                     if (g.TriggerId != id) continue;
                     break;
@@ -386,4 +413,27 @@ public static class Progress
     }
 
     private static void RaiseChanged() => Changed?.Invoke();
+
+    // seconds(실제 시간) 뒤, 대화·스토리가 끝날 때까지 기다렸다가 action
+    private static void After(float seconds, Action action)
+    {
+        if (!Application.isPlaying) return;
+        if (!runner)
+        {
+            var go = new GameObject("[Progress]");
+            go.hideFlags = HideFlags.HideInHierarchy; // Play가 끝나면 함께 사라진다
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            runner = go.AddComponent<Runner>();
+        }
+        runner.StartCoroutine(WaitThen(seconds, action));
+    }
+
+    private static IEnumerator WaitThen(float seconds, Action action)
+    {
+        if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
+        while (IsBusy()) yield return null;
+        action();
+    }
+
+    private class Runner : MonoBehaviour { }
 }

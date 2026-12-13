@@ -61,8 +61,16 @@ public class HoloMenu : MonoBehaviour
 
     public void Submit(HoloMenuItem item)
     {
-        if (!item || HoloTransition.IsBusy || HoloPopup.AnyOpen || HoloQuitDialog.IsOpen) return;
+        if (!item || HoloTransition.IsBusy || HoloPopup.AnyOpen || HoloQuitDialog.IsOpen || HubUnlockGuide.IsShowing) return;
         Select(item);
+
+        // 스토리를 더 진행해야 열리는 메뉴 (싱글 플레이·아카이브)
+        if (item.IsLocked)
+        {
+            if (item.Lock) item.Lock.Shake();
+            Deny(item, item.LockedText);
+            return;
+        }
 
         // 설정처럼 화면 위에 창을 띄우는 메뉴
         if (item.PanelPrefab)
@@ -72,6 +80,27 @@ public class HoloMenu : MonoBehaviour
         }
 
         string scene = item.TargetScene;
+
+        // 스토리 모드: 튜토리얼 챕터(첫 곡까지)를 아직 안 끝냈으면 처음부터, 끝냈으면 다음 챕터 (없으면 '준비 중')
+        // 튜토리얼 챕터는 중간 저장이 없어서 이름·NPC 첫 만남까지 지우고 다시 시작한다 (체크포인트는 추후 결정)
+        bool startTutorial = false;
+        int next = 1; // 들어갈 챕터 번호 (검은 화면 제목 카드도 이 번호로 고른다)
+        if (item.OpensStory)
+        {
+            if (SaveData.IsTutorialCleared())
+            {
+                // 다음 챕터 = 클리어한 챕터 수 + 1. 챕터마다 시작 씬이 다르다 (스토리 버튼의 Chapter Start Scenes)
+                next = SaveData.GetChaptersCleared() + 1;
+                scene = item.StartSceneFor(next);
+                if (string.IsNullOrEmpty(scene))
+                {
+                    Deny(item, item.NotReadyText(next));
+                    return;
+                }
+            }
+            else startTutorial = true;
+        }
+
         if (string.IsNullOrEmpty(scene))
         {
             Deny(item);
@@ -88,14 +117,18 @@ public class HoloMenu : MonoBehaviour
         if (item.OpensSongSelect)
             RhythmLaunchContext.RequestSingle(string.Empty, SceneManager.GetActiveScene().name);
 
-        if (item.OpensStory) HoloTransition.LoadStory(scene);
-        else HoloTransition.LoadScene(scene);
+        bool leaving = item.OpensStory ? HoloTransition.LoadStory(scene, next) : HoloTransition.LoadScene(scene);
+        if (leaving && startTutorial)
+        {
+            SaveData.ResetProgress();
+            TutorialRun.Step = TutorialStep.Prologue;
+        }
     }
 
-    private void Deny(HoloMenuItem item)
+    private void Deny(HoloMenuItem item, string text = null)
     {
         item.Hover.Glitch(0.35f);
-        ShowCaption(deniedText, deniedColor);
+        ShowCaption(string.IsNullOrEmpty(text) ? deniedText : text, deniedColor);
         deniedLeft = 1.4f;
         connectorFlash = 0.3f;
     }
@@ -115,8 +148,8 @@ public class HoloMenu : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
 
         var keyboard = Keyboard.current;
-        // 종료 확인 창·설정 창이 떠 있으면 메뉴는 키를 받지 않는다
-        if (keyboard != null && !HoloTransition.IsBusy && !HoloQuitDialog.IsOpen && !HoloPopup.AnyOpen)
+        // 종료 확인 창·설정 창·해금 안내가 떠 있으면 메뉴는 키를 받지 않는다
+        if (keyboard != null && !HoloTransition.IsBusy && !HoloQuitDialog.IsOpen && !HoloPopup.AnyOpen && !HubUnlockGuide.IsShowing)
         {
             if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
                 Select((current - 1 + items.Length) % items.Length, false);

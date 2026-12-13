@@ -58,6 +58,12 @@ public static class SongSelectV2Menu
 
     private const float K = 0.96f; // 시안 좌표 → 캔버스 좌표
 
+    // 게임 이름 (2026-11-30 재이: RE:WRITE → OTONE). 짧아진 만큼 글자를 조금 키운다
+    private const string GameTitle = "OTONE";
+    private const float GameTitleSize = 34f;
+    private const string IngameScenePath = "Assets/Scenes/RhythmIngame_v2/RhythmScene_v2.unity";
+    private const string IngameVenueText = "OTONE · LIVE AT RUST HALL";
+
     // 색
     private static readonly Color Mint = new Color(0.64f, 0.92f, 0.84f, 1f);          // #A3EBD6
     private static readonly Color MintLine = new Color(0.45f, 0.80f, 0.74f, 0.55f);
@@ -68,6 +74,194 @@ public static class SongSelectV2Menu
     private static readonly Color TextDim = new Color(0.66f, 0.76f, 0.74f, 1f);
     private static readonly Color Ink = new Color(0.03f, 0.09f, 0.08f, 1f);
     private static readonly Color PanelDark = new Color(0.04f, 0.10f, 0.10f, 0.72f);
+
+    // 게임 이름 글자 길이에 맞춰 구분선·부제 자리를 잡는다 (시안 좌표)
+    private static void LayoutGameTitle(TextMeshProUGUI title, RectTransform sep, RectTransform sub)
+    {
+        float w = title.GetPreferredValues(title.text, 9999f, 9999f).x / K;
+        M(title.rectTransform, 125, 38, w + 8, 46);
+        float sepX = 125 + w + 14;
+        M(sep, sepX, 47, 2, 26);
+        M(sub, sepX + 19, 44, 320, 30);
+    }
+
+    // 이미 만든 곡 선택 v2 / 인게임 v2 씬에 게임 이름(OTONE)만 바꿔 적용한다 (씬을 새로 만들지 않음)
+    //  - SongSelectScene_v2: 왼쪽 위 로고 글자 + 구분선·부제 자리
+    //  - RhythmScene_v2: 곡 정보 아래 작은 글씨 (RhythmGameUIV2의 Venue Text)
+    [MenuItem("Tools/CapDemo/옛 도구/리듬게임/OTONE 이름 적용 (곡 선택 · 인게임 v2 씬)", priority = 82)]
+    private static void ApplyGameTitle()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        string before = SceneManager.GetActiveScene().path;
+        var log = new System.Text.StringBuilder();
+
+        // 1) 곡 선택
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        TextMeshProUGUI title = null;
+        RectTransform sep = null, sub = null;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (t.name == "GameTitle" && !title) title = t.GetComponent<TextMeshProUGUI>();
+                else if (t.name == "TitleSeparator" && !sep) sep = t;
+                else if (t.name == "Subtitle" && !sub) sub = t;
+            }
+        if (title && sep && sub)
+        {
+            Undo.RecordObjects(new Object[] { title, title.rectTransform, sep, sub }, "OTONE 이름");
+            title.text = GameTitle;
+            title.fontSize = GameTitleSize * K;
+            LayoutGameTitle(title, sep, sub);
+            EditorUtility.SetDirty(title);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.Append("곡 선택 로고를 " + GameTitle + "로 바꿨어요. ");
+        }
+        else log.Append("곡 선택 씬에서 GameTitle/TitleSeparator/Subtitle을 찾지 못했어요. ");
+
+        // 2) 인게임 v2
+        if (File.Exists(IngameScenePath))
+        {
+            var ingame = EditorSceneManager.OpenScene(IngameScenePath, OpenSceneMode.Single);
+            int count = 0;
+            foreach (var root in ingame.GetRootGameObjects())
+                foreach (var ui in root.GetComponentsInChildren<RhythmGameUIV2>(true))
+                {
+                    var so = new SerializedObject(ui);
+                    var prop = so.FindProperty("venueText");
+                    if (prop == null) continue;
+                    prop.stringValue = IngameVenueText;
+                    so.ApplyModifiedProperties();
+                    count++;
+                }
+            if (count > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(ingame);
+                EditorSceneManager.SaveScene(ingame);
+                log.Append("인게임 곡 정보 글씨를 '" + IngameVenueText + "'로 바꿨어요.");
+            }
+            else log.Append("인게임 씬에서 RhythmGameUIV2를 찾지 못했어요.");
+        }
+
+        // 원래 열려 있던 씬으로 돌아간다
+        if (!string.IsNullOrEmpty(before) && before != SceneManager.GetActiveScene().path && File.Exists(before))
+            EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
+        Debug.Log("[OTONE] " + log);
+    }
+
+    // ── 홀로그램 판 (시안 v9, C-2) ──
+    private const string IngameFontFolder = "Assets/Art/Fonts/IngameV2/";
+
+    // 이미 만든 곡 선택 v2 화면에 홀로그램 판만 적용한다 (씬을 새로 만들지 않음).
+    // 예전 원형 디스크·스펙트럼 링·진행 링·궤도 링과 바깥 글씨(NOW PREVIEWING, SIG, PREVIEW 시간, BPM 줄)는 지우지 않고 꺼 둔다.
+    // 되돌리려면 HoloPanel 오브젝트를 끄고, HoloStage 등을 다시 켠 뒤 Song Select Controller의 Holo Panel 칸을 비운다.
+    [MenuItem("Tools/CapDemo/리듬게임/곡 선택 홀로그램 판 적용 (시안 v9, 지금 씬에 적용)", priority = 81)]
+    private static void ApplyHoloPanel()
+    {
+        if (!File.Exists(ScenePath))
+        {
+            EditorUtility.DisplayDialog("홀로그램 판", ScenePath + " 씬이 없어요.", "확인");
+            return;
+        }
+        if (SceneManager.GetActiveScene().path != ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+        var canvas = GameObject.Find("SongSelectCanvas");
+        var root = GameObject.Find("Song Select Controller");
+        var controller = root ? root.GetComponent<SongSelectHoloController>() : null;
+        if (!canvas || !controller)
+        {
+            EditorUtility.DisplayDialog("홀로그램 판", "씬에 SongSelectCanvas 또는 Song Select Controller가 없어요. 먼저 '새 곡 선택 화면 만들기 (v2)'를 실행하세요.", "확인");
+            return;
+        }
+        AddHoloPanel(canvas.transform, controller);
+        var scene = SceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeObject = canvas.transform.Find("HoloPanel");
+        Debug.Log("[곡 선택] 홀로그램 판(시안 v9)을 적용하고 씬을 저장했어요. Play를 눌러 확인하세요.");
+    }
+
+    [MenuItem("Tools/CapDemo/리듬게임/곡 선택 재킷 흐림 배경 적용 (시안 v11)", priority = 82)]
+    private static void ApplyJacketBackground()
+    {
+        if (!File.Exists(ScenePath))
+        {
+            EditorUtility.DisplayDialog("재킷 흐림 배경", ScenePath + " 씬이 없어요.", "확인");
+            return;
+        }
+        if (SceneManager.GetActiveScene().path != ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+        var canvas = GameObject.Find("SongSelectCanvas");
+        var root = GameObject.Find("Song Select Controller");
+        var controller = root ? root.GetComponent<SongSelectHoloController>() : null;
+        var bg = canvas ? canvas.transform.Find("Background") : null;
+        if (!bg || !controller)
+        {
+            EditorUtility.DisplayDialog("재킷 흐림 배경", "씬에서 SongSelectCanvas/Background 또는 Song Select Controller를 찾지 못했어요.", "확인");
+            return;
+        }
+        var jb = bg.GetComponent<SongSelectJacketBackground>();
+        if (!jb) jb = Undo.AddComponent<SongSelectJacketBackground>(bg.gameObject);
+        var jso = new SerializedObject(jb);
+        Set(jso, "originalBackground", bg.GetComponent<Image>());
+        jso.ApplyModifiedProperties();
+
+        var cso = new SerializedObject(controller);
+        Set(cso, "jacketBackground", jb);
+        cso.ApplyModifiedProperties();
+
+        var scene = SceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeObject = bg.gameObject;
+        Debug.Log("[곡 선택] 재킷 흐림 배경을 붙이고 씬을 저장했어요. Background의 Use Jacket을 끄면 원래 골목 그림으로 돌아가요.");
+    }
+
+    private static void AddHoloPanel(Transform canvas, SongSelectHoloController controller)
+    {
+        // 판 자리에 있던 예전 것들은 꺼 둔다
+        Transform stage = canvas.Find("HoloStage");
+        foreach (var name in new[] { "HoloStage", "DataText", "PreviewLabel", "PreviewTime", "SongInfo", "NowPreviewing" })
+        {
+            var t = canvas.Find(name);
+            if (!t) continue;
+            Undo.RecordObject(t.gameObject, "홀로그램 판");
+            t.gameObject.SetActive(false);
+        }
+
+        var host = canvas.Find("HoloPanel") as RectTransform;
+        if (!host)
+        {
+            host = NewRect("HoloPanel", canvas);
+            Undo.RegisterCreatedObjectUndo(host.gameObject, "홀로그램 판");
+        }
+        Stretch(host);
+        if (stage) host.SetSiblingIndex(stage.GetSiblingIndex() + 1); // 곡 목록·버튼보다 뒤
+        host.gameObject.SetActive(true);
+
+        var panel = host.GetComponent<SongSelectHoloPanel>();
+        if (!panel) panel = Undo.AddComponent<SongSelectHoloPanel>(host.gameObject);
+        var pso = new SerializedObject(panel);
+        Set(pso, "oxaniumSemiBold", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "Oxanium-SemiBold.ttf"));
+        Set(pso, "oxaniumBold", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "Oxanium-Bold.ttf"));
+        Set(pso, "numberFont", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "SairaCondensed-ExtraBold.ttf"));
+        Set(pso, "notoSansKr", AssetDatabase.LoadAssetAtPath<Font>(IngameFontFolder + "NotoSansKR-Bold.ttf"));
+        Set(pso, "beamSprite", AssetDatabase.LoadAssetAtPath<Sprite>(BeamPath));
+        Set(pso, "padSprite", AssetDatabase.LoadAssetAtPath<Sprite>(DashRingPath));
+        Set(pso, "glowSprite", AssetDatabase.LoadAssetAtPath<Sprite>(DotPath));
+        Set(pso, "noCover", AssetDatabase.LoadAssetAtPath<Texture2D>(NoCoverPath));
+        pso.ApplyModifiedProperties();
+
+        var cso = new SerializedObject(controller);
+        Set(cso, "holoPanel", panel);
+        cso.ApplyModifiedProperties();
+    }
 
     [MenuItem("Tools/CapDemo/리듬게임/새 곡 선택 화면 만들기 (v2)", priority = 80)]
     private static void Create()
@@ -143,6 +337,7 @@ public static class SongSelectV2Menu
         EnsureCamera();
         EnsureEventSystem();
         Build(controller, art);
+        AddHoloPanel(GameObject.Find("SongSelectCanvas").transform, controller); // 시안 v9 기울어진 홀로그램 판
 
         AddScenesToBuildSettings();
         var scene = SceneManager.GetActiveScene();
@@ -196,11 +391,11 @@ public static class SongSelectV2Menu
         var header = NewRect("Header", c);
         Stretch(header);
         M(NewImage("LogoIcon", header, art.wave, Mint).rectTransform, 78, 44, 34, 36);
-        M(NewText("GameTitle", header, art.titleFont, "RE:WRITE", 30, TextMain, TextAlignmentOptions.Left).rectTransform, 125, 38, 170, 46);
-        M(NewImage("TitleSeparator", header, null, MintLine).rectTransform, 284, 47, 2, 26);
+        var gameTitle = NewText("GameTitle", header, art.titleFont, GameTitle, GameTitleSize, TextMain, TextAlignmentOptions.Left);
+        var titleSep = NewImage("TitleSeparator", header, null, MintLine);
         var sub = NewText("Subtitle", header, art.monoFont, "MUSIC ARCHIVE", 16, TextDim, TextAlignmentOptions.Left);
         sub.characterSpacing = 10f;
-        M(sub.rectTransform, 303, 44, 320, 30);
+        LayoutGameTitle(gameTitle, titleSep.rectTransform, sub.rectTransform);
 
         var speed = OptionChip(header, art, "SpeedButton", art.gauge, "배속", "8.5", "F1", 1355, 178, out var speedLabel);
         var sync = OptionChip(header, art, "SyncButton", art.pulse, "싱크", "+12ms", "F2", 1547, 206, out var syncLabel);

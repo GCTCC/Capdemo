@@ -9,7 +9,7 @@ public class GuideData : ContentAsset
     public enum Trigger
     {
         [InspectorName("씬이 열렸을 때")] SceneStart,
-        [InspectorName("특정 NPC 범위 안에 들어갔을 때")] NpcRange,
+        [InspectorName("대화 가능 NPC 범위 안에 들어갔을 때")] NpcRange,
         [InspectorName("구역(ProgressZone)에 들어갔을 때")] ZoneEnter,
         [InspectorName("대화·스토리가 끝났을 때")] DialogueEnd,
         [InspectorName("퀘스트 단계가 바뀌었을 때")] QuestStepChanged,
@@ -23,7 +23,7 @@ public class GuideData : ContentAsset
 
     [Header("언제")]
     [SerializeField] private Trigger trigger = Trigger.NpcRange;
-    [Tooltip("NPC 범위: NPC ID / 구역: ProgressZone ID / 씬이 열렸을 때: 씬 이름(비우면 아무 씬)")]
+    [Tooltip("NPC 범위: NPC ID(비우면 아무 대화 가능 NPC) / 구역: ProgressZone ID / 씬이 열렸을 때: 씬 이름(비우면 아무 씬)")]
     [SerializeField] private string triggerId = "";
     [Tooltip("대화·스토리가 끝났을 때: 그 대화 에셋. 비우면 아무 대화나")]
     [SerializeField] private ScriptableObject triggerDialogue;

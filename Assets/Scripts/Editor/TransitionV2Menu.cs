@@ -9,7 +9,7 @@ public static class TransitionV2Menu
     private const string AssetPath = "Assets/Resources/SongTransitionSettings.asset";
     private const string FontFolder = "Assets/Art/Fonts/IngameV2/";
 
-    [MenuItem("Tools/CapDemo/리듬게임/전환 연출 설정 만들기 (곡 선택 → 인게임, A)", priority = 82)]
+    [MenuItem("Tools/CapDemo/옛 도구/리듬게임/전환 연출 설정 만들기 (곡 선택 → 인게임, A)", priority = 82)]
     public static void Create()
     {
         var settings = AssetDatabase.LoadAssetAtPath<SongTransitionSettings>(AssetPath);

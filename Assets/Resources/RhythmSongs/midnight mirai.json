@@ -1,0 +1,2638 @@
+{
+    "format": "capdemo-neutral-v1",
+    "songId": "mirai_v2_쉬움",
+    "title": "midnight mirai",
+    "initialBpm": 71.0,
+    "musicOffset": 19.412,
+    "bpmEvents": [
+        {
+            "beat": 0.0,
+            "bpm": 71.0
+        },
+        {
+            "beat": 0.248500000000001,
+            "bpm": 131.0
+        },
+        {
+            "beat": 14.28951666666667,
+            "bpm": 130.0
+        },
+        {
+            "beat": 16.28285,
+            "bpm": 130.5
+        },
+        {
+            "beat": 98.2673,
+            "bpm": 132.0
+        },
+        {
+            "beat": 100.2627,
+            "bpm": 130.89999389648438
+        },
+        {
+            "beat": 156.27481,
+            "bpm": 131.0
+        },
+        {
+            "beat": 196.25164333333334,
+            "bpm": 131.5
+        },
+        {
+            "beat": 244.24695166666664,
+            "bpm": 131.89999389648438
+        },
+        {
+            "beat": 281.25589333333337,
+            "bpm": 133.0
+        },
+        {
+            "beat": 284.2661266666667,
+            "bpm": 131.89999389648438
+        }
+    ],
+    "notes": [
+        {
+            "noteId": 0,
+            "lane": 2,
+            "hitTime": 19.2,
+            "endTime": 19.2,
+            "type": "Tap"
+        },
+        {
+            "noteId": 1,
+            "lane": 3,
+            "hitTime": 19.622,
+            "endTime": 19.622,
+            "type": "Tap"
+        },
+        {
+            "noteId": 2,
+            "lane": 4,
+            "hitTime": 20.08,
+            "endTime": 20.08,
+            "type": "Tap"
+        },
+        {
+            "noteId": 3,
+            "lane": 2,
+            "hitTime": 20.309,
+            "endTime": 20.309,
+            "type": "Tap"
+        },
+        {
+            "noteId": 4,
+            "lane": 3,
+            "hitTime": 20.538,
+            "endTime": 20.538,
+            "type": "Tap"
+        },
+        {
+            "noteId": 5,
+            "lane": 1,
+            "hitTime": 20.767,
+            "endTime": 20.767,
+            "type": "Tap"
+        },
+        {
+            "noteId": 6,
+            "lane": 2,
+            "hitTime": 20.996,
+            "endTime": 20.996,
+            "type": "Tap"
+        },
+        {
+            "noteId": 7,
+            "lane": 0,
+            "hitTime": 21.225,
+            "endTime": 21.225,
+            "type": "Tap"
+        },
+        {
+            "noteId": 8,
+            "lane": 3,
+            "hitTime": 21.454,
+            "endTime": 21.912,
+            "type": "Hold"
+        },
+        {
+            "noteId": 9,
+            "lane": 4,
+            "hitTime": 22.141,
+            "endTime": 22.141,
+            "type": "Tap"
+        },
+        {
+            "noteId": 10,
+            "lane": 3,
+            "hitTime": 22.37,
+            "endTime": 22.37,
+            "type": "Tap"
+        },
+        {
+            "noteId": 11,
+            "lane": 5,
+            "hitTime": 22.599,
+            "endTime": 22.599,
+            "type": "Tap"
+        },
+        {
+            "noteId": 12,
+            "lane": 2,
+            "hitTime": 22.828,
+            "endTime": 22.828,
+            "type": "Tap"
+        },
+        {
+            "noteId": 13,
+            "lane": 4,
+            "hitTime": 23.057,
+            "endTime": 23.057,
+            "type": "Tap"
+        },
+        {
+            "noteId": 14,
+            "lane": 1,
+            "hitTime": 23.286,
+            "endTime": 23.629,
+            "type": "Hold"
+        },
+        {
+            "noteId": 15,
+            "lane": 3,
+            "hitTime": 23.744,
+            "endTime": 23.744,
+            "type": "Tap"
+        },
+        {
+            "noteId": 16,
+            "lane": 5,
+            "hitTime": 23.973,
+            "endTime": 23.973,
+            "type": "Tap"
+        },
+        {
+            "noteId": 17,
+            "lane": 0,
+            "hitTime": 24.202,
+            "endTime": 24.202,
+            "type": "Tap"
+        },
+        {
+            "noteId": 18,
+            "lane": 4,
+            "hitTime": 24.66,
+            "endTime": 24.66,
+            "type": "Tap"
+        },
+        {
+            "noteId": 19,
+            "lane": 3,
+            "hitTime": 24.889,
+            "endTime": 24.889,
+            "type": "Tap"
+        },
+        {
+            "noteId": 20,
+            "lane": 5,
+            "hitTime": 25.118,
+            "endTime": 25.576,
+            "type": "Hold"
+        },
+        {
+            "noteId": 21,
+            "lane": 3,
+            "hitTime": 25.805,
+            "endTime": 25.805,
+            "type": "Tap"
+        },
+        {
+            "noteId": 22,
+            "lane": 1,
+            "hitTime": 26.053,
+            "endTime": 26.053,
+            "type": "Tap"
+        },
+        {
+            "noteId": 23,
+            "lane": 5,
+            "hitTime": 26.283,
+            "endTime": 26.283,
+            "type": "Tap"
+        },
+        {
+            "noteId": 24,
+            "lane": 4,
+            "hitTime": 26.514,
+            "endTime": 26.514,
+            "type": "Tap"
+        },
+        {
+            "noteId": 25,
+            "lane": 2,
+            "hitTime": 26.745,
+            "endTime": 26.745,
+            "type": "Tap"
+        },
+        {
+            "noteId": 26,
+            "lane": 3,
+            "hitTime": 26.973,
+            "endTime": 27.202,
+            "type": "Hold"
+        },
+        {
+            "noteId": 27,
+            "lane": 1,
+            "hitTime": 27.432,
+            "endTime": 27.432,
+            "type": "Tap"
+        },
+        {
+            "noteId": 28,
+            "lane": 0,
+            "hitTime": 27.892,
+            "endTime": 28.352,
+            "type": "Hold"
+        },
+        {
+            "noteId": 29,
+            "lane": 1,
+            "hitTime": 28.812,
+            "endTime": 29.271,
+            "type": "Hold"
+        },
+        {
+            "noteId": 30,
+            "lane": 3,
+            "hitTime": 29.501,
+            "endTime": 29.501,
+            "type": "Tap"
+        },
+        {
+            "noteId": 31,
+            "lane": 0,
+            "hitTime": 29.731,
+            "endTime": 29.731,
+            "type": "Tap"
+        },
+        {
+            "noteId": 32,
+            "lane": 2,
+            "hitTime": 29.961,
+            "endTime": 29.961,
+            "type": "Tap"
+        },
+        {
+            "noteId": 33,
+            "lane": 1,
+            "hitTime": 30.191,
+            "endTime": 30.191,
+            "type": "Tap"
+        },
+        {
+            "noteId": 34,
+            "lane": 5,
+            "hitTime": 30.421,
+            "endTime": 30.421,
+            "type": "Tap"
+        },
+        {
+            "noteId": 35,
+            "lane": 0,
+            "hitTime": 30.651,
+            "endTime": 31.11,
+            "type": "Hold"
+        },
+        {
+            "noteId": 36,
+            "lane": 2,
+            "hitTime": 31.57,
+            "endTime": 32.03,
+            "type": "Hold"
+        },
+        {
+            "noteId": 37,
+            "lane": 5,
+            "hitTime": 32.26,
+            "endTime": 32.26,
+            "type": "Tap"
+        },
+        {
+            "noteId": 38,
+            "lane": 1,
+            "hitTime": 32.49,
+            "endTime": 32.49,
+            "type": "Tap"
+        },
+        {
+            "noteId": 39,
+            "lane": 4,
+            "hitTime": 32.72,
+            "endTime": 32.72,
+            "type": "Tap"
+        },
+        {
+            "noteId": 40,
+            "lane": 3,
+            "hitTime": 32.95,
+            "endTime": 32.95,
+            "type": "Tap"
+        },
+        {
+            "noteId": 41,
+            "lane": 2,
+            "hitTime": 33.179,
+            "endTime": 33.179,
+            "type": "Tap"
+        },
+        {
+            "noteId": 42,
+            "lane": 5,
+            "hitTime": 33.409,
+            "endTime": 33.409,
+            "type": "Tap"
+        },
+        {
+            "noteId": 43,
+            "lane": 1,
+            "hitTime": 33.639,
+            "endTime": 33.639,
+            "type": "Tap"
+        },
+        {
+            "noteId": 44,
+            "lane": 3,
+            "hitTime": 33.869,
+            "endTime": 33.869,
+            "type": "Tap"
+        },
+        {
+            "noteId": 45,
+            "lane": 3,
+            "hitTime": 34.329,
+            "endTime": 34.329,
+            "type": "Tap"
+        },
+        {
+            "noteId": 46,
+            "lane": 2,
+            "hitTime": 34.789,
+            "endTime": 34.789,
+            "type": "Tap"
+        },
+        {
+            "noteId": 47,
+            "lane": 4,
+            "hitTime": 35.018,
+            "endTime": 35.018,
+            "type": "Tap"
+        },
+        {
+            "noteId": 48,
+            "lane": 0,
+            "hitTime": 35.248,
+            "endTime": 35.248,
+            "type": "Tap"
+        },
+        {
+            "noteId": 49,
+            "lane": 3,
+            "hitTime": 35.478,
+            "endTime": 35.478,
+            "type": "Tap"
+        },
+        {
+            "noteId": 50,
+            "lane": 2,
+            "hitTime": 35.708,
+            "endTime": 35.708,
+            "type": "Tap"
+        },
+        {
+            "noteId": 51,
+            "lane": 4,
+            "hitTime": 35.938,
+            "endTime": 36.398,
+            "type": "Hold"
+        },
+        {
+            "noteId": 52,
+            "lane": 2,
+            "hitTime": 36.628,
+            "endTime": 36.628,
+            "type": "Tap"
+        },
+        {
+            "noteId": 53,
+            "lane": 3,
+            "hitTime": 36.858,
+            "endTime": 37.317,
+            "type": "Hold"
+        },
+        {
+            "noteId": 54,
+            "lane": 2,
+            "hitTime": 37.547,
+            "endTime": 37.547,
+            "type": "Tap"
+        },
+        {
+            "noteId": 55,
+            "lane": 4,
+            "hitTime": 37.777,
+            "endTime": 37.777,
+            "type": "Tap"
+        },
+        {
+            "noteId": 56,
+            "lane": 1,
+            "hitTime": 38.007,
+            "endTime": 38.467,
+            "type": "Hold"
+        },
+        {
+            "noteId": 57,
+            "lane": 3,
+            "hitTime": 38.697,
+            "endTime": 39.156,
+            "type": "Hold"
+        },
+        {
+            "noteId": 58,
+            "lane": 2,
+            "hitTime": 39.386,
+            "endTime": 39.386,
+            "type": "Tap"
+        },
+        {
+            "noteId": 59,
+            "lane": 1,
+            "hitTime": 39.616,
+            "endTime": 40.306,
+            "type": "Hold"
+        },
+        {
+            "noteId": 60,
+            "lane": 0,
+            "hitTime": 40.536,
+            "endTime": 40.995,
+            "type": "Hold"
+        },
+        {
+            "noteId": 61,
+            "lane": 2,
+            "hitTime": 41.225,
+            "endTime": 41.225,
+            "type": "Tap"
+        },
+        {
+            "noteId": 62,
+            "lane": 3,
+            "hitTime": 41.455,
+            "endTime": 41.915,
+            "type": "Hold"
+        },
+        {
+            "noteId": 63,
+            "lane": 4,
+            "hitTime": 42.145,
+            "endTime": 42.145,
+            "type": "Tap"
+        },
+        {
+            "noteId": 64,
+            "lane": 0,
+            "hitTime": 42.375,
+            "endTime": 43.064,
+            "type": "Hold"
+        },
+        {
+            "noteId": 65,
+            "lane": 2,
+            "hitTime": 43.294,
+            "endTime": 43.294,
+            "type": "Tap"
+        },
+        {
+            "noteId": 66,
+            "lane": 4,
+            "hitTime": 43.524,
+            "endTime": 43.524,
+            "type": "Tap"
+        },
+        {
+            "noteId": 67,
+            "lane": 1,
+            "hitTime": 43.754,
+            "endTime": 43.754,
+            "type": "Tap"
+        },
+        {
+            "noteId": 68,
+            "lane": 3,
+            "hitTime": 43.984,
+            "endTime": 43.984,
+            "type": "Tap"
+        },
+        {
+            "noteId": 69,
+            "lane": 0,
+            "hitTime": 44.214,
+            "endTime": 44.674,
+            "type": "Hold"
+        },
+        {
+            "noteId": 70,
+            "lane": 1,
+            "hitTime": 44.904,
+            "endTime": 44.904,
+            "type": "Tap"
+        },
+        {
+            "noteId": 71,
+            "lane": 3,
+            "hitTime": 45.133,
+            "endTime": 46.743,
+            "type": "Hold"
+        },
+        {
+            "noteId": 72,
+            "lane": 5,
+            "hitTime": 47.202,
+            "endTime": 48.582,
+            "type": "Hold"
+        },
+        {
+            "noteId": 73,
+            "lane": 2,
+            "hitTime": 49.041,
+            "endTime": 49.041,
+            "type": "Tap"
+        },
+        {
+            "noteId": 74,
+            "lane": 1,
+            "hitTime": 49.501,
+            "endTime": 49.501,
+            "type": "Tap"
+        },
+        {
+            "noteId": 75,
+            "lane": 0,
+            "hitTime": 49.961,
+            "endTime": 49.961,
+            "type": "Tap"
+        },
+        {
+            "noteId": 76,
+            "lane": 2,
+            "hitTime": 50.191,
+            "endTime": 50.191,
+            "type": "Tap"
+        },
+        {
+            "noteId": 77,
+            "lane": 3,
+            "hitTime": 50.421,
+            "endTime": 50.421,
+            "type": "Tap"
+        },
+        {
+            "noteId": 78,
+            "lane": 5,
+            "hitTime": 50.651,
+            "endTime": 51.8,
+            "type": "Hold"
+        },
+        {
+            "noteId": 79,
+            "lane": 2,
+            "hitTime": 52.26,
+            "endTime": 52.26,
+            "type": "Tap"
+        },
+        {
+            "noteId": 80,
+            "lane": 3,
+            "hitTime": 52.49,
+            "endTime": 55.938,
+            "type": "Hold"
+        },
+        {
+            "noteId": 81,
+            "lane": 4,
+            "hitTime": 56.168,
+            "endTime": 56.168,
+            "type": "Tap"
+        },
+        {
+            "noteId": 82,
+            "lane": 2,
+            "hitTime": 56.398,
+            "endTime": 56.398,
+            "type": "Tap"
+        },
+        {
+            "noteId": 83,
+            "lane": 0,
+            "hitTime": 56.858,
+            "endTime": 56.858,
+            "type": "Tap"
+        },
+        {
+            "noteId": 84,
+            "lane": 1,
+            "hitTime": 57.087,
+            "endTime": 57.087,
+            "type": "Tap"
+        },
+        {
+            "noteId": 85,
+            "lane": 2,
+            "hitTime": 57.317,
+            "endTime": 57.317,
+            "type": "Tap"
+        },
+        {
+            "noteId": 86,
+            "lane": 3,
+            "hitTime": 57.547,
+            "endTime": 57.547,
+            "type": "Tap"
+        },
+        {
+            "noteId": 87,
+            "lane": 4,
+            "hitTime": 57.777,
+            "endTime": 57.777,
+            "type": "Tap"
+        },
+        {
+            "noteId": 88,
+            "lane": 5,
+            "hitTime": 58.007,
+            "endTime": 58.467,
+            "type": "Hold"
+        },
+        {
+            "noteId": 89,
+            "lane": 2,
+            "hitTime": 58.927,
+            "endTime": 59.386,
+            "type": "Hold"
+        },
+        {
+            "noteId": 90,
+            "lane": 4,
+            "hitTime": 59.846,
+            "endTime": 59.846,
+            "type": "Tap"
+        },
+        {
+            "noteId": 91,
+            "lane": 2,
+            "hitTime": 60.306,
+            "endTime": 60.306,
+            "type": "Tap"
+        },
+        {
+            "noteId": 92,
+            "lane": 0,
+            "hitTime": 60.536,
+            "endTime": 60.536,
+            "type": "Tap"
+        },
+        {
+            "noteId": 93,
+            "lane": 2,
+            "hitTime": 60.766,
+            "endTime": 60.766,
+            "type": "Tap"
+        },
+        {
+            "noteId": 94,
+            "lane": 0,
+            "hitTime": 60.995,
+            "endTime": 60.995,
+            "type": "Tap"
+        },
+        {
+            "noteId": 95,
+            "lane": 2,
+            "hitTime": 61.225,
+            "endTime": 61.225,
+            "type": "Tap"
+        },
+        {
+            "noteId": 96,
+            "lane": 0,
+            "hitTime": 61.455,
+            "endTime": 61.455,
+            "type": "Tap"
+        },
+        {
+            "noteId": 97,
+            "lane": 2,
+            "hitTime": 61.685,
+            "endTime": 61.685,
+            "type": "Tap"
+        },
+        {
+            "noteId": 98,
+            "lane": 0,
+            "hitTime": 61.915,
+            "endTime": 62.375,
+            "type": "Hold"
+        },
+        {
+            "noteId": 99,
+            "lane": 1,
+            "hitTime": 62.835,
+            "endTime": 63.294,
+            "type": "Hold"
+        },
+        {
+            "noteId": 100,
+            "lane": 3,
+            "hitTime": 63.754,
+            "endTime": 63.754,
+            "type": "Tap"
+        },
+        {
+            "noteId": 101,
+            "lane": 1,
+            "hitTime": 64.214,
+            "endTime": 64.214,
+            "type": "Tap"
+        },
+        {
+            "noteId": 102,
+            "lane": 4,
+            "hitTime": 64.667,
+            "endTime": 64.667,
+            "type": "Tap"
+        },
+        {
+            "noteId": 103,
+            "lane": 1,
+            "hitTime": 65.121,
+            "endTime": 65.121,
+            "type": "Tap"
+        },
+        {
+            "noteId": 104,
+            "lane": 4,
+            "hitTime": 65.574,
+            "endTime": 65.574,
+            "type": "Tap"
+        },
+        {
+            "noteId": 105,
+            "lane": 1,
+            "hitTime": 66.032,
+            "endTime": 66.032,
+            "type": "Tap"
+        },
+        {
+            "noteId": 106,
+            "lane": 1,
+            "hitTime": 66.49,
+            "endTime": 66.49,
+            "type": "Tap"
+        },
+        {
+            "noteId": 107,
+            "lane": 3,
+            "hitTime": 66.949,
+            "endTime": 66.949,
+            "type": "Tap"
+        },
+        {
+            "noteId": 108,
+            "lane": 2,
+            "hitTime": 67.407,
+            "endTime": 67.407,
+            "type": "Tap"
+        },
+        {
+            "noteId": 109,
+            "lane": 3,
+            "hitTime": 67.865,
+            "endTime": 67.865,
+            "type": "Tap"
+        },
+        {
+            "noteId": 110,
+            "lane": 1,
+            "hitTime": 68.324,
+            "endTime": 68.324,
+            "type": "Tap"
+        },
+        {
+            "noteId": 111,
+            "lane": 3,
+            "hitTime": 68.782,
+            "endTime": 68.782,
+            "type": "Tap"
+        },
+        {
+            "noteId": 112,
+            "lane": 1,
+            "hitTime": 69.24,
+            "endTime": 69.24,
+            "type": "Tap"
+        },
+        {
+            "noteId": 113,
+            "lane": 4,
+            "hitTime": 69.699,
+            "endTime": 69.699,
+            "type": "Tap"
+        },
+        {
+            "noteId": 114,
+            "lane": 4,
+            "hitTime": 70.157,
+            "endTime": 70.157,
+            "type": "Tap"
+        },
+        {
+            "noteId": 115,
+            "lane": 2,
+            "hitTime": 70.616,
+            "endTime": 70.616,
+            "type": "Tap"
+        },
+        {
+            "noteId": 116,
+            "lane": 3,
+            "hitTime": 71.074,
+            "endTime": 71.074,
+            "type": "Tap"
+        },
+        {
+            "noteId": 117,
+            "lane": 1,
+            "hitTime": 71.532,
+            "endTime": 71.532,
+            "type": "Tap"
+        },
+        {
+            "noteId": 118,
+            "lane": 2,
+            "hitTime": 71.991,
+            "endTime": 71.991,
+            "type": "Tap"
+        },
+        {
+            "noteId": 119,
+            "lane": 3,
+            "hitTime": 72.449,
+            "endTime": 72.449,
+            "type": "Tap"
+        },
+        {
+            "noteId": 120,
+            "lane": 2,
+            "hitTime": 72.907,
+            "endTime": 72.907,
+            "type": "Tap"
+        },
+        {
+            "noteId": 121,
+            "lane": 3,
+            "hitTime": 73.366,
+            "endTime": 73.366,
+            "type": "Tap"
+        },
+        {
+            "noteId": 122,
+            "lane": 1,
+            "hitTime": 73.824,
+            "endTime": 73.824,
+            "type": "Tap"
+        },
+        {
+            "noteId": 123,
+            "lane": 3,
+            "hitTime": 74.282,
+            "endTime": 74.282,
+            "type": "Tap"
+        },
+        {
+            "noteId": 124,
+            "lane": 2,
+            "hitTime": 74.741,
+            "endTime": 74.741,
+            "type": "Tap"
+        },
+        {
+            "noteId": 125,
+            "lane": 3,
+            "hitTime": 75.199,
+            "endTime": 75.199,
+            "type": "Tap"
+        },
+        {
+            "noteId": 126,
+            "lane": 5,
+            "hitTime": 75.658,
+            "endTime": 75.658,
+            "type": "Tap"
+        },
+        {
+            "noteId": 127,
+            "lane": 3,
+            "hitTime": 76.116,
+            "endTime": 76.116,
+            "type": "Tap"
+        },
+        {
+            "noteId": 128,
+            "lane": 2,
+            "hitTime": 76.574,
+            "endTime": 76.574,
+            "type": "Tap"
+        },
+        {
+            "noteId": 129,
+            "lane": 3,
+            "hitTime": 77.033,
+            "endTime": 77.033,
+            "type": "Tap"
+        },
+        {
+            "noteId": 130,
+            "lane": 0,
+            "hitTime": 77.491,
+            "endTime": 77.491,
+            "type": "Tap"
+        },
+        {
+            "noteId": 131,
+            "lane": 5,
+            "hitTime": 77.72,
+            "endTime": 77.72,
+            "type": "Tap"
+        },
+        {
+            "noteId": 132,
+            "lane": 1,
+            "hitTime": 77.949,
+            "endTime": 77.949,
+            "type": "Tap"
+        },
+        {
+            "noteId": 133,
+            "lane": 4,
+            "hitTime": 78.179,
+            "endTime": 78.179,
+            "type": "Tap"
+        },
+        {
+            "noteId": 134,
+            "lane": 3,
+            "hitTime": 78.408,
+            "endTime": 78.408,
+            "type": "Tap"
+        },
+        {
+            "noteId": 135,
+            "lane": 4,
+            "hitTime": 78.866,
+            "endTime": 78.866,
+            "type": "Tap"
+        },
+        {
+            "noteId": 136,
+            "lane": 2,
+            "hitTime": 79.324,
+            "endTime": 79.324,
+            "type": "Tap"
+        },
+        {
+            "noteId": 137,
+            "lane": 4,
+            "hitTime": 79.783,
+            "endTime": 79.783,
+            "type": "Tap"
+        },
+        {
+            "noteId": 138,
+            "lane": 3,
+            "hitTime": 80.241,
+            "endTime": 80.241,
+            "type": "Tap"
+        },
+        {
+            "noteId": 139,
+            "lane": 4,
+            "hitTime": 80.7,
+            "endTime": 80.7,
+            "type": "Tap"
+        },
+        {
+            "noteId": 140,
+            "lane": 2,
+            "hitTime": 81.158,
+            "endTime": 81.158,
+            "type": "Tap"
+        },
+        {
+            "noteId": 141,
+            "lane": 4,
+            "hitTime": 81.616,
+            "endTime": 81.616,
+            "type": "Tap"
+        },
+        {
+            "noteId": 142,
+            "lane": 1,
+            "hitTime": 82.075,
+            "endTime": 82.075,
+            "type": "Tap"
+        },
+        {
+            "noteId": 143,
+            "lane": 1,
+            "hitTime": 82.533,
+            "endTime": 82.533,
+            "type": "Tap"
+        },
+        {
+            "noteId": 144,
+            "lane": 3,
+            "hitTime": 82.991,
+            "endTime": 82.991,
+            "type": "Tap"
+        },
+        {
+            "noteId": 145,
+            "lane": 1,
+            "hitTime": 83.45,
+            "endTime": 83.45,
+            "type": "Tap"
+        },
+        {
+            "noteId": 146,
+            "lane": 3,
+            "hitTime": 83.679,
+            "endTime": 83.679,
+            "type": "Tap"
+        },
+        {
+            "noteId": 147,
+            "lane": 1,
+            "hitTime": 84.137,
+            "endTime": 84.137,
+            "type": "Tap"
+        },
+        {
+            "noteId": 148,
+            "lane": 2,
+            "hitTime": 84.366,
+            "endTime": 84.366,
+            "type": "Tap"
+        },
+        {
+            "noteId": 149,
+            "lane": 3,
+            "hitTime": 84.596,
+            "endTime": 85.054,
+            "type": "Hold"
+        },
+        {
+            "noteId": 150,
+            "lane": 4,
+            "hitTime": 85.283,
+            "endTime": 85.283,
+            "type": "Tap"
+        },
+        {
+            "noteId": 151,
+            "lane": 5,
+            "hitTime": 85.742,
+            "endTime": 85.742,
+            "type": "Tap"
+        },
+        {
+            "noteId": 152,
+            "lane": 5,
+            "hitTime": 86.2,
+            "endTime": 86.2,
+            "type": "Tap"
+        },
+        {
+            "noteId": 153,
+            "lane": 5,
+            "hitTime": 86.658,
+            "endTime": 86.658,
+            "type": "Tap"
+        },
+        {
+            "noteId": 154,
+            "lane": 5,
+            "hitTime": 87.117,
+            "endTime": 87.117,
+            "type": "Tap"
+        },
+        {
+            "noteId": 155,
+            "lane": 2,
+            "hitTime": 87.575,
+            "endTime": 87.575,
+            "type": "Tap"
+        },
+        {
+            "noteId": 156,
+            "lane": 2,
+            "hitTime": 88.033,
+            "endTime": 88.033,
+            "type": "Tap"
+        },
+        {
+            "noteId": 157,
+            "lane": 2,
+            "hitTime": 88.492,
+            "endTime": 88.492,
+            "type": "Tap"
+        },
+        {
+            "noteId": 158,
+            "lane": 2,
+            "hitTime": 88.95,
+            "endTime": 88.95,
+            "type": "Tap"
+        },
+        {
+            "noteId": 159,
+            "lane": 3,
+            "hitTime": 89.408,
+            "endTime": 89.408,
+            "type": "Tap"
+        },
+        {
+            "noteId": 160,
+            "lane": 3,
+            "hitTime": 89.867,
+            "endTime": 89.867,
+            "type": "Tap"
+        },
+        {
+            "noteId": 161,
+            "lane": 3,
+            "hitTime": 90.325,
+            "endTime": 90.325,
+            "type": "Tap"
+        },
+        {
+            "noteId": 162,
+            "lane": 3,
+            "hitTime": 90.784,
+            "endTime": 90.784,
+            "type": "Tap"
+        },
+        {
+            "noteId": 163,
+            "lane": 0,
+            "hitTime": 91.248,
+            "endTime": 91.248,
+            "type": "Tap"
+        },
+        {
+            "noteId": 164,
+            "lane": 2,
+            "hitTime": 91.477,
+            "endTime": 91.477,
+            "type": "Tap"
+        },
+        {
+            "noteId": 165,
+            "lane": 4,
+            "hitTime": 91.706,
+            "endTime": 91.706,
+            "type": "Tap"
+        },
+        {
+            "noteId": 166,
+            "lane": 1,
+            "hitTime": 91.935,
+            "endTime": 91.935,
+            "type": "Tap"
+        },
+        {
+            "noteId": 167,
+            "lane": 3,
+            "hitTime": 92.164,
+            "endTime": 92.622,
+            "type": "Hold"
+        },
+        {
+            "noteId": 168,
+            "lane": 4,
+            "hitTime": 93.08,
+            "endTime": 93.08,
+            "type": "Tap"
+        },
+        {
+            "noteId": 169,
+            "lane": 5,
+            "hitTime": 93.996,
+            "endTime": 93.996,
+            "type": "Tap"
+        },
+        {
+            "noteId": 170,
+            "lane": 3,
+            "hitTime": 94.225,
+            "endTime": 94.225,
+            "type": "Tap"
+        },
+        {
+            "noteId": 171,
+            "lane": 1,
+            "hitTime": 94.454,
+            "endTime": 94.454,
+            "type": "Tap"
+        },
+        {
+            "noteId": 172,
+            "lane": 3,
+            "hitTime": 94.683,
+            "endTime": 94.683,
+            "type": "Tap"
+        },
+        {
+            "noteId": 173,
+            "lane": 1,
+            "hitTime": 95.026,
+            "endTime": 95.026,
+            "type": "Tap"
+        },
+        {
+            "noteId": 174,
+            "lane": 4,
+            "hitTime": 95.37,
+            "endTime": 95.37,
+            "type": "Tap"
+        },
+        {
+            "noteId": 175,
+            "lane": 1,
+            "hitTime": 95.713,
+            "endTime": 95.713,
+            "type": "Tap"
+        },
+        {
+            "noteId": 176,
+            "lane": 4,
+            "hitTime": 96.057,
+            "endTime": 96.057,
+            "type": "Tap"
+        },
+        {
+            "noteId": 177,
+            "lane": 3,
+            "hitTime": 96.286,
+            "endTime": 96.744,
+            "type": "Hold"
+        },
+        {
+            "noteId": 178,
+            "lane": 5,
+            "hitTime": 97.202,
+            "endTime": 97.66,
+            "type": "Hold"
+        },
+        {
+            "noteId": 179,
+            "lane": 2,
+            "hitTime": 97.889,
+            "endTime": 97.889,
+            "type": "Tap"
+        },
+        {
+            "noteId": 180,
+            "lane": 3,
+            "hitTime": 98.118,
+            "endTime": 98.118,
+            "type": "Tap"
+        },
+        {
+            "noteId": 181,
+            "lane": 4,
+            "hitTime": 98.347,
+            "endTime": 99.95,
+            "type": "Hold"
+        },
+        {
+            "noteId": 182,
+            "lane": 3,
+            "hitTime": 100.064,
+            "endTime": 100.064,
+            "type": "Tap"
+        },
+        {
+            "noteId": 183,
+            "lane": 2,
+            "hitTime": 100.408,
+            "endTime": 100.408,
+            "type": "Tap"
+        },
+        {
+            "noteId": 184,
+            "lane": 3,
+            "hitTime": 100.866,
+            "endTime": 100.866,
+            "type": "Tap"
+        },
+        {
+            "noteId": 185,
+            "lane": 4,
+            "hitTime": 101.324,
+            "endTime": 101.324,
+            "type": "Tap"
+        },
+        {
+            "noteId": 186,
+            "lane": 2,
+            "hitTime": 101.553,
+            "endTime": 101.553,
+            "type": "Tap"
+        },
+        {
+            "noteId": 187,
+            "lane": 3,
+            "hitTime": 101.782,
+            "endTime": 101.782,
+            "type": "Tap"
+        },
+        {
+            "noteId": 188,
+            "lane": 1,
+            "hitTime": 102.24,
+            "endTime": 102.24,
+            "type": "Tap"
+        },
+        {
+            "noteId": 189,
+            "lane": 2,
+            "hitTime": 102.698,
+            "endTime": 102.698,
+            "type": "Tap"
+        },
+        {
+            "noteId": 190,
+            "lane": 1,
+            "hitTime": 103.156,
+            "endTime": 103.156,
+            "type": "Tap"
+        },
+        {
+            "noteId": 191,
+            "lane": 3,
+            "hitTime": 103.385,
+            "endTime": 103.385,
+            "type": "Tap"
+        },
+        {
+            "noteId": 192,
+            "lane": 2,
+            "hitTime": 103.614,
+            "endTime": 103.614,
+            "type": "Tap"
+        },
+        {
+            "noteId": 193,
+            "lane": 1,
+            "hitTime": 104.072,
+            "endTime": 104.53,
+            "type": "Hold"
+        },
+        {
+            "noteId": 194,
+            "lane": 2,
+            "hitTime": 104.988,
+            "endTime": 105.446,
+            "type": "Hold"
+        },
+        {
+            "noteId": 195,
+            "lane": 0,
+            "hitTime": 105.904,
+            "endTime": 105.904,
+            "type": "Tap"
+        },
+        {
+            "noteId": 196,
+            "lane": 2,
+            "hitTime": 106.133,
+            "endTime": 106.133,
+            "type": "Tap"
+        },
+        {
+            "noteId": 197,
+            "lane": 3,
+            "hitTime": 106.362,
+            "endTime": 106.362,
+            "type": "Tap"
+        },
+        {
+            "noteId": 198,
+            "lane": 5,
+            "hitTime": 106.591,
+            "endTime": 106.591,
+            "type": "Tap"
+        },
+        {
+            "noteId": 199,
+            "lane": 0,
+            "hitTime": 106.82,
+            "endTime": 106.82,
+            "type": "Tap"
+        },
+        {
+            "noteId": 200,
+            "lane": 2,
+            "hitTime": 107.049,
+            "endTime": 107.049,
+            "type": "Tap"
+        },
+        {
+            "noteId": 201,
+            "lane": 4,
+            "hitTime": 107.278,
+            "endTime": 107.278,
+            "type": "Tap"
+        },
+        {
+            "noteId": 202,
+            "lane": 1,
+            "hitTime": 107.736,
+            "endTime": 110.014,
+            "type": "Hold"
+        },
+        {
+            "noteId": 203,
+            "lane": 4,
+            "hitTime": 110.242,
+            "endTime": 110.242,
+            "type": "Tap"
+        },
+        {
+            "noteId": 204,
+            "lane": 4,
+            "hitTime": 110.47,
+            "endTime": 110.926,
+            "type": "Hold"
+        },
+        {
+            "noteId": 205,
+            "lane": 3,
+            "hitTime": 111.383,
+            "endTime": 111.839,
+            "type": "Hold"
+        },
+        {
+            "noteId": 206,
+            "lane": 2,
+            "hitTime": 112.295,
+            "endTime": 112.751,
+            "type": "Hold"
+        },
+        {
+            "noteId": 207,
+            "lane": 1,
+            "hitTime": 113.208,
+            "endTime": 113.664,
+            "type": "Hold"
+        },
+        {
+            "noteId": 208,
+            "lane": 3,
+            "hitTime": 113.892,
+            "endTime": 113.892,
+            "type": "Tap"
+        },
+        {
+            "noteId": 209,
+            "lane": 2,
+            "hitTime": 114.12,
+            "endTime": 114.12,
+            "type": "Tap"
+        },
+        {
+            "noteId": 210,
+            "lane": 1,
+            "hitTime": 114.348,
+            "endTime": 114.348,
+            "type": "Tap"
+        },
+        {
+            "noteId": 211,
+            "lane": 5,
+            "hitTime": 114.577,
+            "endTime": 114.577,
+            "type": "Tap"
+        },
+        {
+            "noteId": 212,
+            "lane": 3,
+            "hitTime": 114.805,
+            "endTime": 114.805,
+            "type": "Tap"
+        },
+        {
+            "noteId": 213,
+            "lane": 0,
+            "hitTime": 115.033,
+            "endTime": 115.489,
+            "type": "Hold"
+        },
+        {
+            "noteId": 214,
+            "lane": 5,
+            "hitTime": 115.717,
+            "endTime": 116.402,
+            "type": "Hold"
+        },
+        {
+            "noteId": 215,
+            "lane": 3,
+            "hitTime": 117.314,
+            "endTime": 117.314,
+            "type": "Tap"
+        },
+        {
+            "noteId": 216,
+            "lane": 0,
+            "hitTime": 117.542,
+            "endTime": 118.227,
+            "type": "Hold"
+        },
+        {
+            "noteId": 217,
+            "lane": 1,
+            "hitTime": 118.683,
+            "endTime": 118.683,
+            "type": "Tap"
+        },
+        {
+            "noteId": 218,
+            "lane": 1,
+            "hitTime": 118.911,
+            "endTime": 118.911,
+            "type": "Tap"
+        },
+        {
+            "noteId": 219,
+            "lane": 4,
+            "hitTime": 119.139,
+            "endTime": 119.139,
+            "type": "Tap"
+        },
+        {
+            "noteId": 220,
+            "lane": 4,
+            "hitTime": 119.367,
+            "endTime": 119.367,
+            "type": "Tap"
+        },
+        {
+            "noteId": 221,
+            "lane": 2,
+            "hitTime": 119.596,
+            "endTime": 119.596,
+            "type": "Tap"
+        },
+        {
+            "noteId": 222,
+            "lane": 2,
+            "hitTime": 119.824,
+            "endTime": 119.824,
+            "type": "Tap"
+        },
+        {
+            "noteId": 223,
+            "lane": 0,
+            "hitTime": 120.052,
+            "endTime": 120.052,
+            "type": "Tap"
+        },
+        {
+            "noteId": 224,
+            "lane": 5,
+            "hitTime": 120.28,
+            "endTime": 120.28,
+            "type": "Tap"
+        },
+        {
+            "noteId": 225,
+            "lane": 1,
+            "hitTime": 120.508,
+            "endTime": 120.508,
+            "type": "Tap"
+        },
+        {
+            "noteId": 226,
+            "lane": 4,
+            "hitTime": 120.736,
+            "endTime": 120.736,
+            "type": "Tap"
+        },
+        {
+            "noteId": 227,
+            "lane": 1,
+            "hitTime": 120.964,
+            "endTime": 120.964,
+            "type": "Tap"
+        },
+        {
+            "noteId": 228,
+            "lane": 4,
+            "hitTime": 121.192,
+            "endTime": 121.192,
+            "type": "Tap"
+        },
+        {
+            "noteId": 229,
+            "lane": 1,
+            "hitTime": 121.421,
+            "endTime": 121.421,
+            "type": "Tap"
+        },
+        {
+            "noteId": 230,
+            "lane": 4,
+            "hitTime": 121.649,
+            "endTime": 121.649,
+            "type": "Tap"
+        },
+        {
+            "noteId": 231,
+            "lane": 2,
+            "hitTime": 121.877,
+            "endTime": 121.877,
+            "type": "Tap"
+        },
+        {
+            "noteId": 232,
+            "lane": 3,
+            "hitTime": 122.333,
+            "endTime": 122.333,
+            "type": "Tap"
+        },
+        {
+            "noteId": 233,
+            "lane": 2,
+            "hitTime": 122.789,
+            "endTime": 122.789,
+            "type": "Tap"
+        },
+        {
+            "noteId": 234,
+            "lane": 3,
+            "hitTime": 123.246,
+            "endTime": 123.246,
+            "type": "Tap"
+        },
+        {
+            "noteId": 235,
+            "lane": 2,
+            "hitTime": 123.702,
+            "endTime": 123.702,
+            "type": "Tap"
+        },
+        {
+            "noteId": 236,
+            "lane": 4,
+            "hitTime": 124.158,
+            "endTime": 124.158,
+            "type": "Tap"
+        },
+        {
+            "noteId": 237,
+            "lane": 1,
+            "hitTime": 124.386,
+            "endTime": 124.386,
+            "type": "Tap"
+        },
+        {
+            "noteId": 238,
+            "lane": 3,
+            "hitTime": 124.615,
+            "endTime": 124.615,
+            "type": "Tap"
+        },
+        {
+            "noteId": 239,
+            "lane": 0,
+            "hitTime": 124.843,
+            "endTime": 124.843,
+            "type": "Tap"
+        },
+        {
+            "noteId": 240,
+            "lane": 2,
+            "hitTime": 125.071,
+            "endTime": 125.071,
+            "type": "Tap"
+        },
+        {
+            "noteId": 241,
+            "lane": 4,
+            "hitTime": 125.299,
+            "endTime": 125.299,
+            "type": "Tap"
+        },
+        {
+            "noteId": 242,
+            "lane": 1,
+            "hitTime": 125.527,
+            "endTime": 125.527,
+            "type": "Tap"
+        },
+        {
+            "noteId": 243,
+            "lane": 5,
+            "hitTime": 125.755,
+            "endTime": 125.755,
+            "type": "Tap"
+        },
+        {
+            "noteId": 244,
+            "lane": 2,
+            "hitTime": 125.983,
+            "endTime": 125.983,
+            "type": "Tap"
+        },
+        {
+            "noteId": 245,
+            "lane": 5,
+            "hitTime": 126.44,
+            "endTime": 126.44,
+            "type": "Tap"
+        },
+        {
+            "noteId": 246,
+            "lane": 2,
+            "hitTime": 126.896,
+            "endTime": 126.896,
+            "type": "Tap"
+        },
+        {
+            "noteId": 247,
+            "lane": 3,
+            "hitTime": 127.352,
+            "endTime": 127.352,
+            "type": "Tap"
+        },
+        {
+            "noteId": 248,
+            "lane": 4,
+            "hitTime": 127.808,
+            "endTime": 127.808,
+            "type": "Tap"
+        },
+        {
+            "noteId": 249,
+            "lane": 2,
+            "hitTime": 128.265,
+            "endTime": 128.265,
+            "type": "Tap"
+        },
+        {
+            "noteId": 250,
+            "lane": 3,
+            "hitTime": 128.721,
+            "endTime": 128.721,
+            "type": "Tap"
+        },
+        {
+            "noteId": 251,
+            "lane": 4,
+            "hitTime": 129.177,
+            "endTime": 129.177,
+            "type": "Tap"
+        },
+        {
+            "noteId": 252,
+            "lane": 2,
+            "hitTime": 129.634,
+            "endTime": 130.318,
+            "type": "Hold"
+        },
+        {
+            "noteId": 253,
+            "lane": 3,
+            "hitTime": 130.546,
+            "endTime": 130.546,
+            "type": "Tap"
+        },
+        {
+            "noteId": 254,
+            "lane": 0,
+            "hitTime": 130.774,
+            "endTime": 130.774,
+            "type": "Tap"
+        },
+        {
+            "noteId": 255,
+            "lane": 3,
+            "hitTime": 131.002,
+            "endTime": 131.002,
+            "type": "Tap"
+        },
+        {
+            "noteId": 256,
+            "lane": 0,
+            "hitTime": 131.231,
+            "endTime": 131.911,
+            "type": "Hold"
+        },
+        {
+            "noteId": 257,
+            "lane": 3,
+            "hitTime": 132.366,
+            "endTime": 132.366,
+            "type": "Tap"
+        },
+        {
+            "noteId": 258,
+            "lane": 2,
+            "hitTime": 132.594,
+            "endTime": 132.594,
+            "type": "Tap"
+        },
+        {
+            "noteId": 259,
+            "lane": 3,
+            "hitTime": 132.821,
+            "endTime": 132.821,
+            "type": "Tap"
+        },
+        {
+            "noteId": 260,
+            "lane": 2,
+            "hitTime": 133.049,
+            "endTime": 133.049,
+            "type": "Tap"
+        },
+        {
+            "noteId": 261,
+            "lane": 3,
+            "hitTime": 133.276,
+            "endTime": 133.958,
+            "type": "Hold"
+        },
+        {
+            "noteId": 262,
+            "lane": 3,
+            "hitTime": 134.641,
+            "endTime": 135.323,
+            "type": "Hold"
+        },
+        {
+            "noteId": 263,
+            "lane": 1,
+            "hitTime": 135.551,
+            "endTime": 135.551,
+            "type": "Tap"
+        },
+        {
+            "noteId": 264,
+            "lane": 2,
+            "hitTime": 135.778,
+            "endTime": 135.778,
+            "type": "Tap"
+        },
+        {
+            "noteId": 265,
+            "lane": 5,
+            "hitTime": 136.005,
+            "endTime": 136.688,
+            "type": "Hold"
+        },
+        {
+            "noteId": 266,
+            "lane": 3,
+            "hitTime": 136.915,
+            "endTime": 136.915,
+            "type": "Tap"
+        },
+        {
+            "noteId": 267,
+            "lane": 3,
+            "hitTime": 137.37,
+            "endTime": 137.37,
+            "type": "Tap"
+        },
+        {
+            "noteId": 268,
+            "lane": 1,
+            "hitTime": 137.598,
+            "endTime": 137.598,
+            "type": "Tap"
+        },
+        {
+            "noteId": 269,
+            "lane": 2,
+            "hitTime": 137.825,
+            "endTime": 137.825,
+            "type": "Tap"
+        },
+        {
+            "noteId": 270,
+            "lane": 2,
+            "hitTime": 138.28,
+            "endTime": 138.28,
+            "type": "Tap"
+        },
+        {
+            "noteId": 271,
+            "lane": 3,
+            "hitTime": 138.507,
+            "endTime": 138.507,
+            "type": "Tap"
+        },
+        {
+            "noteId": 272,
+            "lane": 4,
+            "hitTime": 138.735,
+            "endTime": 138.735,
+            "type": "Tap"
+        },
+        {
+            "noteId": 273,
+            "lane": 4,
+            "hitTime": 139.19,
+            "endTime": 139.19,
+            "type": "Tap"
+        },
+        {
+            "noteId": 274,
+            "lane": 1,
+            "hitTime": 139.417,
+            "endTime": 139.417,
+            "type": "Tap"
+        },
+        {
+            "noteId": 275,
+            "lane": 2,
+            "hitTime": 139.645,
+            "endTime": 139.645,
+            "type": "Tap"
+        },
+        {
+            "noteId": 276,
+            "lane": 2,
+            "hitTime": 140.099,
+            "endTime": 140.099,
+            "type": "Tap"
+        },
+        {
+            "noteId": 277,
+            "lane": 4,
+            "hitTime": 140.327,
+            "endTime": 140.327,
+            "type": "Tap"
+        },
+        {
+            "noteId": 278,
+            "lane": 3,
+            "hitTime": 140.554,
+            "endTime": 140.554,
+            "type": "Tap"
+        },
+        {
+            "noteId": 279,
+            "lane": 3,
+            "hitTime": 141.009,
+            "endTime": 141.009,
+            "type": "Tap"
+        },
+        {
+            "noteId": 280,
+            "lane": 1,
+            "hitTime": 141.237,
+            "endTime": 141.237,
+            "type": "Tap"
+        },
+        {
+            "noteId": 281,
+            "lane": 2,
+            "hitTime": 141.464,
+            "endTime": 141.464,
+            "type": "Tap"
+        },
+        {
+            "noteId": 282,
+            "lane": 2,
+            "hitTime": 141.919,
+            "endTime": 141.919,
+            "type": "Tap"
+        },
+        {
+            "noteId": 283,
+            "lane": 3,
+            "hitTime": 142.146,
+            "endTime": 142.146,
+            "type": "Tap"
+        },
+        {
+            "noteId": 284,
+            "lane": 4,
+            "hitTime": 142.374,
+            "endTime": 142.374,
+            "type": "Tap"
+        },
+        {
+            "noteId": 285,
+            "lane": 1,
+            "hitTime": 142.829,
+            "endTime": 143.284,
+            "type": "Hold"
+        },
+        {
+            "noteId": 286,
+            "lane": 3,
+            "hitTime": 143.739,
+            "endTime": 144.193,
+            "type": "Hold"
+        },
+        {
+            "noteId": 287,
+            "lane": 2,
+            "hitTime": 144.648,
+            "endTime": 144.648,
+            "type": "Tap"
+        },
+        {
+            "noteId": 288,
+            "lane": 3,
+            "hitTime": 145.103,
+            "endTime": 145.103,
+            "type": "Tap"
+        },
+        {
+            "noteId": 289,
+            "lane": 5,
+            "hitTime": 145.558,
+            "endTime": 145.558,
+            "type": "Tap"
+        },
+        {
+            "noteId": 290,
+            "lane": 2,
+            "hitTime": 146.013,
+            "endTime": 146.013,
+            "type": "Tap"
+        },
+        {
+            "noteId": 291,
+            "lane": 3,
+            "hitTime": 146.468,
+            "endTime": 146.468,
+            "type": "Tap"
+        },
+        {
+            "noteId": 292,
+            "lane": 1,
+            "hitTime": 146.923,
+            "endTime": 147.833,
+            "type": "Hold"
+        },
+        {
+            "noteId": 293,
+            "lane": 3,
+            "hitTime": 148.292,
+            "endTime": 148.292,
+            "type": "Tap"
+        },
+        {
+            "noteId": 294,
+            "lane": 2,
+            "hitTime": 148.743,
+            "endTime": 148.743,
+            "type": "Tap"
+        },
+        {
+            "noteId": 295,
+            "lane": 3,
+            "hitTime": 149.194,
+            "endTime": 149.194,
+            "type": "Tap"
+        },
+        {
+            "noteId": 296,
+            "lane": 1,
+            "hitTime": 149.65,
+            "endTime": 149.65,
+            "type": "Tap"
+        },
+        {
+            "noteId": 297,
+            "lane": 1,
+            "hitTime": 149.877,
+            "endTime": 149.877,
+            "type": "Tap"
+        },
+        {
+            "noteId": 298,
+            "lane": 4,
+            "hitTime": 150.104,
+            "endTime": 150.104,
+            "type": "Tap"
+        },
+        {
+            "noteId": 299,
+            "lane": 4,
+            "hitTime": 150.332,
+            "endTime": 150.332,
+            "type": "Tap"
+        },
+        {
+            "noteId": 300,
+            "lane": 2,
+            "hitTime": 150.559,
+            "endTime": 150.559,
+            "type": "Tap"
+        },
+        {
+            "noteId": 301,
+            "lane": 4,
+            "hitTime": 150.787,
+            "endTime": 150.787,
+            "type": "Tap"
+        },
+        {
+            "noteId": 302,
+            "lane": 2,
+            "hitTime": 151.014,
+            "endTime": 151.014,
+            "type": "Tap"
+        },
+        {
+            "noteId": 303,
+            "lane": 5,
+            "hitTime": 151.469,
+            "endTime": 151.469,
+            "type": "Tap"
+        },
+        {
+            "noteId": 304,
+            "lane": 1,
+            "hitTime": 151.697,
+            "endTime": 151.697,
+            "type": "Tap"
+        },
+        {
+            "noteId": 305,
+            "lane": 2,
+            "hitTime": 151.924,
+            "endTime": 151.924,
+            "type": "Tap"
+        },
+        {
+            "noteId": 306,
+            "lane": 3,
+            "hitTime": 152.151,
+            "endTime": 152.151,
+            "type": "Tap"
+        },
+        {
+            "noteId": 307,
+            "lane": 0,
+            "hitTime": 152.379,
+            "endTime": 152.379,
+            "type": "Tap"
+        },
+        {
+            "noteId": 308,
+            "lane": 5,
+            "hitTime": 152.834,
+            "endTime": 152.834,
+            "type": "Tap"
+        },
+        {
+            "noteId": 309,
+            "lane": 4,
+            "hitTime": 153.061,
+            "endTime": 153.061,
+            "type": "Tap"
+        },
+        {
+            "noteId": 310,
+            "lane": 3,
+            "hitTime": 153.289,
+            "endTime": 153.289,
+            "type": "Tap"
+        },
+        {
+            "noteId": 311,
+            "lane": 0,
+            "hitTime": 153.516,
+            "endTime": 153.516,
+            "type": "Tap"
+        },
+        {
+            "noteId": 312,
+            "lane": 2,
+            "hitTime": 153.744,
+            "endTime": 153.744,
+            "type": "Tap"
+        },
+        {
+            "noteId": 313,
+            "lane": 3,
+            "hitTime": 153.971,
+            "endTime": 153.971,
+            "type": "Tap"
+        },
+        {
+            "noteId": 314,
+            "lane": 0,
+            "hitTime": 154.198,
+            "endTime": 154.198,
+            "type": "Tap"
+        },
+        {
+            "noteId": 315,
+            "lane": 3,
+            "hitTime": 154.653,
+            "endTime": 154.653,
+            "type": "Tap"
+        },
+        {
+            "noteId": 316,
+            "lane": 5,
+            "hitTime": 154.881,
+            "endTime": 154.881,
+            "type": "Tap"
+        },
+        {
+            "noteId": 317,
+            "lane": 2,
+            "hitTime": 155.108,
+            "endTime": 155.108,
+            "type": "Tap"
+        },
+        {
+            "noteId": 318,
+            "lane": 3,
+            "hitTime": 155.336,
+            "endTime": 155.336,
+            "type": "Tap"
+        },
+        {
+            "noteId": 319,
+            "lane": 5,
+            "hitTime": 155.563,
+            "endTime": 155.563,
+            "type": "Tap"
+        },
+        {
+            "noteId": 320,
+            "lane": 2,
+            "hitTime": 155.791,
+            "endTime": 155.791,
+            "type": "Tap"
+        },
+        {
+            "noteId": 321,
+            "lane": 1,
+            "hitTime": 156.018,
+            "endTime": 156.018,
+            "type": "Tap"
+        },
+        {
+            "noteId": 322,
+            "lane": 2,
+            "hitTime": 156.473,
+            "endTime": 156.473,
+            "type": "Tap"
+        },
+        {
+            "noteId": 323,
+            "lane": 3,
+            "hitTime": 156.7,
+            "endTime": 156.7,
+            "type": "Tap"
+        },
+        {
+            "noteId": 324,
+            "lane": 1,
+            "hitTime": 156.928,
+            "endTime": 156.928,
+            "type": "Tap"
+        },
+        {
+            "noteId": 325,
+            "lane": 2,
+            "hitTime": 157.155,
+            "endTime": 157.155,
+            "type": "Tap"
+        },
+        {
+            "noteId": 326,
+            "lane": 3,
+            "hitTime": 157.383,
+            "endTime": 157.383,
+            "type": "Tap"
+        },
+        {
+            "noteId": 327,
+            "lane": 5,
+            "hitTime": 157.61,
+            "endTime": 157.61,
+            "type": "Tap"
+        },
+        {
+            "noteId": 328,
+            "lane": 0,
+            "hitTime": 157.838,
+            "endTime": 157.838,
+            "type": "Tap"
+        },
+        {
+            "noteId": 329,
+            "lane": 4,
+            "hitTime": 158.292,
+            "endTime": 158.292,
+            "type": "Tap"
+        },
+        {
+            "noteId": 330,
+            "lane": 2,
+            "hitTime": 158.52,
+            "endTime": 158.52,
+            "type": "Tap"
+        },
+        {
+            "noteId": 331,
+            "lane": 3,
+            "hitTime": 158.747,
+            "endTime": 158.747,
+            "type": "Tap"
+        },
+        {
+            "noteId": 332,
+            "lane": 0,
+            "hitTime": 158.975,
+            "endTime": 158.975,
+            "type": "Tap"
+        },
+        {
+            "noteId": 333,
+            "lane": 4,
+            "hitTime": 159.202,
+            "endTime": 159.202,
+            "type": "Tap"
+        },
+        {
+            "noteId": 334,
+            "lane": 3,
+            "hitTime": 159.43,
+            "endTime": 159.43,
+            "type": "Tap"
+        },
+        {
+            "noteId": 335,
+            "lane": 0,
+            "hitTime": 159.657,
+            "endTime": 159.657,
+            "type": "Tap"
+        },
+        {
+            "noteId": 336,
+            "lane": 3,
+            "hitTime": 160.112,
+            "endTime": 160.112,
+            "type": "Tap"
+        },
+        {
+            "noteId": 337,
+            "lane": 4,
+            "hitTime": 160.339,
+            "endTime": 160.339,
+            "type": "Tap"
+        },
+        {
+            "noteId": 338,
+            "lane": 2,
+            "hitTime": 160.567,
+            "endTime": 160.567,
+            "type": "Tap"
+        },
+        {
+            "noteId": 339,
+            "lane": 5,
+            "hitTime": 160.794,
+            "endTime": 160.794,
+            "type": "Tap"
+        },
+        {
+            "noteId": 340,
+            "lane": 4,
+            "hitTime": 161.022,
+            "endTime": 161.022,
+            "type": "Tap"
+        },
+        {
+            "noteId": 341,
+            "lane": 2,
+            "hitTime": 161.249,
+            "endTime": 161.249,
+            "type": "Tap"
+        },
+        {
+            "noteId": 342,
+            "lane": 0,
+            "hitTime": 161.477,
+            "endTime": 161.477,
+            "type": "Tap"
+        },
+        {
+            "noteId": 343,
+            "lane": 3,
+            "hitTime": 161.932,
+            "endTime": 161.932,
+            "type": "Tap"
+        },
+        {
+            "noteId": 344,
+            "lane": 0,
+            "hitTime": 162.159,
+            "endTime": 162.159,
+            "type": "Tap"
+        },
+        {
+            "noteId": 345,
+            "lane": 3,
+            "hitTime": 162.386,
+            "endTime": 162.386,
+            "type": "Tap"
+        },
+        {
+            "noteId": 346,
+            "lane": 5,
+            "hitTime": 162.614,
+            "endTime": 162.614,
+            "type": "Tap"
+        },
+        {
+            "noteId": 347,
+            "lane": 1,
+            "hitTime": 162.841,
+            "endTime": 162.841,
+            "type": "Tap"
+        },
+        {
+            "noteId": 348,
+            "lane": 2,
+            "hitTime": 163.069,
+            "endTime": 163.069,
+            "type": "Tap"
+        },
+        {
+            "noteId": 349,
+            "lane": 0,
+            "hitTime": 163.296,
+            "endTime": 163.296,
+            "type": "Tap"
+        },
+        {
+            "noteId": 350,
+            "lane": 2,
+            "hitTime": 163.751,
+            "endTime": 163.751,
+            "type": "Tap"
+        },
+        {
+            "noteId": 351,
+            "lane": 1,
+            "hitTime": 163.979,
+            "endTime": 163.979,
+            "type": "Tap"
+        },
+        {
+            "noteId": 352,
+            "lane": 5,
+            "hitTime": 164.206,
+            "endTime": 164.206,
+            "type": "Tap"
+        },
+        {
+            "noteId": 353,
+            "lane": 1,
+            "hitTime": 164.433,
+            "endTime": 164.433,
+            "type": "Tap"
+        },
+        {
+            "noteId": 354,
+            "lane": 3,
+            "hitTime": 164.661,
+            "endTime": 164.661,
+            "type": "Tap"
+        },
+        {
+            "noteId": 355,
+            "lane": 4,
+            "hitTime": 164.888,
+            "endTime": 164.888,
+            "type": "Tap"
+        },
+        {
+            "noteId": 356,
+            "lane": 5,
+            "hitTime": 165.116,
+            "endTime": 165.116,
+            "type": "Tap"
+        },
+        {
+            "noteId": 357,
+            "lane": 1,
+            "hitTime": 165.343,
+            "endTime": 165.343,
+            "type": "Tap"
+        },
+        {
+            "noteId": 358,
+            "lane": 3,
+            "hitTime": 165.571,
+            "endTime": 165.571,
+            "type": "Tap"
+        },
+        {
+            "noteId": 359,
+            "lane": 2,
+            "hitTime": 165.798,
+            "endTime": 165.798,
+            "type": "Tap"
+        },
+        {
+            "noteId": 360,
+            "lane": 0,
+            "hitTime": 166.026,
+            "endTime": 166.026,
+            "type": "Tap"
+        },
+        {
+            "noteId": 361,
+            "lane": 2,
+            "hitTime": 166.48,
+            "endTime": 166.935,
+            "type": "Hold"
+        },
+        {
+            "noteId": 362,
+            "lane": 3,
+            "hitTime": 167.39,
+            "endTime": 167.845,
+            "type": "Hold"
+        },
+        {
+            "noteId": 363,
+            "lane": 4,
+            "hitTime": 168.3,
+            "endTime": 168.755,
+            "type": "Hold"
+        },
+        {
+            "noteId": 364,
+            "lane": 5,
+            "hitTime": 169.21,
+            "endTime": 169.665,
+            "type": "Hold"
+        },
+        {
+            "noteId": 365,
+            "lane": 3,
+            "hitTime": 170.12,
+            "endTime": 170.574,
+            "type": "Hold"
+        },
+        {
+            "noteId": 366,
+            "lane": 4,
+            "hitTime": 171.029,
+            "endTime": 171.484,
+            "type": "Hold"
+        },
+        {
+            "noteId": 367,
+            "lane": 1,
+            "hitTime": 171.939,
+            "endTime": 172.394,
+            "type": "Hold"
+        },
+        {
+            "noteId": 368,
+            "lane": 0,
+            "hitTime": 172.849,
+            "endTime": 173.304,
+            "type": "Hold"
+        }
+    ]
+}

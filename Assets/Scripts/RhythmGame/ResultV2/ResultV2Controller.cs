@@ -70,10 +70,10 @@ public class ResultV2Controller : MonoBehaviour
     {
         if (scene.name != TargetScene) return;
 
-        string song = RhythmResultContext.SongTitle;
+        string song = RhythmResultContext.SongId ?? RhythmResultContext.SongTitle;
         oldBest = string.IsNullOrEmpty(song)
             ? new RhythmBestRecords.Record { rank = "" }
-            : RhythmBestRecords.Get(song, RhythmBestRecords.DefaultDifficulty);
+            : RhythmBestRecords.Get(song, RhythmResultContext.Difficulty);
 
         string songSelect = "SongSelectScene_v2", hub = "HoloHubScene";
         RhythmSceneTransition transition = null;
@@ -315,7 +315,12 @@ public class ResultV2Controller : MonoBehaviour
             result = new PlayResult { score = 559900, maxCombo = 188, perfectCount = 412, greatCount = 38, goodCount = 6, missCount = 2, isFullCombo = false };
         }
 
-        if (RhythmLaunchExtrasV2.HasValue)
+        if (!preview)
+        {
+            diffName = RhythmResultContext.Difficulty;
+            diffLevel = RhythmResultContext.DifficultyLevel;
+        }
+        else if (RhythmLaunchExtrasV2.HasValue)
         {
             diffName = RhythmLaunchExtrasV2.Difficulty;
             diffLevel = RhythmLaunchExtrasV2.Level;
@@ -343,7 +348,7 @@ public class ResultV2Controller : MonoBehaviour
         else
         {
             // 순서를 못 맞췄으면 저장된 값으로 추측 (같은 점수면 이번이 첫 기록으로 본다)
-            var stored = RhythmBestRecords.Get(RhythmResultContext.SongTitle ?? "", RhythmBestRecords.DefaultDifficulty);
+            var stored = RhythmBestRecords.Get(RhythmResultContext.SongId ?? RhythmResultContext.SongTitle ?? "", RhythmResultContext.Difficulty);
             hasOldBest = stored.HasRecord && stored.score > finalScore;
             bestShown = stored.score;
         }
@@ -362,7 +367,8 @@ public class ResultV2Controller : MonoBehaviour
             ChartData chart;
             if (preview && songs.Count > 0) index = 0;
             for (int i = 0; index < 0 && i < songs.Count; i++)
-                if (string.Equals(songs[i].DisplayName, title, StringComparison.OrdinalIgnoreCase)) index = i;
+                if (string.Equals(songs[i].SongId, RhythmResultContext.SongId, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(songs[i].DisplayName, title, StringComparison.OrdinalIgnoreCase)) index = i;
             for (int i = 0; index < 0 && i < songs.Count; i++)
             {
                 if (!songs[i].HasChart) continue;
@@ -374,12 +380,13 @@ public class ResultV2Controller : MonoBehaviour
             }
             if (index < 0) return;
 
-            var song = songs[index];
+            var song = songs[index].Resolve(preview ? "NORMAL" : RhythmResultContext.RequestedDifficulty,
+                preview ? null : RhythmResultContext.ChartId);
             songEntry = song;
             cover = song.albumCover;
             length = song.audioClip != null ? song.audioClip.length : 0f;
             track = index + 1;
-            songName = song.DisplayName;
+            songName = song.SongId;
             canRetry = !string.IsNullOrEmpty(songName) && Application.CanStreamedLevelBeLoaded(GameplayScene);
             if (preview) title = song.DisplayName;
             if (loader.TryLoadSong(song, out chart) && chart != null) bpm = chart.SafeBpm;
@@ -1573,7 +1580,8 @@ public class ResultV2Controller : MonoBehaviour
         // 레코드는 결과창 왼쪽 재킷 자리에서 출발한다. 난이도 정보(RhythmLaunchExtrasV2)는 그대로 남아 있다.
         if (songEntry != null)
         {
-            RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back);
+            RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back, false,
+                RhythmResultContext.RequestedDifficulty, RhythmResultContext.ChartId);
             var start = new SongTransitionOverlay.StartInfo
             {
                 song = songEntry,
@@ -1590,7 +1598,8 @@ public class ResultV2Controller : MonoBehaviour
         }
 
         // 연출을 시작하지 못하면 예전처럼 페이드 후 인게임으로
-        StartCoroutine(Leave(GameplayScene, () => RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back), false));
+        StartCoroutine(Leave(GameplayScene, () => RhythmLaunchContext.Request(RhythmEntryMode.Single, songName, back, false,
+                RhythmResultContext.RequestedDifficulty, RhythmResultContext.ChartId), false));
     }
 
     // holo = true: 로비 → 곡 선택 때와 같은 지직 전환(HoloTransition)으로 넘어간다. 시작하지 못하면 검은 페이드

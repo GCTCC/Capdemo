@@ -12,32 +12,51 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class ChartAutoLoader : MonoBehaviour
 {
-    // 로비가 표시할 곡 하나의 검색 결과다.
+    // 곡 카탈로그와 실제 선택 결과를 구분한다. Resolve는 원본을 수정하지 않는 스냅샷이다.
     public class SongEntry
     {
         public AudioClip audioClip;
         public TextAsset chartFile;
         public Texture2D albumCover;
+        public SongDefinition definition;
+        public List<DifficultyChart> charts = new List<DifficultyChart>();
+        public DifficultyChart selectedChart;
+        public bool IsResolved { get; private set; }
+        public ChartDifficulty RequestedDifficulty { get; private set; } = ChartDifficulty.Normal;
 
-        public string DisplayName
+        public bool Matches(string idOrName)
         {
-            get { return audioClip != null ? audioClip.name : "Unknown Song"; }
+            return string.Equals(SongId, idOrName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(DisplayName, idOrName, StringComparison.OrdinalIgnoreCase)
+                || (audioClip != null && string.Equals(audioClip.name, idOrName, StringComparison.OrdinalIgnoreCase));
         }
+        public string SongId { get { return definition != null ? definition.SongId : (audioClip != null ? audioClip.name : "Unknown Song"); } }
+        public string DisplayName { get { return definition != null && !string.IsNullOrWhiteSpace(definition.title)
+            ? definition.title : audioClip != null ? audioClip.name : "Unknown Song"; } }
+        public string ActualDifficulty { get { return SongChartResolver.Name(selectedChart != null ? selectedChart.difficulty : ChartDifficulty.Unspecified); } }
+        public string RequestedDifficultyName { get { return SongChartResolver.Name(RequestedDifficulty); } }
+        public int Level { get { return selectedChart != null ? selectedChart.level : 0; } }
+        public string ChartId { get { return SongChartResolver.Identity(selectedChart); } }
+        public string ChartKey { get { return SongId.Length + ":" + SongId + "|" + ChartId; } }
+        public string CacheKey { get { return ChartKey + "|Lv:" + Level + "|title:" + DisplayName.GetHashCode() + "|" + (chartFile != null
+            ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(chartFile) + ":" + chartFile.text.GetHashCode() : "random"); } }
+        public bool UsedFallback { get { return IsResolved && ActualDifficulty != RequestedDifficultyName; } }
+        public string ChartFileName { get { return SourceFileName(chartFile); } }
+        public bool HasChart { get { return chartFile != null || charts.Exists(c => c != null && c.chartFile != null); } }
 
-        public string ChartFileName
+        public SongEntry Resolve(string difficulty, string chartId = null)
         {
-            get
-            {
-                if (chartFile == null) return "(random)";
-                OsuSourceFile source;
-                if (TryUnwrapOsuSource(chartFile.text, out source)) return source.sourceName + source.sourceExtension;
-                return chartFile.name + ".json";
-            }
-        }
-
-        public bool HasChart
-        {
-            get { return chartFile != null; }
+            var requested = SongChartResolver.ParseDifficulty(difficulty);
+            if (requested == ChartDifficulty.Unspecified) requested = ChartDifficulty.Normal;
+            var candidates = charts;
+            if (candidates.Count == 0 && chartFile != null)
+                candidates = new List<DifficultyChart> { new DifficultyChart { difficulty = ChartDifficulty.Unspecified, chartFile = chartFile } };
+            var chosen = SongChartResolver.Resolve(candidates, requested, chartId);
+            return new SongEntry {
+                audioClip = audioClip, albumCover = albumCover, definition = definition, charts = charts,
+                chartFile = chosen != null ? chosen.chartFile : null, selectedChart = chosen,
+                IsResolved = true, RequestedDifficulty = requested
+            };
         }
     }
 
@@ -91,13 +110,14 @@ public class ChartAutoLoader : MonoBehaviour
         public string sourceName;
         public string sourceExtension;
         public string osuText;
+        public string sourceEntry;
     }
 
-    public static string CreateOsuSourceAssetText(string osuText, string sourceName, string sourceExtension)
+    public static string CreateOsuSourceAssetText(string osuText, string sourceName, string sourceExtension, string sourceEntry = "")
     {
         return JsonUtility.ToJson(new OsuSourceFile {
             format = "capdemo-osu-source-v1", sourceName = sourceName,
-            sourceExtension = sourceExtension.ToLowerInvariant(), osuText = osuText
+            sourceExtension = sourceExtension.ToLowerInvariant(), osuText = osuText, sourceEntry = sourceEntry
         });
     }
 
@@ -134,36 +154,117 @@ public class ChartAutoLoader : MonoBehaviour
         public NoteEditorNote[] notes;
     }
 
-    // Resources 폴더에서 선택 가능한 모든 음악을 이름순으로 반환한다.
+    // SongDefinition의 수동 연결을 우선하고, 기존 동명 파일도 난이도별로 자동 수집한다.
     public List<SongEntry> GetAvailableSongs()
     {
         LoadSongOrder();
         var songs = new List<SongEntry>();
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string folder in GetResourceFolders())
+        var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var definedClips = new HashSet<AudioClip>();
+        var folders = new List<string>(GetResourceFolders());
+        var definitions = new List<SongDefinition>();
+        foreach (string folder in folders) definitions.AddRange(Resources.LoadAll<SongDefinition>(folder));
+        definitions.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.Ordinal));
+        foreach (var definition in definitions)
         {
-            AudioClip[] audioClips = Resources.LoadAll<AudioClip>(folder);
-            TextAsset[] chartFiles = Resources.LoadAll<TextAsset>(folder);
-            Texture2D[] coverTextures = Resources.LoadAll<Texture2D>(folder);
-            Sprite[] coverSprites = Resources.LoadAll<Sprite>(folder);
-            Array.Sort(audioClips, (left, right) => string.Compare(left.name, right.name, StringComparison.Ordinal));
-            foreach (AudioClip clip in audioClips)
+            if (definition == null || definition.audioClip == null || !seenIds.Add(definition.SongId)) continue;
+            var entry = new SongEntry { definition = definition, audioClip = definition.audioClip, albumCover = definition.cover };
+            foreach (var chart in definition.charts ?? new List<DifficultyChart>())
+                if (chart != null && chart.chartFile != null) entry.charts.Add(chart);
+            if (definition.defaultChart != null) entry.charts.Add(new DifficultyChart {
+                difficulty = ChartDifficulty.Unspecified, chartFile = definition.defaultChart });
+            foreach (string folder in folders)
             {
-                if (!names.Add(clip.name))
-                {
-                    Debug.LogWarning("ChartAutoLoader: 같은 이름의 음악이 여러 폴더에 있습니다. 설정 폴더를 우선합니다: " + clip.name);
-                    continue;
-                }
-                var entry = new SongEntry();
-                entry.audioClip = clip;
-                entry.chartFile = FindTextAsset(chartFiles, clip.name);
-                entry.albumCover = FindTexture(coverTextures, clip.name);
-                if (entry.albumCover == null) entry.albumCover = FindSpriteTexture(coverSprites, clip.name);
+                AddAutomaticCharts(entry, Resources.LoadAll<TextAsset>(folder));
+                if (entry.albumCover == null) entry.albumCover = FindTexture(Resources.LoadAll<Texture2D>(folder), definition.audioClip.name);
+                if (entry.albumCover == null) entry.albumCover = FindSpriteTexture(Resources.LoadAll<Sprite>(folder), definition.audioClip.name);
+            }
+            entry.chartFile = entry.Resolve("NORMAL").chartFile;
+            definedClips.Add(definition.audioClip);
+            songs.Add(entry);
+        }
+        foreach (string folder in folders)
+        {
+            var clips = Resources.LoadAll<AudioClip>(folder);
+            var assets = Resources.LoadAll<TextAsset>(folder);
+            var covers = Resources.LoadAll<Texture2D>(folder);
+            var sprites = Resources.LoadAll<Sprite>(folder);
+            Array.Sort(clips, (a, b) => string.Compare(a.name, b.name, StringComparison.Ordinal));
+            foreach (var clip in clips)
+            {
+                if (definedClips.Contains(clip) || !seenIds.Add(clip.name)) continue;
+                var entry = new SongEntry { audioClip = clip, albumCover = FindTexture(covers, clip.name) };
+                if (entry.albumCover == null) entry.albumCover = FindSpriteTexture(sprites, clip.name);
+                AddAutomaticCharts(entry, assets);
+                entry.chartFile = entry.Resolve("NORMAL").chartFile;
                 songs.Add(entry);
             }
         }
-        songs.Sort((left, right) => CompareSongOrder(left.DisplayName, right.DisplayName));
+        songs.Sort((a, b) => CompareSongOrder(a.DisplayName, b.DisplayName));
         return songs;
+    }
+
+    private static void AddAutomaticCharts(SongEntry song, TextAsset[] files)
+    {
+        var manualDifficulties = new HashSet<ChartDifficulty>();
+        if (song.definition != null)
+        {
+            foreach (var c in song.definition.charts ?? new List<DifficultyChart>()) if (c != null && c.chartFile != null) manualDifficulties.Add(c.difficulty);
+            if (song.definition.defaultChart != null) manualDifficulties.Add(ChartDifficulty.Unspecified);
+        }
+        foreach (var file in files)
+        {
+            string sourceName = file.name;
+            string version = "";
+            OsuSourceFile source;
+            if (TryUnwrapOsuSource(file.text, out source))
+            {
+                sourceName = source.sourceName;
+                version = ReadOsuProperty(source.osuText, "Metadata", "Version");
+            }
+            string baseName;
+            ChartDifficulty difficulty;
+            int level;
+            bool tagged = SongChartResolver.TrySplitName(sourceName, out baseName, out difficulty, out level);
+            // 곡 제목 자체가 "Go Hard"처럼 끝날 수 있으므로 정확한 동명을 먼저 존중한다.
+            if (string.Equals(sourceName, song.audioClip.name, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(sourceName, song.SongId, StringComparison.OrdinalIgnoreCase))
+            { baseName = sourceName; difficulty = ChartDifficulty.Unspecified; level = 0; tagged = false; }
+            if (!string.Equals(baseName, song.audioClip.name, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(baseName, song.SongId, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!tagged) SongChartResolver.TryReadVersion(version, out difficulty, out level);
+            else if (source != null && source.sourceExtension == ".osz")
+            {
+                ChartDifficulty innerDifficulty;
+                int innerLevel;
+                if (SongChartResolver.TryReadVersion(version, out innerDifficulty, out innerLevel))
+                { difficulty = innerDifficulty; level = innerLevel; }
+            }
+            if (manualDifficulties.Contains(difficulty)) continue;
+            if (song.charts.Exists(c => c.chartFile != null && SourceIdentity(c.chartFile) == SourceIdentity(file) && c.difficulty == difficulty)) continue;
+            song.charts.Add(new DifficultyChart { difficulty = difficulty, level = level, chartFile = file });
+        }
+    }
+
+    public static int SourcePriority(TextAsset asset)
+    {
+        OsuSourceFile source;
+        return asset != null && TryUnwrapOsuSource(asset.text, out source) ? (source.sourceExtension == ".osu" ? 0 : 1) : 2;
+    }
+    public static string SourceIdentity(TextAsset asset)
+    {
+        if (asset == null) return "random";
+        OsuSourceFile source;
+        return TryUnwrapOsuSource(asset.text, out source)
+            ? source.sourceName + source.sourceExtension + "#" + source.sourceEntry : asset.name;
+    }
+    public static string SourceFileName(TextAsset asset)
+    {
+        if (asset == null) return "(random)";
+        OsuSourceFile source;
+        return TryUnwrapOsuSource(asset.text, out source)
+            ? source.sourceName + source.sourceExtension + (string.IsNullOrEmpty(source.sourceEntry) ? "" : " / " + source.sourceEntry)
+            : asset.name + ".json";
     }
 
     // 기본 폴더의 단수/복수 표기를 모두 지원한다. 각 곡은 음악과 같은 폴더에서 채보를 찾는다.
@@ -194,6 +295,7 @@ public class ChartAutoLoader : MonoBehaviour
     // 로비에서 선택한 음악과 동명 채보를 런타임 ChartData로 만든다.
     public bool TryLoadSong(SongEntry song, out ChartData loadedChart)
     {
+        if (song != null && !song.IsResolved) song = song.Resolve("NORMAL");
         ReleaseRuntimeChart();
         loadedChart = null;
         HasMatchedChart = false;
@@ -205,9 +307,12 @@ public class ChartAutoLoader : MonoBehaviour
         }
 
         runtimeChartData = ScriptableObject.CreateInstance<ChartData>();
-        runtimeChartData.songId = song.audioClip.name;
-        runtimeChartData.title = song.audioClip.name;
+        runtimeChartData.songId = song.SongId;
+        runtimeChartData.title = song.DisplayName;
         runtimeChartData.audioClip = song.audioClip;
+        runtimeChartData.chartId = song.ChartId;
+        runtimeChartData.difficulty = song.ActualDifficulty;
+        runtimeChartData.level = song.Level;
         runtimeChartData.initialBpm = Mathf.Max(1.0f, fallbackBpm);
         runtimeChartData.musicOffset = 0.0;
         runtimeChartData.notes = new List<NoteData>();
@@ -232,15 +337,26 @@ public class ChartAutoLoader : MonoBehaviour
             return true;
         }
 
+        runtimeChartData.songId = song.SongId;
+        runtimeChartData.title = song.DisplayName;
+        runtimeChartData.chartId = song.ChartId;
+        runtimeChartData.difficulty = song.ActualDifficulty;
+        runtimeChartData.level = song.Level;
         HasMatchedChart = runtimeChartData.HasNotes;
         LastLoadMessage = HasMatchedChart
             ? song.DisplayName + " 음악과 " + song.ChartFileName + " 채보를 불러왔습니다. ("
                 + runtimeChartData.notes.Count + " notes)"
             : song.DisplayName + " 채보가 비어 있어 랜덤 채보를 사용합니다.";
+        if (song.UsedFallback) LastLoadMessage += " 요청 " + song.RequestedDifficultyName + " → 실제 " + song.ActualDifficulty;
         Debug.Log("ChartAutoLoader: " + LastLoadMessage);
 
         loadedChart = runtimeChartData;
         return true;
+    }
+
+    public bool TryLoadSong(SongEntry song, string difficulty, out ChartData loadedChart)
+    {
+        return TryLoadSong(song != null ? song.Resolve(difficulty) : null, out loadedChart);
     }
 
     private SongEntry SelectPreferredSong(List<SongEntry> songs)
@@ -250,10 +366,7 @@ public class ChartAutoLoader : MonoBehaviour
             string preferred = preferredSongName.Trim();
             for (int i = 0; i < songs.Count; i++)
             {
-                if (string.Equals(
-                    songs[i].DisplayName,
-                    preferred,
-                    StringComparison.OrdinalIgnoreCase))
+                if (songs[i].Matches(preferred))
                 {
                     return songs[i];
                 }
@@ -437,56 +550,74 @@ public class ChartAutoLoader : MonoBehaviour
         return "";
     }
 
-    // OSZ 안에서 6K 채보 텍스트만 읽는다. 음악 파일은 추출/변환하지 않는다.
-    // entryName이 비어 있으면 엔트리 이름의 Ordinal 순서상 첫 6K 난이도를 선택한다.
-    public static bool TryReadOszChartText(byte[] data, out string text, out string selectedEntry,
-        out string error, string entryName = null)
+    public class OsuChartText
     {
-        text = null;
-        selectedEntry = null;
-        error = null;
+        public string entryName;
+        public string text;
+    }
+
+    // 음원은 추출하지 않고 모든 6K .osu 엔트리를 반환한다.
+    public static bool TryReadOszCharts(byte[] data, out List<OsuChartText> charts, out string error)
+    {
+        charts = new List<OsuChartText>(); error = null;
         if (data == null) { error = "OSZ 데이터가 없습니다."; return false; }
         try
         {
             using (var stream = new MemoryStream(data, false))
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
             {
-                var entries = new List<ZipArchiveEntry>();
                 foreach (var entry in zip.Entries)
-                    if (entry.FullName.EndsWith(".osu", StringComparison.OrdinalIgnoreCase)) entries.Add(entry);
-                entries.Sort((left, right) => string.Compare(left.FullName, right.FullName, StringComparison.Ordinal));
-                int compatible = 0;
-                foreach (var entry in entries)
                 {
-                    if (!string.IsNullOrWhiteSpace(entryName) && entry.FullName != entryName) continue;
+                    if (!entry.FullName.EndsWith(".osu", StringComparison.OrdinalIgnoreCase)) continue;
                     if (entry.Length > 16 * 1024 * 1024) throw new InvalidDataException("osu 파일이 16MiB를 넘습니다.");
-                    string candidate;
-                    using (var reader = new StreamReader(entry.Open(), Encoding.UTF8, true)) candidate = reader.ReadToEnd();
-                    if (string.IsNullOrWhiteSpace(entryName))
-                    {
-                        double keys;
-                        if (ReadOsuProperty(candidate, "General", "Mode") != "3"
-                            || !double.TryParse(ReadOsuProperty(candidate, "Difficulty", "CircleSize"),
-                                NumberStyles.Float, CultureInfo.InvariantCulture, out keys)
-                            || keys != RhythmGameController.LaneCount) continue;
-                    }
-                    compatible++;
-                    if (text == null) { text = candidate; selectedEntry = entry.FullName; }
+                    string text;
+                    using (var reader = new StreamReader(entry.Open(), Encoding.UTF8, true)) text = reader.ReadToEnd();
+                    double keys;
+                    if (ReadOsuProperty(text, "General", "Mode") != "3"
+                        || !double.TryParse(ReadOsuProperty(text, "Difficulty", "CircleSize"),
+                            NumberStyles.Float, CultureInfo.InvariantCulture, out keys)
+                        || keys != RhythmGameController.LaneCount) continue;
+                    charts.Add(new OsuChartText { entryName = entry.FullName, text = text });
                 }
-                if (text == null) { error = "OSZ에서 선택 가능한 osu!mania 6K 채보를 찾지 못했습니다."; return false; }
-                if (compatible > 1)
-                    Debug.LogWarning("ChartAutoLoader: OSZ에 6K 난이도가 " + compatible + "개 있어 "
-                        + selectedEntry + "을 선택했습니다. OSZ 에셋 Inspector의 Beatmap Entry Name으로 변경할 수 있습니다.");
-                return true;
             }
+            charts.Sort((a, b) => string.Compare(a.entryName, b.entryName, StringComparison.Ordinal));
+            if (charts.Count == 0) { error = "OSZ에 osu!mania 6K 채보가 없습니다."; return false; }
+            return true;
         }
         catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is NotSupportedException)
+        { charts.Clear(); error = "OSZ 읽기 오류: " + ex.Message; return false; }
+    }
+
+    // 기존 외부 API 호환. 엔트리를 지정하지 않으면 인식한 최고 난이도를 선택한다.
+    public static bool TryReadOszChartText(byte[] data, out string text, out string selectedEntry,
+        out string error, string entryName = null)
+    {
+        text = null; selectedEntry = null;
+        List<OsuChartText> charts;
+        if (!TryReadOszCharts(data, out charts, out error)) return false;
+        OsuChartText selected = null;
+        ChartDifficulty highest = ChartDifficulty.Unspecified;
+        int highestLevel = -1;
+        foreach (var chart in charts)
         {
-            text = null;
-            selectedEntry = null;
-            error = "OSZ 읽기 오류: " + ex.Message;
-            return false;
+            if (!string.IsNullOrWhiteSpace(entryName))
+            {
+                if (chart.entryName == entryName) { selected = chart; break; }
+                continue;
+            }
+            ChartDifficulty difficulty;
+            int level;
+            if (!SongChartResolver.TryReadVersion(ReadOsuProperty(chart.text, "Metadata", "Version"), out difficulty, out level))
+            {
+                string ignored;
+                SongChartResolver.TrySplitName(Path.GetFileNameWithoutExtension(chart.entryName), out ignored, out difficulty, out level);
+            }
+            if (selected == null || (int)difficulty > (int)highest || (difficulty == highest && level > highestLevel))
+            { selected = chart; highest = difficulty; highestLevel = level; }
         }
+        if (selected == null) { error = "선택한 OSZ 채보가 없습니다: " + entryName; return false; }
+        text = selected.text; selectedEntry = selected.entryName;
+        return true;
     }
 
     public static bool TryApplyOsz(byte[] data, ChartData target, out string error, string entryName = null)
@@ -973,7 +1104,8 @@ public class ChartAutoLoader : MonoBehaviour
     {
         if (runtimeChartData != null)
         {
-            Destroy(runtimeChartData);
+            if (Application.isPlaying) Destroy(runtimeChartData);
+            else DestroyImmediate(runtimeChartData);
             runtimeChartData = null;
         }
     }

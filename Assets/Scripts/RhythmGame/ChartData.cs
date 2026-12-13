@@ -55,6 +55,10 @@ public class ChartData : ScriptableObject
     // 실제로 재생할 음악 파일이며 비워 두면 무음으로 시간을 진행한다.
     public AudioClip audioClip;
 
+    public string chartId;
+    public string difficulty = "COMMON";
+    public int level;
+
     [Header("Timing")]
     // 곡 시작 시 적용할 기본 BPM이다.
     public float initialBpm = 120.0f;

@@ -170,7 +170,7 @@ public class SongSelectHoloController : MonoBehaviour
     private int sortMode;               // 0 기본, 1 레벨순, 2 BPM순
     private static readonly string[] SortNames = { "기본", "레벨순", "BPM순" };
     private int popupMode = -1;         // -1 닫힘, 0 배속, 1 싱크
-    private RhythmSettingsPopup rhythmSettingsPopup;
+    private SettingsPanel rhythmSettingsPopup;
 
     private readonly Dictionary<string, float[]> waveCache = new Dictionary<string, float[]>();
     private readonly Dictionary<string, int> noteCountCache = new Dictionary<string, int>();
@@ -566,8 +566,8 @@ public class SongSelectHoloController : MonoBehaviour
         if (isLoading) return;
         TogglePopup(-1);
         if (rhythmSettingsPopup == null)
-            rhythmSettingsPopup = RhythmSettingsPopup.Create(transform, infoText != null ? infoText.font : null);
-        rhythmSettingsPopup.Open();
+            rhythmSettingsPopup = SharedSettingsPanelConfig.Spawn();
+        if (rhythmSettingsPopup != null) rhythmSettingsPopup.OpenRhythmTab();
     }
 
     // ── 배속·싱크: 공용 설정 저장소를 사용한다 ──

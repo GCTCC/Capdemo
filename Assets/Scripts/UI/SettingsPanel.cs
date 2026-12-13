@@ -157,11 +157,14 @@ public class SettingsPanel : HoloPopup
         if (syncStepper == null || syncStepper.transform.parent.Find("SyncPreviewButton") != null) return;
         var page = syncStepper.transform.parent;
         var label = syncStepper.GetComponentInChildren<TMP_Text>(true);
-        var image = HoloUI.Image("SyncPreviewButton", page, null, new Color(0.08f, 0.25f, 0.25f, 1), true);
+        var style = GetPreviewStyle();
+        var image = HoloUI.Image("SyncPreviewButton", page, style.button, HoloPalette.Panel2, true);
         HoloUI.Place(image.rectTransform, 605f, RowH + 4f, 180f, 44f);
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
-        var buttonFont = IngameV2Art.MakeFont(SongTransitionSettings.Load().notoSansKr, label != null ? label.font : null);
+        var buttonFont = style.titleFont != null ? style.titleFont : label != null ? label.font : null;
+        var line = HoloUI.Image("Line", image.transform, style.buttonLine, HoloPalette.Line);
+        HoloUI.Stretch(line.rectTransform);
         var text = HoloUI.Text("Label", image.transform, buttonFont,
             "프리뷰에서 상세 설정", 14f, Color.white, TextAlignmentOptions.Center);
         HoloUI.Stretch(text.rectTransform);
@@ -173,7 +176,7 @@ public class SettingsPanel : HoloPopup
         if (syncPreview == null)
         {
             var label = syncStepper != null ? syncStepper.GetComponentInChildren<TMP_Text>(true) : null;
-            syncPreview = RhythmSyncPreview.Create(transform, label != null ? label.font : null);
+            syncPreview = RhythmSyncPreview.Create(transform, label != null ? label.font : null, GetPreviewStyle());
             syncPreview.Closed += () => {
                 if (group != null) group.interactable = true;
                 if (speedStepper != null) speedStepper.SetText(SpeedText());
@@ -183,6 +186,37 @@ public class SettingsPanel : HoloPopup
         if (group != null) group.interactable = false;
         syncPreview.Open();
         if (!syncPreview.IsOpen && group != null) group.interactable = true;
+    }
+
+    // 곡 선택에서도 허브와 같은 창을 열고 리듬 탭부터 표시한다.
+    public void OpenRhythmTab()
+    {
+        Open();
+        if (IsOpen && tabs.Length > 1) ShowTab(1);
+    }
+
+    // 저장된 기존 프리팹에서 실제 사용 중인 폰트와 스프라이트를 가져온다.
+    private HoloUIStyle GetPreviewStyle()
+    {
+        var title = panel.Find("Title");
+        var tag = panel.Find("Tag");
+        var line = panel.Find("Line");
+        var buttonLine = closeButton != null ? closeButton.transform.Find("Line") : null;
+        var titleText = title != null ? title.GetComponent<TMP_Text>() : null;
+        var tagText = tag != null ? tag.GetComponent<TMP_Text>() : null;
+        var panelImage = panel.GetComponent<Image>();
+        var lineImage = line != null ? line.GetComponent<Image>() : null;
+        var buttonImage = closeButton != null ? closeButton.background as Image : null;
+        var buttonLineImage = buttonLine != null ? buttonLine.GetComponent<Image>() : null;
+        return new HoloUIStyle {
+            titleFont = titleText != null ? titleText.font : null,
+            monoFont = tagText != null ? tagText.font : null,
+            panel = panelImage != null ? panelImage.sprite : null,
+            panelLine = lineImage != null ? lineImage.sprite : null,
+            button = buttonImage != null ? buttonImage.sprite : null,
+            buttonLine = buttonLineImage != null ? buttonLineImage.sprite : null,
+            openSfx = openSfx, closeSfx = closeSfx
+        };
     }
 
     protected override void OnClosing()

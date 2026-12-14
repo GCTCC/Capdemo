@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 설정 창. 허브의 '설정' 메뉴(HoloMenuItem의 Panel Prefab)가 지금 화면 위에 띄운다. 씬은 바뀌지 않는다.
 // 왼쪽 탭 4개 + 오른쪽 내용:
 //   사운드  전체/배경음/효과음 음량, 미리듣기          (실제 동작)
-//   리듬    배속, 싱크(±ms), 키 설정                    (배속·싱크는 실제 적용, 키 설정은 보기용 목업)
+//   리듬    배속, 싱크(±ms), 리듬게임 전용 키 바인딩 (실제 적용·저장)
 //   화면    전체화면/창, 해상도, 프레임 제한            (실제 동작. 에디터 Game 창에서는 전체화면·해상도가 안 바뀜)
 //   데이터  진행 초기화 + "정말 초기화할까요?" 확인
 // 값은 전부 GameSettings가 PlayerPrefs에 저장한다. ESC 또는 [닫기]로 닫는다. Q/E로 탭을 넘긴다.
@@ -53,15 +53,16 @@ public class SettingsPanel : HoloPopup
     [SerializeField] private HoloDialogButton resetYesButton;
     [SerializeField] private HoloDialogButton resetNoButton;
 
-    private static readonly string[] LaneKeys = { "A", "S", "D", "J", "K", "L" }; // RhythmGameController의 6레인 키
+    private const string KeyHelpDefault = "키를 클릭한 뒤 새 키를 누르세요. 중복 키는 교환 · ESC: 입력 대기 취소";
 
     private RhythmSyncPreview syncPreview;
     private int currentTab;
     private AudioSource bgmPreview, sfxPreview;
     private bool resetConfirmOpen;
     private int resetFocus = 1;
-    private float keyDenyTime;
-    private int keyDenyIndex = -1;
+    private int pendingKeyLane = -1;
+    private int captureStartedFrame;
+    private TMP_Text keyHelp;
 
     protected override void Awake()
     {
@@ -106,7 +107,7 @@ public class SettingsPanel : HoloPopup
         for (int i = 0; i < keyButtons.Length; i++)
         {
             int index = i;
-            if (keyButtons[i]) keyButtons[i].OnClick = () => DenyKey(index);
+            if (keyButtons[i]) keyButtons[i].OnClick = () => BeginKeyCapture(index);
         }
 
         // 화면
@@ -140,6 +141,7 @@ public class SettingsPanel : HoloPopup
 
     protected override void OnOpened()
     {
+        CancelKeyCapture();
         transform.SetAsLastSibling();
         EnsureSyncPreviewButton();
         Refresh();
@@ -157,11 +159,14 @@ public class SettingsPanel : HoloPopup
         if (syncStepper == null || syncStepper.transform.parent.Find("SyncPreviewButton") != null) return;
         var page = syncStepper.transform.parent;
         var label = syncStepper.GetComponentInChildren<TMP_Text>(true);
-        var image = HoloUI.Image("SyncPreviewButton", page, null, new Color(0.08f, 0.25f, 0.25f, 1), true);
+        var style = GetPreviewStyle();
+        var image = HoloUI.Image("SyncPreviewButton", page, style.button, HoloPalette.Panel2, true);
         HoloUI.Place(image.rectTransform, 605f, RowH + 4f, 180f, 44f);
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
-        var buttonFont = IngameV2Art.MakeFont(SongTransitionSettings.Load().notoSansKr, label != null ? label.font : null);
+        var buttonFont = style.titleFont != null ? style.titleFont : label != null ? label.font : null;
+        var line = HoloUI.Image("Line", image.transform, style.buttonLine, HoloPalette.Line);
+        HoloUI.Stretch(line.rectTransform);
         var text = HoloUI.Text("Label", image.transform, buttonFont,
             "프리뷰에서 상세 설정", 14f, Color.white, TextAlignmentOptions.Center);
         HoloUI.Stretch(text.rectTransform);
@@ -170,10 +175,11 @@ public class SettingsPanel : HoloPopup
 
     private void OpenSyncPreview()
     {
+        CancelKeyCapture();
         if (syncPreview == null)
         {
             var label = syncStepper != null ? syncStepper.GetComponentInChildren<TMP_Text>(true) : null;
-            syncPreview = RhythmSyncPreview.Create(transform, label != null ? label.font : null);
+            syncPreview = RhythmSyncPreview.Create(transform, label != null ? label.font : null, GetPreviewStyle());
             syncPreview.Closed += () => {
                 if (group != null) group.interactable = true;
                 if (speedStepper != null) speedStepper.SetText(SpeedText());
@@ -185,8 +191,40 @@ public class SettingsPanel : HoloPopup
         if (!syncPreview.IsOpen && group != null) group.interactable = true;
     }
 
+    // 곡 선택에서도 허브와 같은 창을 열고 리듬 탭부터 표시한다.
+    public void OpenRhythmTab()
+    {
+        Open();
+        if (IsOpen && tabs.Length > 1) ShowTab(1);
+    }
+
+    // 저장된 기존 프리팹에서 실제 사용 중인 폰트와 스프라이트를 가져온다.
+    private HoloUIStyle GetPreviewStyle()
+    {
+        var title = panel.Find("Title");
+        var tag = panel.Find("Tag");
+        var line = panel.Find("Line");
+        var buttonLine = closeButton != null ? closeButton.transform.Find("Line") : null;
+        var titleText = title != null ? title.GetComponent<TMP_Text>() : null;
+        var tagText = tag != null ? tag.GetComponent<TMP_Text>() : null;
+        var panelImage = panel.GetComponent<Image>();
+        var lineImage = line != null ? line.GetComponent<Image>() : null;
+        var buttonImage = closeButton != null ? closeButton.background as Image : null;
+        var buttonLineImage = buttonLine != null ? buttonLine.GetComponent<Image>() : null;
+        return new HoloUIStyle {
+            titleFont = titleText != null ? titleText.font : null,
+            monoFont = tagText != null ? tagText.font : null,
+            panel = panelImage != null ? panelImage.sprite : null,
+            panelLine = lineImage != null ? lineImage.sprite : null,
+            button = buttonImage != null ? buttonImage.sprite : null,
+            buttonLine = buttonLineImage != null ? buttonLineImage.sprite : null,
+            openSfx = openSfx, closeSfx = closeSfx
+        };
+    }
+
     protected override void OnClosing()
     {
+        CancelKeyCapture();
         StopBgmPreview();
         GameSettings.Save();
     }
@@ -202,8 +240,7 @@ public class SettingsPanel : HoloPopup
         if (screenModeStepper) screenModeStepper.SetText(ScreenModeText());
         if (resolutionStepper) resolutionStepper.SetText(ResolutionText());
         if (frameStepper) frameStepper.SetText(FrameText());
-        for (int i = 0; i < keyButtons.Length && i < LaneKeys.Length; i++)
-            SetKeyLabel(i, LaneKeys[i]);
+        RefreshKeyLabels();
         StopBgmPreview();
     }
 
@@ -215,6 +252,7 @@ public class SettingsPanel : HoloPopup
 
     private void ShowTab(int index)
     {
+        CancelKeyCapture();
         if (tabs.Length == 0) return;
         currentTab = Mathf.Clamp(index, 0, tabs.Length - 1);
         for (int i = 0; i < tabs.Length; i++)
@@ -250,21 +288,74 @@ public class SettingsPanel : HoloPopup
         if (sfxPreviewClip && sfxPreview) sfxPreview.PlayOneShot(sfxPreviewClip, GameSettings.SfxVolume);
     }
 
-    // ── 키 설정 (목업) ──
-
-    private void DenyKey(int index)
+    // ── 리듬게임 전용 키 입력 대기 ──
+    private void BeginKeyCapture(int index)
     {
-        if (keyDenyIndex >= 0 && keyDenyIndex != index) SetKeyLabel(keyDenyIndex, LaneKeys[keyDenyIndex]);
-        keyDenyIndex = index;
-        keyDenyTime = 1.2f;
+        if (!IsOpen || index < 0 || index >= RhythmKeyBindings.LaneCount) return;
+        CancelKeyCapture();
+        pendingKeyLane = index;
+        captureStartedFrame = Time.frameCount;
         SetKeyLabel(index, "준비 중");
+        SetKeyHelp("L" + (index + 1) + "에 사용할 키를 누르세요. ESC: 취소", HoloPalette.Teal);
     }
+
+    private void HandleKeyCapture(Keyboard keyboard)
+    {
+        if (Time.frameCount <= captureStartedFrame) return;
+        if (keyboard.escapeKey.wasPressedThisFrame) { CancelKeyCapture(); return; }
+        foreach (var control in keyboard.allKeys)
+        {
+            if (!control.wasPressedThisFrame) continue;
+            int lane = pendingKeyLane;
+            int swapped;
+            if (!RhythmKeyBindings.TrySet(lane, control.keyCode, out swapped))
+            {
+                SetKeyHelp("해당 키는 지정할 수 없습니다. 다른 키를 누르세요. ESC: 취소", HoloPalette.Amber);
+                return;
+            }
+            CancelKeyCapture();
+            string message = "L" + (lane + 1) + " → " + RhythmKeyBindings.GetLabel(lane);
+            if (swapped >= 0) message += " · L" + (swapped + 1) + "과 키 교환";
+            SetKeyHelp(message + " · 적용·저장됨", HoloPalette.Teal);
+            return;
+        }
+    }
+
+    private void CancelKeyCapture()
+    {
+        pendingKeyLane = -1;
+        RefreshKeyLabels();
+        SetKeyHelp(KeyHelpDefault, HoloPalette.Dim);
+    }
+
+    private void RefreshKeyLabels()
+    {
+        for (int i = 0; i < keyButtons.Length && i < RhythmKeyBindings.LaneCount; i++)
+            SetKeyLabel(i, RhythmKeyBindings.GetLabel(i));
+    }
+
+    private void SetKeyHelp(string value, Color color)
+    {
+        if (keyHelp == null)
+            foreach (var text in GetComponentsInChildren<TMP_Text>(true))
+                if (text.name == "Key Binding Help" || text.text.Contains("키 바꾸기는 준비 중"))
+                { keyHelp = text; break; }
+        if (keyHelp != null) { keyHelp.text = value; keyHelp.color = color; }
+    }
+
+    private void OnDisable() { CancelKeyCapture(); }
 
     private void SetKeyLabel(int index, string text)
     {
         if (index < 0 || index >= keyButtons.Length || !keyButtons[index]) return;
         var label = keyButtons[index].transform.Find("Label")?.GetComponent<TMP_Text>();
-        if (label) label.text = text;
+        if (label)
+        {
+            label.text = text;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 10f;
+            label.fontSizeMax = 20f;
+        }
     }
 
     // ── 데이터 ──
@@ -292,15 +383,6 @@ public class SettingsPanel : HoloPopup
     {
         base.Update();
         if (bgmPreview && bgmPreview.isPlaying) bgmPreview.volume = GameSettings.BgmVolume;
-        if (keyDenyIndex >= 0)
-        {
-            keyDenyTime -= Time.unscaledDeltaTime;
-            if (keyDenyTime <= 0f)
-            {
-                SetKeyLabel(keyDenyIndex, LaneKeys[keyDenyIndex]);
-                keyDenyIndex = -1;
-            }
-        }
     }
 
     protected override void HandleKeys()
@@ -308,6 +390,7 @@ public class SettingsPanel : HoloPopup
         if (syncPreview != null && syncPreview.IsPreviewOpen) return;
         var kb = Keyboard.current;
         if (kb == null) return;
+        if (pendingKeyLane >= 0) { HandleKeyCapture(kb); return; }
 
         if (resetConfirmOpen)
         {
@@ -445,15 +528,16 @@ public class SettingsPanel : HoloPopup
 
         RowLabel(page, style, 3, "키 설정", "KEY CONFIG");
         var keys = new List<HoloDialogButton>();
-        for (int i = 0; i < LaneKeys.Length; i++)
+        for (int i = 0; i < RhythmKeyBindings.LaneCount; i++)
         {
-            var b = HoloUI.TealButton("Key" + (i + 1), page, style, LaneKeys[i], null, ControlX + i * 74f, RowH * 3, 64f, 56f, 20f);
+            var b = HoloUI.TealButton("Key" + (i + 1), page, style, RhythmKeyBindings.GetLabel(i), null, ControlX + i * 74f, RowH * 3, 64f, 56f, 20f);
             keys.Add(b);
             var lane = HoloUI.Text("Lane", b.transform, style.monoFont, "L" + (i + 1), 10f, HoloPalette.Dim, TextAlignmentOptions.Center);
             HoloUI.Place(lane.rectTransform, 0f, 60f, 64f, 16f);
         }
         p.keyButtons = keys.ToArray();
-        Note(page, style, RowH * 4 + 24f, "키 바꾸기는 준비 중이에요 (지금은 보기만).", HoloPalette.Dim);
+        p.keyHelp = Note(page, style, RowH * 4 + 24f, KeyHelpDefault, HoloPalette.Dim);
+        p.keyHelp.name = "Key Binding Help";
     }
 
     private static void BuildScreenPage(SettingsPanel p, HoloUIStyle style, RectTransform page)

@@ -96,8 +96,6 @@ public class SongSelectHoloController : MonoBehaviour
     {
         new Color(0.50f, 0.88f, 0.66f), new Color(0.50f, 0.83f, 1f), new Color(1f, 0.30f, 0.37f), new Color(0.77f, 0.55f, 1f)
     };
-    [Tooltip("기존 씬 호환용 숫자. 실제 표시는 채보 등록 레벨을 사용")]
-    [SerializeField] private int[] diffLevelValues = { 4, 8, 12, 14 };
     [Tooltip("처음 선택된 난이도 (0 EASY ~ 3 EXPERT). 기록은 실제 실행한 채보의 난이도로 저장된다")]
     [SerializeField] private int startDifficulty = 1;
 
@@ -172,7 +170,7 @@ public class SongSelectHoloController : MonoBehaviour
     private int sortMode;               // 0 기본, 1 레벨순, 2 BPM순
     private static readonly string[] SortNames = { "기본", "레벨순", "BPM순" };
     private int popupMode = -1;         // -1 닫힘, 0 배속, 1 싱크
-    private RhythmSettingsPopup rhythmSettingsPopup;
+    private SettingsPanel rhythmSettingsPopup;
 
     private readonly Dictionary<string, float[]> waveCache = new Dictionary<string, float[]>();
     private readonly Dictionary<string, int> noteCountCache = new Dictionary<string, int>();
@@ -184,7 +182,7 @@ public class SongSelectHoloController : MonoBehaviour
 
         previewSource = gameObject.AddComponent<AudioSource>();
         previewSource.playOnAwake = false;
-        previewSource.loop = true;
+        previewSource.loop = false; // 미리듣기 반복은 Preview 코루틴이 페이드와 함께 처리한다.
         previewSource.volume = 0f;
 
         // 커버 머티리얼은 복사본을 써서 글리치 값을 바꿔도 원본 파일이 바뀌지 않게 한다
@@ -206,6 +204,7 @@ public class SongSelectHoloController : MonoBehaviour
         if (optionLeft) optionLeft.onClick.AddListener(() => AdjustOption(-1));
         if (optionRight) optionRight.onClick.AddListener(() => AdjustOption(1));
         if (optionPopup) optionPopup.SetActive(false);
+        LayoutOptionButtons(speedButton, syncButton, settingsButton);
         RefreshOptionLabels();
 
         for (int i = 0; i < diffTabs.Length; i++)
@@ -256,7 +255,6 @@ public class SongSelectHoloController : MonoBehaviour
     private void Update()
     {
         if (orbitSpinner) orbitSpinner.Rotate(0f, 0f, orbitSpinSpeed * Time.unscaledDeltaTime);
-        UpdatePreviewWindow();
         UpdateDisc();
         if (isLoading || HoloPopup.AnyOpen) return;
 
@@ -423,7 +421,7 @@ public class SongSelectHoloController : MonoBehaviour
         }
         if (infoText) infoText.text = "Resources/RhythmSongs 폴더에 곡이 없어요";
         if (holoPanel) holoPanel.Clear();
-        if (previewSource) previewSource.Stop();
+        StopPreviewNow();
     }
 
     private Texture CoverOf(ChartAutoLoader.SongEntry song)
@@ -513,9 +511,8 @@ public class SongSelectHoloController : MonoBehaviour
     {
         var actual = index >= 0 && index < songs.Count ? songs[index].Resolve(CurrentDifficultyName) : null;
         string name = actual != null && !string.IsNullOrEmpty(actual.ActualDifficulty) ? actual.ActualDifficulty : CurrentDifficultyName;
-        int level = actual != null && actual.Level > 0 ? actual.Level
-            : difficulty >= 0 && difficulty < diffLevelValues.Length ? diffLevelValues[difficulty] : 0;
-        return "TRACK " + (index + 1).ToString("00") + "  ·  " + name + (level > 0 ? " " + level : "");
+        int level = actual != null ? actual.Level : 0;
+        return "TRACK " + (index + 1).ToString("00") + "  ·  " + name + (level > 0 ? " " + level : " --");
     }
 
     private void RefreshDifficulty()
@@ -569,11 +566,57 @@ public class SongSelectHoloController : MonoBehaviour
         if (isLoading) return;
         TogglePopup(-1);
         if (rhythmSettingsPopup == null)
-            rhythmSettingsPopup = RhythmSettingsPopup.Create(transform, infoText != null ? infoText.font : null);
-        rhythmSettingsPopup.Open();
+            rhythmSettingsPopup = SharedSettingsPanelConfig.Spawn();
+        if (rhythmSettingsPopup != null) rhythmSettingsPopup.OpenRhythmTab();
     }
 
     // ── 배속·싱크: 공용 설정 저장소를 사용한다 ──
+
+    // 기존 씬도 Awake에서 보정한다. 에디터 생성 메뉴와 같은 배치 함수를 사용한다.
+    public static void LayoutOptionButtons(Button speed, Button sync, Button settings)
+    {
+        const float scale = 0.96f;
+        const float margin = 80f, gap = 16f, settingsWidth = 168f, syncWidth = 244f, speedWidth = 260f;
+        LayoutOptionButton(settings, margin * scale, settingsWidth * scale);
+        LayoutOptionButton(sync, (margin + settingsWidth + gap) * scale, syncWidth * scale);
+        LayoutOptionButton(speed, (margin + settingsWidth + gap + syncWidth + gap) * scale, speedWidth * scale);
+    }
+
+    private static void LayoutOptionButton(Button button, float right, float width)
+    {
+        if (!button) return;
+        var rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition = new Vector2(-right, -35f * 0.96f);
+        rect.sizeDelta = new Vector2(width, 45f * 0.96f);
+        var key = button.transform.Find("Key") as RectTransform;
+        float keyWidth = key != null ? key.sizeDelta.x : 32f;
+        if (key != null)
+        {
+            key.anchorMin = key.anchorMax = key.pivot = new Vector2(1f, 0.5f);
+            key.anchoredPosition = new Vector2(-16f, 0f);
+        }
+        var label = button.transform.Find("Label") as RectTransform;
+        var value = button.transform.Find("Value") as RectTransform;
+        LayoutOptionText(label, 48f, 50f, TextAlignmentOptions.MidlineLeft);
+        LayoutOptionText(value, 104f, Mathf.Max(0f, width - 16f - keyWidth - 12f - 104f), TextAlignmentOptions.MidlineRight);
+    }
+
+    private static void LayoutOptionText(RectTransform rect, float x, float width, TextAlignmentOptions alignment)
+    {
+        if (rect == null) return;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+        rect.anchoredPosition = new Vector2(x, 0f);
+        rect.sizeDelta = new Vector2(width, 30f);
+        var text = rect.GetComponent<TMP_Text>();
+        if (text == null) return;
+        text.alignment = alignment;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 12f;
+        text.fontSizeMax = 16f;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.overflowMode = TextOverflowModes.Ellipsis;
+    }
 
     private void TogglePopup(int mode)
     {
@@ -696,23 +739,39 @@ public class SongSelectHoloController : MonoBehaviour
 
         previewSource.clip = clip;
         windowStart = Mathf.Clamp(clip.length * currentRatio, 0f, Mathf.Max(0f, clip.length - 1f));
-        windowLength = Mathf.Max(1f, Mathf.Min(previewLength, clip.length - windowStart));
-        previewSource.time = windowStart;
-        previewSource.Play();
-        for (float t = 0f; t < previewFade; t += Time.unscaledDeltaTime)
+        windowLength = Mathf.Max(0f, Mathf.Min(previewLength, clip.length - windowStart));
+        if (windowLength <= 0f) yield break;
+        // 짧은 곡에서도 페이드가 미리듣기 구간 전체를 초과하지 않게 한다.
+        float fadeDuration = Mathf.Min(Mathf.Max(0f, previewFade), windowLength * 0.5f);
+        previewSource.loop = false;
+        while (previewSource && previewSource.clip == clip)
         {
-            previewSource.volume = Mathf.Lerp(0f, previewVolume, t / previewFade);
-            yield return null;
+            previewSource.time = windowStart;
+            previewSource.Play();
+            yield return FadePreviewVolume(previewVolume, fadeDuration);
+
+            // 30초 구간의 마지막 previewFade초 동안 줄여, 구간 끝에서 무음으로 되감는다.
+            float fadeOutAt = windowStart + windowLength - fadeDuration;
+            while (previewSource && previewSource.clip == clip && previewSource.isPlaying
+                && previewSource.time < fadeOutAt) yield return null;
+            if (!previewSource || previewSource.clip != clip) yield break;
+            yield return FadePreviewVolume(0f, fadeDuration);
+            if (!previewSource || previewSource.clip != clip) yield break;
+            previewSource.Stop();
         }
-        previewSource.volume = previewVolume;
     }
 
-    // 미리듣기 구간(30초)이 끝나면 구간 처음으로 되돌린다
-    private void UpdatePreviewWindow()
+    private IEnumerator FadePreviewVolume(float targetVolume, float duration)
     {
-        if (!previewSource || !previewSource.isPlaying || !previewSource.clip) return;
-        float t = previewSource.time;
-        if (t >= windowStart + windowLength || t < windowStart - 0.5f) previewSource.time = windowStart;
+        if (!previewSource) yield break;
+        float from = previewSource.volume;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            if (!previewSource) yield break;
+            previewSource.volume = Mathf.Lerp(from, targetVolume, t / duration);
+            yield return null;
+        }
+        if (previewSource) previewSource.volume = targetVolume;
     }
 
     private float PreviewProgress =>
@@ -1023,7 +1082,12 @@ public class SongSelectHoloController : MonoBehaviour
     private void StopPreviewNow()
     {
         if (previewRoutine != null) StopCoroutine(previewRoutine);
-        if (previewSource) previewSource.Stop();
+        previewRoutine = null;
+        if (previewSource)
+        {
+            previewSource.Stop();
+            previewSource.volume = 0f;
+        }
     }
 
     private static bool CanLoad(string sceneName)

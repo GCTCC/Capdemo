@@ -66,6 +66,8 @@ public class SongSelectHoloPanel : MonoBehaviour
     private CommandBuffer clearCmd;
     private RenderPipeline.StandardRequest renderRequest;
     private RenderTexture rt;
+    private bool renderTargetCreationFailed;
+    private bool unsupportedRenderRequestReported;
     private RectTransform rtRoot, clip, content;
     private RawImage jacket, sweep, noiseImg;
     private Image jacketBright, whiteOver, washImg;
@@ -110,9 +112,16 @@ public class SongSelectHoloPanel : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (clearCmd != null) clearCmd.Release();
+        // 카메라가 해제된 텍스처를 참조하지 않게 먼저 연결을 끊는다.
+        if (rigCam)
+        {
+            rigCam.enabled = false;
+            rigCam.targetTexture = null;
+        }
+        renderRequest = null;
+        if (clearCmd != null) { clearCmd.Release(); clearCmd = null; }
         if (rig) Destroy(rig);
-        if (rt) rt.Release();
+        if (rt && rt.IsCreated()) rt.Release();
         foreach (var o in created) if (o) Destroy(o);
     }
 
@@ -136,7 +145,7 @@ public class SongSelectHoloPanel : MonoBehaviour
         bpmText.text = "<color=#7F9F98>BPM</color> " + bpm + "      <color=#7F9F98>LENGTH</color> " + length;
 
         float clipLen = clip ? clip.length : 0f;
-        windowLength = clip ? Mathf.Max(1f, Mathf.Min(previewLength, clipLen - clipLen * startRatio)) : previewLength;
+        windowLength = clip ? Mathf.Max(0f, Mathf.Min(previewLength, clipLen - clipLen * startRatio)) : previewLength;
         wave = Waveform(clip, startRatio, previewLength);
         progress = 0f;
         shownSec = -1;
@@ -182,10 +191,12 @@ public class SongSelectHoloPanel : MonoBehaviour
     // 화면 밖: 카메라 + 판 내용 Canvas → RenderTexture
     private void BuildRig()
     {
-        rt = new RenderTexture(Mathf.RoundToInt(CanvasW * 2), Mathf.RoundToInt(CanvasH * 2), 0, RenderTextureFormat.ARGB32);
+        // URP Render Graph에는 실제 깊이 버퍼가 필요하다. 24비트는 UI용 스텐실도 포함한다.
+        // requiresDepthOption.Off는 깊이 텍스처 복사를 끄는 옵션이며 이 버퍼를 대신하지 않는다.
+        rt = new RenderTexture(Mathf.RoundToInt(CanvasW * 2), Mathf.RoundToInt(CanvasH * 2), 24, RenderTextureFormat.ARGB32);
         rt.name = "HoloPanel RT";
         rt.antiAliasing = 1;
-        rt.Create();
+        EnsureRenderTarget();
         created.Add(rt);
 
         rig = new GameObject("Holo Panel Rig (화면 밖)");
@@ -207,6 +218,7 @@ public class SongSelectHoloPanel : MonoBehaviour
         var urp = rigCam.GetUniversalAdditionalCameraData();
         if (urp != null)
         {
+            urp.renderType = CameraRenderType.Base;
             urp.renderPostProcessing = false;
             urp.antialiasing = AntialiasingMode.None;
             urp.renderShadows = false;
@@ -255,7 +267,8 @@ public class SongSelectHoloPanel : MonoBehaviour
 
         // NOW PREVIEWING 태그 (작은 EQ 막대 4개)
         var tag = NewRect("Tag", content);
-        Place(tag, 40, 30, 220, 18);
+        // TRACK 정보와 세로 중앙을 맞추고, 긴 곡 제목 아래로 내린다.
+        Place(tag, 40, 54, 190, 18);
         tagGroup = tag.gameObject.AddComponent<CanvasGroup>();
         for (int i = 0; i < 4; i++)
         {
@@ -265,14 +278,14 @@ public class SongSelectHoloPanel : MonoBehaviour
             b.rectTransform.anchoredPosition = new Vector2(i * 5, 3);
             eqBars[i] = b.rectTransform;
         }
-        var tagText = Text("Label", tag, fOxB, "NOW PREVIEWING", 11, Hi, TextAlignmentOptions.MidlineLeft, 28, 0, 200, 18, 18f);
+        var tagText = Text("Label", tag, fOxB, "NOW PREVIEWING", 11, Hi, TextAlignmentOptions.MidlineLeft, 28, 0, 162, 18, 18f);
         IngameV2Art.Glow(tagText, A(Mint, 0.55f), 0.6f);
 
         // 제목 (오른쪽 위) + TRACK · 난이도
         title = Glitch("Title", content, fOxB, "", 30, Hi, TextAlignmentOptions.TopRight, 30, 16, PanelW - 60 - 160, 40, out titleR, out titleC);
         title.transform.parent.GetComponent<RectTransform>().anchoredPosition = new Vector2(190, -16);
         title.transform.parent.GetComponent<RectTransform>().sizeDelta = new Vector2(PanelW - 30 - 190, 40);
-        sub = Text("Sub", content, fOx, "", 10, A(Hi, 0.8f), TextAlignmentOptions.TopRight, 190, 56, PanelW - 30 - 190, 14, 14f);
+        sub = Text("Sub", content, fOx, "", 10, A(Hi, 0.8f), TextAlignmentOptions.MidlineRight, 240, 56, PanelW - 30 - 240, 14, 14f);
 
         // 재킷 (선명, 판이 열린 뒤 깜빡이며 들어온다)
         jacket = Raw("Jacket", content, noCover, Color.white, 45, 78, 380, 380);
@@ -389,10 +402,32 @@ public class SongSelectHoloPanel : MonoBehaviour
     // 판 그림: 투명(0,0,0,0)으로 지우고 → 화면 밖 카메라로 한 번 그린다
     private void LateUpdate()
     {
-        if (!shown || !rigCam || !rt) return;
+        if (!shown || !rigCam || clearCmd == null || !EnsureRenderTarget()) return;
+
+        // SRP에서 미지원인 요청을 Camera.Render로 우회하지 않는다.
+        bool useRenderPipeline = GraphicsSettings.currentRenderPipeline != null;
+        if (useRenderPipeline && !RenderPipeline.SupportsRenderRequest(rigCam, renderRequest))
+        {
+            if (!unsupportedRenderRequestReported)
+            {
+                unsupportedRenderRequestReported = true;
+                Debug.LogError("[SongSelectHoloPanel] 현재 렌더 파이프라인이 홀로그램 패널의 렌더링 요청을 지원하지 않습니다.", this);
+            }
+            return;
+        }
         Graphics.ExecuteCommandBuffer(clearCmd);
-        if (RenderPipeline.SupportsRenderRequest(rigCam, renderRequest)) RenderPipeline.SubmitRenderRequest(rigCam, renderRequest);
+        if (useRenderPipeline) RenderPipeline.SubmitRenderRequest(rigCam, renderRequest);
         else rigCam.Render();
+    }
+
+    private bool EnsureRenderTarget()
+    {
+        if (!rt || renderTargetCreationFailed) return false;
+        // 화면/그래픽 장치 상태 변경으로 GPU 리소스가 유실된 경우 다시 생성한다.
+        if (rt.IsCreated() || rt.Create()) return true;
+        renderTargetCreationFailed = true;
+        Debug.LogError("[SongSelectHoloPanel] 홀로그램 RenderTexture 생성에 실패했습니다. 씬을 다시 열고 그래픽 설정을 확인하세요.", this);
+        return false;
     }
 
     // ───────────────────────── 매 프레임 ─────────────────────────

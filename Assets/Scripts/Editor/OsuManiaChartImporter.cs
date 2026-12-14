@@ -6,7 +6,7 @@ using UnityEditor.AssetImporters;
 using UnityEngine;
 
 // 버전 증가로 기존 OSZ도 다시 임포트한다. 모든 6K 난이도를 개별 TextAsset으로 보존한다.
-[ScriptedImporter(2, new[] { "osu", "osz" })]
+[ScriptedImporter(3, new[] { "osu", "osz" })]
 public class OsuManiaChartImporter : ScriptedImporter
 {
     [SerializeField, Tooltip("기존 main TextAsset에 표시할 엔트리. 모든 난이도 하위 에셋은 항상 등록됩니다.")]

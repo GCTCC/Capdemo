@@ -400,6 +400,7 @@ public static class SongSelectV2Menu
         var speed = OptionChip(header, art, "SpeedButton", art.gauge, "배속", "8.5", "F1", 1355, 178, out var speedLabel);
         var sync = OptionChip(header, art, "SyncButton", art.pulse, "싱크", "+12ms", "F2", 1547, 206, out var syncLabel);
         var settings = OptionChip(header, art, "SettingsButton", art.gear, "설정", "", "F10", 1767, 152, out _);
+        SongSelectHoloController.LayoutOptionButtons(speed, sync, settings);
         M(NewImage("HeaderLine", header, null, MintLine).rectTransform, 80, 102, 1840, 1.5f);
 
         M(NewText("PageTitle", c, art.titleFont, "곡 선택", 56, TextMain, TextAlignmentOptions.Left).rectTransform, 78, 122, 200, 70);

@@ -232,14 +232,10 @@ public class ChartAutoLoader : MonoBehaviour
             { baseName = sourceName; difficulty = ChartDifficulty.Unspecified; level = 0; tagged = false; }
             if (!string.Equals(baseName, song.audioClip.name, StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(baseName, song.SongId, StringComparison.OrdinalIgnoreCase)) continue;
+            // 명시된 외부 파일명 [HARD 12]가 내부 Version보다 우선한다.
+            // 등급/레벨을 통째로 덮어쓰면 레벨이 0이 되거나 다른 등급으로 바뀔 수 있다.
+            // 파일명에 등급이 없는 OSZ 묶음만 개별 채보의 Version으로 분류한다.
             if (!tagged) SongChartResolver.TryReadVersion(version, out difficulty, out level);
-            else if (source != null && source.sourceExtension == ".osz")
-            {
-                ChartDifficulty innerDifficulty;
-                int innerLevel;
-                if (SongChartResolver.TryReadVersion(version, out innerDifficulty, out innerLevel))
-                { difficulty = innerDifficulty; level = innerLevel; }
-            }
             if (manualDifficulties.Contains(difficulty)) continue;
             if (song.charts.Exists(c => c.chartFile != null && SourceIdentity(c.chartFile) == SourceIdentity(file) && c.difficulty == difficulty)) continue;
             song.charts.Add(new DifficultyChart { difficulty = difficulty, level = level, chartFile = file });
@@ -469,7 +465,9 @@ public class ChartAutoLoader : MonoBehaviour
                             {
                                 if (f.Length < 6) throw new FormatException("롱노트 끝점이 없습니다.");
                                 end = OsuNumber(f[5].Split(':')[0]) / 1000.0;
-                                if (end <= hit) throw new FormatException("롱노트 끝점은 시작보다 뒤여야 합니다.");
+                                if (end < hit) throw new FormatException("롱노트 끝점은 시작보다 앞일 수 없습니다.");
+                                // 일부 에디터가 끝점=시작인 LN을 출력한다. 길이 0은 탭으로 보존한다.
+                                if (end == hit) hold = false;
                             }
                             notes.Add(new NoteData {
                                 noteId = notes.Count,
